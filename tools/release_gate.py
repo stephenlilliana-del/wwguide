@@ -70,7 +70,7 @@ class PackageContents:
     issues: list[str] = field(default_factory=list)
 
 
-def _linked(meta: os.stat_result) -> bool:
+def is_linked(meta: os.stat_result) -> bool:
     return (stat.S_ISLNK(meta.st_mode) or bool(getattr(meta, "st_file_attributes", 0)
                                              & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0)))
 
@@ -79,7 +79,7 @@ def scan_package(package: Path) -> PackageContents:
     """Record regular payload files without following links or junctions."""
     contents = PackageContents()
     meta = package.lstat()
-    if _linked(meta) or not stat.S_ISDIR(meta.st_mode):
+    if is_linked(meta) or not stat.S_ISDIR(meta.st_mode):
         contents.issues.append("发布包路径必须是常规目录。")
         return contents
     pending = [package]
@@ -87,7 +87,7 @@ def scan_package(package: Path) -> PackageContents:
         for path in sorted(pending.pop().iterdir()):
             relative = path.relative_to(package).as_posix()
             meta = path.lstat()
-            if _linked(meta):
+            if is_linked(meta):
                 contents.issues.append(f"干净包包含链接或重解析点：{relative}")
             elif stat.S_ISDIR(meta.st_mode):
                 contents.directories.add(relative)

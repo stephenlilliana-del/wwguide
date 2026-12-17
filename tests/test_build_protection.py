@@ -4,6 +4,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import Mock
 
+import pytest
+
 from tools import build_app as builder
 
 
@@ -57,3 +59,23 @@ def test_clean_package_does_not_copy_user_data(tmp_path, monkeypatch):
     assert not (dist / "data/rl").exists()
     assert (dist / "docs/LIVE_CHECK.md").read_text(encoding="utf-8") == "release readme"
     assert not (dist / "docs/real-match.txt").exists()
+
+
+def test_clean_package_does_not_follow_links_to_private_documents(tmp_path, monkeypatch):
+    source = tmp_path / "source"
+    for name in ("data/roster", "data/templates"):
+        (source / name).mkdir(parents=True)
+    private = tmp_path / "private"
+    private.mkdir()
+    (private / "LIVE_CHECK.md").write_text("private", encoding="utf-8")
+    if sys.platform == "win32":
+        import _winapi
+
+        _winapi.CreateJunction(str(private), str(source / "docs"))
+    else:
+        (source / "docs").symlink_to(private, target_is_directory=True)
+    dist = tmp_path / "out"
+    monkeypatch.setattr(builder, "ROOT", source)
+    with pytest.raises(ValueError, match="docs"):
+        builder.copy_data(dist, include_local_assets=False)
+    assert not (dist / "docs/LIVE_CHECK.md").exists()

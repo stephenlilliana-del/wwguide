@@ -77,7 +77,8 @@ def test_batch_entrypoint_preserves_status_from_another_directory(tmp_path, argu
 
 
 
-def test_failed_prepublication_verification_does_not_promote(tmp_path, monkeypatch):
+@pytest.mark.parametrize("source_changes", [False, True])
+def test_failed_prepublication_verification_does_not_promote(tmp_path, monkeypatch, source_changes):
     monkeypatch.setattr(builder, "check_source_files", lambda _root: [])
     src, out = tmp_path / "source", tmp_path / "out"
     for name in ("roster", "templates", "user"):
@@ -87,7 +88,10 @@ def test_failed_prepublication_verification_does_not_promote(tmp_path, monkeypat
     monkeypatch.setattr(builder, "ROOT", src)
     monkeypatch.setattr(builder, "ICON", icon)
     monkeypatch.setitem(sys.modules, "PyInstaller", SimpleNamespace())
-    monkeypatch.setattr(builder, "git_source", lambda *_args, **_kwargs: ("1" * 40, "clean"))
+    def source_revision(_root, *, staging=None):
+        return ("2" if source_changes and staging else "1") * 40, "clean"
+
+    monkeypatch.setattr(builder, "git_source", source_revision)
     calls = []
 
     def invoke(cmd, **kw):
@@ -102,8 +106,8 @@ def test_failed_prepublication_verification_does_not_promote(tmp_path, monkeypat
         return SimpleNamespace(returncode=19)
 
     monkeypatch.setattr(builder.subprocess, "run", invoke)
-    assert builder.build(out, verify=True) == 19
-    assert len(calls) == 2
+    assert builder.build(out, verify=True) == (1 if source_changes else 19)
+    assert len(calls) == (1 if source_changes else 2)
     assert not list(out.iterdir())
 
 
@@ -131,6 +135,13 @@ def test_git_provenance_requires_checkout_root_and_ignores_own_stage(tmp_path):
     assert builder.git_source(stage) == (None, "unavailable")
     assert builder.git_source(tmp_path) == (commit, "dirty")
     assert builder.git_source(tmp_path, staging=stage) == (commit, "clean")
+    local_roster = tmp_path / "data/roster/personal.json"
+    local_roster.parent.mkdir(parents=True)
+    (tmp_path / ".git/info/exclude").write_text("personal.json\n", encoding="utf-8")
+    local_roster.write_text("{}", encoding="utf-8")
+    assert git("status", "--short", "--", "data") == b""
+    assert builder.git_source(tmp_path, staging=stage) == (commit, "dirty")
+    local_roster.unlink()
     (tmp_path / "source.txt").write_text("local edits", encoding="utf-8")
     assert builder.git_source(tmp_path, staging=stage) == (commit, "dirty")
 

@@ -9,6 +9,8 @@ python tools/build_app.py --output-dir "dist/candidate" --verify
 
 构建在目标父目录下的临时目录中进行。文件静态校验和离线验收通过后才会移入目标目录。已有的同名目录会保留。缺少 Git、工作区有未提交内容、或构建期间无法复核源提交时，`--verify` 会失败。省略 `--verify` 仍可创建本地包。`BUILD_INFO.json` 中 `source_status` 为 `clean` 表示构建前后读到同一干净提交，`dirty` 表示发现未提交内容，`unavailable` 表示无法查询 Git，`changed` 表示构建期间提交发生变化。通过离线验收的候选应有对应的 `RELEASE_CHECK.json`。启用 `--include-local-assets` 的个人包会被干净包验收拒绝。
 
+本机 Git 忽略规则隐藏的角色文件也会被判为未提交的构建输入。干净包复制文档、数据和图标时会拒绝文件链接和目录联接。
+
 新版 `BUILD_INFO.json` 记录源 Git 提交、实际应用版本、Python、PyInstaller、关键依赖版本和分发文件的 SHA-256。清单键是使用 `/` 的相对路径，覆盖 EXE、`_internal`、文档、默认数据、图标和 CMD 文件。根目录 `BUILD_INFO.json` 与 `RELEASE_CHECK.json` 排除在清单之外。`RELEASE_CHECK.json` 保存构建记录原始文件的 SHA-256，供验收结论与候选对应。
 
 ```powershell
