@@ -69,7 +69,9 @@ OKWW；默认只提示或只读采集，实时策略必须显式加 `--auto --rl
 # 1. 装依赖
 python -m pip install -r requirements.txt
 
-# 2. 检查环境（Python 版本 / 角色库 / 头像模板 / 截屏后端）
+# 2. 自检（初始化隐藏的 Tk 窗口并检查目录写入权限，不截屏）
+.\run.bat --doctor --check-gui
+# 另跑下面这条会实际截屏。缺模板、全黑画面或画面窄于 16:9 都只提示。
 python -m wwguide.app --selftest
 
 # 3. 看角色库
