@@ -20,6 +20,7 @@ import sys
 import threading
 import time
 import traceback
+from hashlib import sha256
 from pathlib import Path
 from weakref import ref as weakref
 
@@ -1245,19 +1246,27 @@ class App:
         # observation under the same geometry. Keep waiting for two fresh ones.
         geometry = (frame.shape[:2], tuple(layout.char_boxes))
         previous = getattr(self, "_auto_refine_pending", None)
+        first_digest = None
         if previous is not None:
-            old_proposal, old_frame, old_capture, seen_at, old_geometry = previous
+            old_proposal, old_frame, old_capture, seen_at, old_geometry, old_digest = previous
             if (old_proposal == proposal and old_geometry == geometry
                     and 0 <= now - seen_at <= 2.0):
-                # A static debug screenshot or a reused capture cannot count
-                # as the second independent observation.
                 stamp_is_new = (captured_at is None or old_capture is None
                                 or captured_at > old_capture)
-                if old_frame() is not frame and stamp_is_new:
-                    self._auto_refine_pending = None
-                    return [cid for _, cid in proposal], [slot for slot, _ in proposal]
+                if old_frame() is frame or not stamp_is_new:
+                    return None
+                first_digest = old_digest
+
+        # Compare the entire logical BGR frame, including the scene outside the
+        # HUD. MSS returns a strided view, so hash its pixels without the padding.
+        pixels = frame.data if frame.flags.c_contiguous else frame.tobytes()
+        digest = sha256(pixels).digest()
+        if first_digest is not None:
+            if digest == first_digest:
                 return None
-        self._auto_refine_pending = (proposal, weakref(frame), captured_at, now, geometry)
+            self._auto_refine_pending = None
+            return [cid for _, cid in proposal], [slot for slot, _ in proposal]
+        self._auto_refine_pending = (proposal, weakref(frame), captured_at, now, geometry, digest)
         return None
 
 

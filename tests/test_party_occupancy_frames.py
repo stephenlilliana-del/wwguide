@@ -173,9 +173,36 @@ def test_refinement_needs_distinct_screenshots_and_fresh_acquisition(hints_app, 
     app._process(first, layout, captured_at=1.25)
     app._process(second, second_layout, captured_at=1.0)
     _assert_pending(app, first, layout)
+    replay, replay_layout = _frame("ow_switch1", width, offset=2)
+    assert replay is not first and np.array_equal(replay, first)
+    app._process(replay, replay_layout, captured_at=1.375)
+    _assert_pending(app, replay, replay_layout)
     assert not steps and len(messages) == 1
 
     app._process(second, second_layout, captured_at=1.5)
+    _assert_plan(app, PARTY)
+
+
+def test_refinement_accepts_a_scene_change_with_unchanged_portraits(hints_app):
+    app, _, _ = hints_app
+    first, layout = _frame("ow_switch1", 1920, offset=2)
+    # Match the non-contiguous BGR view returned by the MSS capture backend.
+    bgra = cv2.cvtColor(first, cv2.COLOR_BGR2BGRA)
+    app._process(bgra[..., :3], layout, captured_at=1.0)
+    _assert_pending(app, first, layout)
+
+    # Same BGR pixels as the strided view, now stored in a contiguous array.
+    app._process(first, layout, captured_at=1.25)
+    _assert_pending(app, first, layout)
+
+    # Composite a different scene patch outside the HUD from another screenshot.
+    source, _ = _frame("ow_switch2", 1920)
+    second = first.copy()
+    second[:100, :100] = source[:100, :100]
+    assert not np.array_equal(second, first)
+    assert all(np.array_equal(second[box.as_slice()], first[box.as_slice()])
+               for box in layout.char_boxes)
+    app._process(second, layout, captured_at=1.5)
     _assert_plan(app, PARTY)
 
 
