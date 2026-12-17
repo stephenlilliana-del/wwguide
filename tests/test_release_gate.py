@@ -30,7 +30,7 @@ def test_private_payload_detected_even_outside_data_dir(tmp_path):
         (resource / name).touch()
     (docs / "private-notes.txt").touch()
     (tmp_path / "private-material").mkdir()
-    assert len(gate.check_public_files(tmp_path, "app.exe")) == 6
+    assert len(gate.check_public_files(gate.scan_package(tmp_path), "app.exe")) == 6
 
 
 def test_preflight_notices_missing_source_for_required_lazy_module(tmp_path):

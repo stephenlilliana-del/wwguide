@@ -21,6 +21,7 @@ def test_existing_output_is_not_modified(tmp_path, monkeypatch):
 
 def test_build_failure_does_not_publish_partial_payload(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "PyInstaller", SimpleNamespace())
+    monkeypatch.setattr(builder, "git_source", lambda *_args, **_kwargs: (None, "unavailable"))
     def fail_after_exe(cmd, **kwargs):
         stage = Path(cmd[cmd.index("--distpath") + 1]) / builder.APP_NAME
         stage.mkdir(parents=True)
