@@ -117,6 +117,12 @@ def _synthetic_shifted_party():
     return frame, layout, templates
 
 
+def _changed_background(frame, level):
+    updated = frame.copy()
+    updated[0, 0, :] = level
+    return updated
+
+
 def test_complete_refinement_real_match_needs_two_distinct_captures(monkeypatch):
     from wwguide.vision.identify import match_slot, refine_occupied_party
 
@@ -128,11 +134,10 @@ def test_complete_refinement_real_match_needs_two_distinct_captures(monkeypatch)
     assert proposal == ((0, "carlotta"), (1, "sanhua"), (2, "baizhi"))
     app_module.App._process(fake, frame, layout, captured_at=1.0)
     app_module.App._process(fake, frame, layout, captured_at=2.0)  # same static frame object
-    app_module.App._process(fake, frame.copy(), layout, captured_at=1.0)  # old acquisition time
+    next_frame = _changed_background(frame, 120)
+    app_module.App._process(fake, next_frame, layout, captured_at=1.0)  # old acquisition time
     assert not started and len(messages) == 1
-    frame_two = frame.copy()
-    frame_two[0, 0, :] = 120
-    app_module.App._process(fake, frame_two, layout, captured_at=3.0)
+    app_module.App._process(fake, next_frame, layout, captured_at=3.0)
     assert started == [(["carlotta", "sanhua", "baizhi"], [0, 1, 2])]
 
 
@@ -147,9 +152,9 @@ def test_loss_of_hud_between_candidates_resets_confirmation(monkeypatch):
     assert fake._auto_refine_pending is None
     assert fake._last_unidentified_slots == (2,)  # occupancy is still known
     state.hud_visible = True
-    app_module.App._process(fake, frame.copy(), layout, captured_at=3.0)
+    app_module.App._process(fake, _changed_background(frame, 60), layout, captured_at=3.0)
     assert not started
-    app_module.App._process(fake, frame.copy(), layout, captured_at=4.0)
+    app_module.App._process(fake, _changed_background(frame, 120), layout, captured_at=4.0)
     assert len(started) == 1
 
 
@@ -161,9 +166,9 @@ def test_f5_rescan_clears_pending_identity_and_occupancy(monkeypatch):
     assert fake._auto_refine_pending is not None and fake._last_unidentified_slots == (2,)
     app_module.App._rescan(fake)
     assert fake._auto_refine_pending is None and fake._last_unidentified_slots == ()
-    app_module.App._process(fake, frame.copy(), layout, captured_at=2.0)
+    app_module.App._process(fake, _changed_background(frame, 60), layout, captured_at=2.0)
     assert not started
-    app_module.App._process(fake, frame.copy(), layout, captured_at=3.0)
+    app_module.App._process(fake, _changed_background(frame, 120), layout, captured_at=3.0)
     assert len(started) == 1
 
 
@@ -189,9 +194,9 @@ def test_unconfirmed_proposal_must_agree_on_entire_mapping(monkeypatch):
         app_module, "refine_occupied_party",
         lambda *a: ((0, "carlotta"), (1, "sanhua"), (2, next(candidates))))
     app_module.App._process(fake, frame, layout, captured_at=1.0)
-    app_module.App._process(fake, frame.copy(), layout, captured_at=2.0)
+    app_module.App._process(fake, _changed_background(frame, 60), layout, captured_at=2.0)
     assert not started
-    app_module.App._process(fake, frame.copy(), layout, captured_at=3.0)
+    app_module.App._process(fake, _changed_background(frame, 120), layout, captured_at=3.0)
     assert started == [(["carlotta", "sanhua", "verina"], [0, 1, 2])]
 
 
@@ -250,7 +255,7 @@ def test_qualified_portrait_with_bright_plaque_still_requires_two_captures(monke
     _ice_icon(frame, layout, 2, dark=False)
     app_module.App._process(fake, frame, layout, captured_at=1.0)
     assert not started
-    app_module.App._process(fake, frame.copy(), layout, captured_at=2.0)
+    app_module.App._process(fake, _changed_background(frame, 120), layout, captured_at=2.0)
     assert started == [(["carlotta", "sanhua", "baizhi"], [0, 1, 2])]
 
 
@@ -305,8 +310,8 @@ def test_matching_proposal_cannot_count_twice_across_different_geometry(monkeypa
         adjusted = SimpleNamespace(
             char_boxes=[*layout.char_boxes[:2], Rect(last.x + 1, last.y, last.w, last.h)],
             key_label_boxes=layout.key_label_boxes, element_icon_boxes=layout.element_icon_boxes)
-        second = first.copy()
+        second = _changed_background(first, 60)
     app_module.App._process(fake, second, adjusted, captured_at=2.0)
     assert not started
-    app_module.App._process(fake, second.copy(), adjusted, captured_at=3.0)
+    app_module.App._process(fake, _changed_background(second, 120), adjusted, captured_at=3.0)
     assert started == [(["carlotta", "sanhua", "baizhi"], [0, 1, 2])]
