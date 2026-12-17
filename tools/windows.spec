@@ -11,6 +11,8 @@ analysis = Analysis(
     excludes=sorted(FORBIDDEN_MODULES),
 )
 pyz = PYZ(analysis.pure)
-exe = EXE(pyz, analysis.scripts, exclude_binaries=True, name=APP_NAME,
+# Redirected output from offline commands can contain symbols outside Windows' active code page.
+options = [("X utf8", None, "OPTION")]
+exe = EXE(pyz, analysis.scripts, options, exclude_binaries=True, name=APP_NAME,
           console=False, icon=str(ICON))
 COLLECT(exe, analysis.binaries, omit_tk_gallery_images(analysis.datas), name=APP_NAME)
