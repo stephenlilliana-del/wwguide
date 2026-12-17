@@ -35,6 +35,7 @@ class Overlay:
         self._hint_color: str | None = None
         self._note_visible = False
         self._demo_visible = False
+        self._party_shown = ("", ("", "", ""))
         self._destroyed = False
         self._progress_ratio = 0.0
         self._progress_after_id = None
@@ -78,13 +79,14 @@ class Overlay:
         header = tk.Frame(body, bg=BG)
         header.pack(fill="x")
         self.title_var = tk.StringVar(value="鸣潮手搓练习辅助")
-        tk.Label(header, textvariable=self.title_var, bg=BG, fg=MUTED,
-                 font=theme.font(8, "bold"), anchor="w").pack(side="left")
         self.mode_pill = tk.Label(
             header, text="下一步", bg=theme.ACCENT_DARK, fg=theme.ACCENT,
             font=theme.font(8, "bold"), padx=8, pady=2,
             highlightbackground=theme.BORDER, highlightthickness=1)
         self.mode_pill.pack(side="right")
+        tk.Label(header, textvariable=self.title_var, bg=BG, fg=MUTED,
+                 font=theme.font(8, "bold"), anchor="w", justify="left",
+                 wraplength=340).pack(side="left", padx=(0, 8))
 
         self.step_var = tk.StringVar(value="—")
         tk.Label(body, textvariable=self.step_var, bg=BG, fg=FG,
@@ -152,6 +154,19 @@ class Overlay:
         self.demo_status_label = tk.Label(
             body, textvariable=self.demo_status_var, bg=BG, fg=OK,
             font=theme.font(9, "bold"), anchor="w", wraplength=448, justify="left")
+
+        self.party_panel = tk.Frame(body, bg=theme.PANEL_2, padx=6, pady=4)
+        self.party_status_var = tk.StringVar(self.win, value="")
+        tk.Label(self.party_panel, textvariable=self.party_status_var,
+                 bg=theme.PANEL_2, fg=MUTED, font=theme.font(8, "bold"),
+                 wraplength=430, anchor="w", justify="left").grid(
+            row=0, column=0, columnspan=3, sticky="ew")
+        self.party_slot_vars = tuple(tk.StringVar(self.win, value="") for _ in range(3))
+        for index, variable in enumerate(self.party_slot_vars):
+            self.party_panel.columnconfigure(index, weight=1, uniform="slot")
+            tk.Label(self.party_panel, textvariable=variable, bg=theme.PANEL_2,
+                     fg=FG, font=theme.font(9), wraplength=136,
+                     anchor="nw", justify="left").grid(row=1, column=index, sticky="nsew")
         self._bind_drag_tree(body)
 
     def _bind_drag_tree(self, widget) -> None:
@@ -194,6 +209,27 @@ class Overlay:
             self.destroy()
 
     # ---- 显示 ----
+
+    def set_party_status(self, text: str, slots: tuple[str, str, str]) -> None:
+        """Keep physical portrait slots visible across step and message updates."""
+        if self._destroyed or self._party_shown == (text, slots):
+            return
+        try:
+            previous_text, previous_slots = self._party_shown
+            if text != previous_text:
+                self.party_status_var.set(text)
+            for index, (variable, name, previous) in enumerate(
+                    zip(self.party_slot_vars, slots, previous_slots), 1):
+                if name != previous:
+                    variable.set(f"{index}  {name}" if name else "")
+            if text and not previous_text:
+                order = {"before": self.demo_status_label} if self._demo_visible else {}
+                self.party_panel.pack(fill="x", pady=(6, 0), **order)
+            elif previous_text and not text:
+                self.party_panel.pack_forget()
+            self._party_shown = (text, slots)
+        except tk.TclError:
+            return
 
     def set_demo_status(self, text: str, *, attention: bool = False) -> None:
         """Separate from step status, so the next HUD refresh cannot erase it."""
