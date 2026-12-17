@@ -105,17 +105,17 @@ python -m wwguide.app --team jinhsi,changli,sanhua
 
 ## 打包成独立程序（可选）
 
-不想在本机装 Python 的话，可以打包成一个独立文件夹（PyInstaller，约 180MB）：
+在 Windows 构建机上使用带 Tcl/Tk（`tkinter`）的 Python。在仓库根目录用同一个 `python` 安装依赖并打包。
 
 ```powershell
-pip install pyinstaller
+python -m pip install -r requirements.txt pyinstaller
 python tools/build_app.py
 ```
 
-产物在 `dist/鸣潮手搓练习辅助/`，双击里面的 `鸣潮手搓练习辅助.exe` 即可（无控制台窗口）。
+PyInstaller 将程序打包到 `dist/鸣潮手搓练习辅助/`（约 180 MB）。使用者复制整个文件夹到 Windows 电脑，无需另装 Python，双击其中的 `鸣潮手搓练习辅助.exe` 即可启动（无控制台窗口）。
 打开后先出现主窗口，选好阵容点 **「开始提示」** 才会出现叠加层提示条。
-`data/` 就在 exe 旁边：改角色数据、加头像模板（F9 存的新模板也写这里）都直接改这个目录。
-程序只在启动时读 `data/`，换机器必须拷走整个文件夹，不能只复制 EXE。
+角色数据和头像模板（包括 F9 保存的模板）都在 EXE 旁边的 `data/` 中。手动修改后，重启程序即可重新加载。
+PyTorch 训练请在源码环境中运行。
 
 首次使用或启动异常：在完整解压、可写的程序文件夹中双击 `Start-Check.cmd`。它不需要另装 Python，会先检查 EXE 与运行库是否齐全，再给出窗口初始化、角色库和写权限的结果。不打开主程序或游戏、不截图。干净包没有头像模板是正常的，请先在主界面手动选阵容；需要自动识别时，再按 `data/templates/README.md` 说明在本机准备，独立包优先用主程序的 F9 方法。源码同等检查：`.\run.bat --doctor --check-gui`。
 
