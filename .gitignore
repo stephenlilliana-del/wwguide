@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# 打包产物（python tools/build_app.py 生成）
+build/
+dist/
+
+# 本机设置（自定义切换按键等）
+data/settings.json
+
+# 运行时产物（提权输入代理的截图、调试截图）
+tools/.runtime/
+data/debug/
+.screenshots/
+*.log
+
+# 研究素材里的原始网页（每个约 300KB，合计近 50MB；文本摘要在仓库里，重新抓即可）：
+#   python data/roster/research/_fetch_wgg_page.py zh <slug>
+#   python data/roster/research/_fetch_prydwen_page.py <slug>
+data/roster/research/*.html
+
+# 开发期的过程记录（含本机路径和实机验证记录），不属于发布内容
+OVERNIGHT_REPORT.md
+
+# shell 初始化缓存/临时产物（oh-my-posh 等，运行时生成）
+init.*.ps1
+*.omp.cache
+omp.cache

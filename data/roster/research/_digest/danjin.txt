@@ -1,0 +1,98 @@
+===== danjin =====
+[基本信息]
+Danjin Build and Info - Wuthering Waves Wuthering .gg Characters Tier List Echoes Weapons Items Game Guide Map Codes Builder Get Lunites 5-20% OFF EN English Français Español Deutsch Português (Brasil) Русский 日本語 한국어 简体中文 繁體中文 ไทย Tiếng Việt Bahasa Indonesia Danjin 4★「Scarlet Shade」 武器 Sword 元素 Havoc -> havoc
+中文名: 丹瑾 配装与信息
+来源: https://wutheringwaves.gg/characters/danjin  |  https://www.prydwen.gg/wuthering-waves/characters/danjin
+
+[技能]
+- Normal Attack「Skills Execution」（3 段）
+  Basic Attack Danjin performs up to 3 consecutive attacks, dealing Havoc DMG . Heavy Attack Danjin consumes STA to launch consecutive attacks, dealing Havoc DMG . Mid-air Attack Consume STA to perform a Mid-air Plunging Attack, dealing Havoc DMG . Dodge Counter
+- Resonance Skill「Mid-air Attack STA Cost 30 Crimson Fragment」
+  When casting Crimson Fragment , each attack consumes 3% of Danjin's max HP. When Danjin's HP is less than 1%, this no longer consumes HP. Carmine Gleam Danjin attacks the target, dealing Havoc DMG . Crimson Erosion After Basic Attack 2 , Dodge Counter or Intro Skill Vindication , use Resonance Skill to perform up to 2 consecutive strikes,
+- Resonance Liberation「Will Duration 12 Cooldown 0 Crimson Bloom」（冷却 16s）
+  Danjin's anger intensifies as she frantically swings her dual blades, performing multiple rapid consecutive attacks, and 1 Scarlet Burst attack(s), dealing Havoc DMG .
+- Tune Break「Cost 100 Concerto Regen 20 Tune Break: Sword」
+  When the target's Off-Tune Level is full, the Resonator may cast
+- Forte Circuit「Tune Break on the target. Serene Vigil」（协奏回复 50）
+  Heavy Attack: Chaoscleave After accumulating 60 "Ruby Blossom", long press Basic Attack to consume all "Ruby Blossom" to cast Chaoscleave , dealing Havoc DMG , considered as Heavy Attack DMG, and healing Danjin. If current "Ruby Blossom" reaches over 120, 120 "Ruby Blossom" is consumed instead to increase the DMG multiplier of Chaoscleave and Scatterbloom performed this time. Heavy Attack: Scatterbloom Use Basic Attack after Heavy Attack Chaoscleave to cast Scatterbloom to attack the target, dealing Havoc DMG , considered as Heavy Attack DMG. Ruby Blossom Danjin can hold up to 120 Ruby Blossom. Danjin obtains "Ruby Blossom" when using Resonance Skill Crimson Fragment .
+- Intro Skill「Outro Skills Vindication」
+  With unwavering determination, Danjin unleashes a strike, dealing Havoc DMG .
+- Outro Skill「Concerto Regen 10 Duality」（增益 14s）
+  The incoming Resonator has their Havoc DMG Amplified by 23% for 14s or until they are switched out. Danjin
+
+[轴]
+SOURCE: https://www.prydwen.gg/wuthering-waves/characters/danjin
+META(is a ... character from the ... element who uses the ... weapon): 4 ★ rarity | Havoc | Sword
+
+======== Kit ========
+Review
+Build
+Gameplay and teams
+Calculations
+Profile
+Skills
+Active skills
+Passive skills
+Concerto skills
+Basic Attack
+Execution
+Basic Attack
+Danjin performs up to 3 consecutive attacks, dealing Havoc DMG.
+Heavy Attack
+Danjin combines her Forte with the blade in her hand and consumes Stamina to launch consecutive attacks, dealing Havoc DMG .
+Mid-air Attack
+Consumes Stamina to perform a mid-air Plunging Attack, dealing Havoc DMG.
+Dodge Counter
+Use Basic Attack after a successful Dodge to launch an attack, dealing Havoc DMG.
+Dodge Counter: Ruby Shades
+After a successful Dodge Counter, Danjin can use the Resonance Skill Crimson Fragment to cast the Resonance Skill Crimson Erosion.
+Multipliers
+Resonance Skill
+Crimson Fragment
+When casting Incinerating Will, each attack consumes 3% of Danjin's max HP. When Danjin's HP is less than 1%, this no longer consumes HP.
+Carmine Gleam
+Danjin attacks the target, dealing Havoc DMG.
+Crimson Erosion
+After Basic Attack II, Dodge Counter or Intro Skill Vindication, use Resonance Skill to perform up to 2 consecutive strikes, dealing Havoc DMG. When Crimson Erosion II hits a target, apply Incinerating Will to it.
+Incinerating Will
+Danjin's damage dealt to targets marked with Incinerating Will is increased by 20%.
+Sanguine Pulse
+Use Resonance Skill after Basic Attack III to perform up to 3 consecutive attacks, dealing Havoc DMG.
+Multipliers
+Resonance Liberation
+Crimson Bloom
+Danjin's anger intensifies as she frantically swings her dual blades, performing multiple rapid consecutive attacks, and 1 Scarlet Burst attack(s), dealing Havoc DMG.
+Multipliers
+Forte Circuit
+Serene Vigil
+Heavy Attack: Chaoscleave
+After accumulating 60 "Ruby Blossom", long press Basic Attack to consume all "Ruby Blossom" to cast Chaoscleave, dealing Havoc DMG , considered as Heavy Attack damage, and restoring HP to Danjin.
+If current "Ruby Blossom" exceeds 120 , this consumes 120 "Ruby Blossom" to increase the damage multiplier of Chaoscleave and Scatterbloom performed this time.
+Heavy Attack: Scatterbloom
+Use Basic Attack after Heavy Attack Chaoscleave to launch Shatter to attack the target, dealing Havoc DMG, considered as Heavy Attack damage.
+Ruby Blossom
+Danjin obtains "Ruby Blossom" when using Resonance Skill Crimson Fragment.
+Multipliers
+Inherent Skill
+Crimson Light
+The damage of the Resonance Skill Crimson Erosion triggered by Dodge Counter: Ruby Shades is increased by 20%. The HP cost and stacks of "Ruby Blossom" recovered are doubled.
+Inherent Skill
+Overflow
+After casting the Resonance Skill Sanguine Pulse, Danjin's Heavy Attack damage is increased by 30% for 5s .
+Intro Skill
+Vindiction
+With unwavering determination, Danjin unleashes a strike, dealing Havoc DMG .
+Multipliers
+<div data-state="closed" id="radix-_R_1koe5qnpfiumn5ubr2db_" hidden="" role="region" aria-labelledby="radix-_R_koe5qnpfiumn5ub
+
+======== Pros ========
+Has access to fast rotations and decent general Havoc/ATK-oriented buffs;
+Good Sequence nodes across the board, especially the S6;
+The GOAT of soloing holograms at 1HP since the game’s release.
+Cons
+Never best in slot anywhere. Expected of a 4-star, but still worth mentioning that most of her use cases are tied to Phrolova and she’s only a F2P choice there;
+Depletes her own HP mid-rotation. Restores it back with some extra leftover healing when played as a buffer, but can be vulnerable during her own rotation.
+Review
+Danjin is a 4-star Sword Hybrid who buffs Havoc characters through her Outro and deals a good amount of personal damage throughout her rotation. She can accomplish meaningful goals both when doing a fast, buffing-oriented rotation and a longer, DPS-oriented one.
+Key Mechanics & Rotation Concepts
+Danjin is one of the more complex 4-star characters in the game. That doesn’t mean she isn’t simple, all 4-stars are, but it does mean she has more combat options than other 4-star characters in the game. This works to her advantage, so it’s definitely an upside. Let’s establish the important elements one by on

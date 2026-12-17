@@ -1,0 +1,69 @@
+[
+ {
+  "name": "Furled Canopy ",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$90",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Furled Canopy: Rift Cleaver",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "$91",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Umbral Canopy: Miasma Lock",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "$92",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Bound Obsession, Forged Mind",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$93",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Rain-Soaked Covenant",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Casting Intro Skill - Furled Canopy: Flash Rift, Intro Skill - Unfurled Canopy: Thunder Rending, Intro Skill - Furled Canopy: Sealed Delusion (Unison), or Intro Skill - Unfurled Canopy: Whirling Thunder (Unison) grants <strong>50%</strong> <u>Electro DMG</u> Bonus for <strong>15s</strong>. Switching to another Resonator ends this effect early.</p><ul><li><p>When Suoming casts Intro Skill - Furled Canopy: Sealed Delusion (Unison) or Intro Skill - Unfurled Canopy: Whirling Thunder (Unison), she additionally gains <strong>10 </strong>points of Concerto Energy, triggered only once every <strong>25s</strong>. </p></li></ul><p></p>",
+  "multipliers": "",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Sunken Seal, Forged Lock ",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "$94",
+  "multipliers": "",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Furled Canopy: Flash Rift",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "$95",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Canopy Rumble ",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>The incoming Resonator gains <strong>20% </strong><u>Electro DMG Amplification</u> for <strong>8s </strong>or until the Resonator is switched out. While having Unison Boon, they also gain <strong>25%</strong> Resonance Skill DMG Amplification. </p>",
+  "multipliers": "",
+  "type": "Outro Skill"
+ },
+ {
+  "name": "Tune Break - Sword ",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "<p>When the target's Off-Tune Level is full, the Resonator may cast Tune Break on the target. </p>",
+  "multipliers": "",
+  "type": "Forte Circuit"
+ }
+]

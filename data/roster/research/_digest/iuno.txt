@@ -1,0 +1,74 @@
+===== iuno =====
+[基本信息]
+Iuno Build and Info - Wuthering Waves Wuthering .gg Characters Tier List Echoes Weapons Items Game Guide Map Codes Builder Get Lunites 5-20% OFF EN English Français Español Deutsch Português (Brasil) Русский 日本語 한국어 简体中文 繁體中文 ไทย Tiếng Việt Bahasa Indonesia Iuno 5★「Iuno」 武器 Gauntlets 元素 Aero -> wind
+中文名: 尤诺 配装与信息
+来源: https://wutheringwaves.gg/characters/iuno  |  https://www.prydwen.gg/wuthering-waves/characters/iuno
+
+[技能]
+- Normal Attack「Skills Moon Steps」（3 段）
+  Moonring - Basic Attack Perform up to 3 consecutive attacks with the Moonring , dealing Aero DMG . Mid-air Attack Consume STA to perform a Plunging Attack, dealing Aero DMG . Moonring - Dodge Counter Normal Attack shortly after a successful Dodge to attack the
+- Resonance Skill「Mid-air Attack STA Cost 30 Foresight Fugue」（冷却 6s，协奏回复 6）
+  Pulse of Origins Dash forward, dealing Aero DMG . Closing Refrain When not in Lunar Cycle , casting Moonring - Basic Attack Stage 3 , Intro Skill , or Pulse of Origins replaces Iuno's Resonance Skill with Closing Refrain for 5s. Casting Closing Refrain unleashes a flurry of strikes, dealing Aero DMG , and activates Lunar Cycle . Unfinishe
+- Resonance Liberation「Edge Concerto Regen 8 Beneath Lunar Tides」（冷却 25s，共鸣能耗 125）
+  Deal Aero DMG and activate the Lunar Cycle state. Can be cast in mid-air.
+- Tune Break「Concerto Regen 20 Tune Break: Gauntlets」
+  When the target's Off-Tune Level is full, the Resonator may cast
+- Forte Circuit「Tune Break on the target. Ebb and Flow」（协奏回复 4）
+  Lunar Cycle Iuno can activate Lunar Cycle by casting Resonance Skill - Closing Refrain or Resonance Liberation . Lunar Cycle has two states: Half Moon and New Moon . By default, Iuno enters the Half Moon state when activating Lunar Cycle and can switch between the two states by casting Heavy Attack - Flux . When in Lunar Cycle: - Iuno's Jump is replaced with Heavy Attack - Flux . STA won't recover when Iuno is in mid-air. - Iuno's movement becomes Meandering , which consumes STA continuously in mid-air to move in a unique manner. - Performing environmental interactions, using Utilities, or holding Jump will end Lunar Cycle . Lunar Cycle - Half Moon Iuno attacks using the Moonring, restoring Sentience on hit. She can use Heavy Attack - Flux:
+- Intro Skill「Outro Skills Illuminated Manifestation」
+  Deal Aero DMG .
+- Outro Skill「Concerto Regen 10 From Gloom to Gleam」（增益 14s）
+  Attack the target to deal 100% Aero DMG . The incoming Resonator gains 50% Heavy Attack DMG Amplification for 14s. This effect ends early if they are switched off the field. Casting Outro Skill won't interrupt Heavy Attack - Absolute Fullness , and the Outro Skill effect still applies. Iuno
+
+[轴]
+SOURCE: https://www.prydwen.gg/wuthering-waves/characters/iuno
+ELEMENT: None | WEAPON: None | RARITY: None
+
+### [Basic Attack] Moon Steps
+$8f
+  - Mid-air Attack STA Cost: 30
+
+### [Resonance Skill] Foresight Fugue
+$90
+  - Pulse of Origins Cooldown: 6
+  - Pulse of Origins Concerto Regen: 6
+  - Closing Refrain Concerto Regen: 8
+  - Closing/Unfinished Refrain Cooldown: 8
+  - Unfinished Refrain Concerto Regen: 8
+  - Arc Beyond the Edge Cooldown: 10
+  - Arc Beyond the Edge Concerto Regen: 8
+
+### [Resonance Liberation] Beneath Lunar Tides
+Deal Aero DMG and activate the Lunar Cycle state. Can be cast in mid-air.
+  - Cooldown: 25
+  - Concerto Regen: 20
+
+### [Forte Circuit] Ebb and Flow
+$91
+  - Lunar Cycle Duration: 15
+  - Moonbow - Basic Attack 1 Extra Concerto Regen: 4
+  - Moonbow - Basic Attack 2 Extra Concerto Regen: 6
+  - Moonbow - Basic Attack 3 Extra Concerto Regen: 10
+  - Moonbow - Dodge Counter Extra Concerto Regen: 8
+  - Arc Beyond the Edge Extra Concerto Regen: 10
+  - Full Moon Domain Duration: 30
+  - Full Moon Domain Interval: 5
+  - Full Moon Domain STA Regen: 20
+  - Meandering STA Cost per Second: 10
+  - Heavy Attack - Flux STA Cost: 25
+
+### [Inherent Skill] Waxing Ascent
+Every time Iuno casts Basic Attack, Heavy Attack, Dodge Counter, Resonance Skill, Resonance Liberation, or Intro Skill, she gains 1 Shield equal to 32% of her ATK for 15s . This Shield will not be passed on to the incoming Resonator.
+
+### [Inherent Skill] Derivation
+When Iuno casts Intro Skill or Resonance Liberation, she immediately gains 5 stacks of Blessing of the Wan Light.
+
+### [Intro Skill] Illuminated Manifestation
+Deal Aero DMG .
+  - Concerto Regen: 10
+
+### [Outro Skill] From Gloom to Gleam
+Attack the target to deal 100% Aero DMG. The incoming Resonator gains 50% Heavy Attack DMG Amplification for 14s . This effect ends early if they are switched off the field. Casting Outro Skill won't interrupt Heavy Attack - Absolute Fullness, and the Outro Skill effect still applies.
+
+### KEY MECHANICS
+Key Mechanics Iuno’s main mechanic is called Lunar Cycle. She will primarily enter it via casting a Skill after her Intro (called Closing Refrain) or by casting her Ultimate. It has 2 phases: Half Moon and Full Moon. Half Moon is entered by default and will be ignored throughout all of her rotations, as the Full Moon form deals the majority of her damage and is tied to her Forte gauge, which she consumes to enhance her attacks in that stance. That Forte gauge is called Sentience and replenishes up to 100 points, gained from the following actions: Intro Skill provides 40 Sentience; Closing Refrain provides 25 Sentience; Ultimate provides 60 Sentience. Additionally, her Unfinished Refrain and Moonring Basic Attacks (in Half Moon stance) all restore Sentience but this will be unused in her rotations. Her Sentience bar stores up to 100 points and will be consumed by the following actions: Moonbow Basic Attacks (50 points for the whole 3-chain); Moonbow Skills, called Arc Beyond The Edge (25 points per skill, 2 charges). Every enhanced attack gives lots of extra Concerto Energy and also deal higher damage, making them a key component of her rotations. It is however worth noting that her attacks will be enhanced so long as any amount of Sentience is available - the attack gets enhanced all the same whether there’s 1 or 25 Sentience available per skill, for example. It only consumes up to that maximum. We abuse this in almost all of her rotations to take her damage and Concerto Energy generation to new heights. But before we get too detailed here - how do we access the Full Moon stance? We first need to enter Lunar Cycle (as detailed prior) then cast a jump attack, called Flux. This makes Iuno enter Full Moon Stance and she’s ready to begin the main part of her rotation at that point. Basic Attacks Iuno’s standard Basic Attacks and Moonring Basic Attacks are all unused in her rotations. So they’re actually pretty skippable. However, her Moonbow Basic Attacks are used plenty, particularly in her Main DPS rotations. They deal a lot of damage, generate a lot of Concerto Energy and consume a lot of Sentience, so we will make extensive use of them for DPS Iuno. Skill & U

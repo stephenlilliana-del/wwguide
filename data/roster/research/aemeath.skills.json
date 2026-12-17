@@ -1,0 +1,65 @@
+[
+ {
+  "name": "Infinity Calibration",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$8f",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Shared Voyage",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "$90",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Towards the Daybreak",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "$91",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "To Sculpt the Silence",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$92",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Before All Sounds",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>In Instant Response, Heavy Attack - Aemeath and Heavy Attack - Mech gain <b>200% </b>DMG Amplification.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Between the Stars",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>In Resonance Mode - Tune Rupture, when Resonators in the team inflict Tune Rupture - Shifting or deal Tune Rupture DMG, Aemeath&#039;s Crit. DMG increases by <b>20%</b>, up to <b>3 </b>times. Each Resonator can only trigger this effect once.</p><p>With <b>3 </b>stacks, Resonance Liberation Heavenfall Edict: Finale DMG is Amplified by <b>25%</b>.</p><p>Resonators joining the team or switching Resonance Mode resets this effect.</p><p>In Resonance Mode - Fusion Burst, when Resonators in the team inflict Fusion Burst, Aemeath&#039;s Crit. DMG increases by <b>30%</b>, up to <b>2 </b>times. Each Resonator can only trigger this effect once.</p><p>With <b>2 </b>stacks, Resonance Liberation Heavenfall Edict: Finale DMG is Amplified by <b>25%</b>.</p><p>Resonators joining the team or switching Resonance Mode resets this effect.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Overture of Departure",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "$93",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Silent Protection",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>When casting this skill, the following effects are triggered based on the Resonance Mode Aemeath is in:</p><ul><li><p>In Resonance Mode - Tune Rupture: all Resonators in the team except Aemeath gain <b>10% </b>All-DMG Amplification for <b>20s</b>. The All-DMG Amplification effect is increased to <b>20% </b>for Resonators who inflict Tune Rupture - Shifting.</p></li><li><p>In Resonance Mode - Fusion Burst: all Resonators in the team except Aemeath gain <b>10%</b> All-DMG Amplification for <b>20s</b>. The All-DMG Amplification effect is increased to <b>20%</b> for Resonators who inflict Fusion Burst.</p></li><li><p>Casting this skill resets the effects above.</p></li></ul><p></p>",
+  "type": "Outro Skill"
+ },
+ {
+  "name": "Unlanded Melody",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "<p>When the target&#039;s Off-Tune Level is full, Aemeath can cast Tune Break on the target.</p><p>Press Normal Attack shortly after casting Tune Break to cast Basic Attack Stage 3.</p><p>Responding to Tune Rupture - Interfered: when Resonators in the team trigger Tune Break on the target and cause them to be affected by Tune Rupture - Interfered, Aemeath triggers Tune Rupture Response - Starburst. The same target can only be damaged by this skill once every <b>8s</b>.</p>",
+  "type": "Forte Circuit"
+ }
+]

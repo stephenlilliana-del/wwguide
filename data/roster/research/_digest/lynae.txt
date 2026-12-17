@@ -1,0 +1,50 @@
+===== lynae =====
+[基本信息]
+（没有 wgg 素材）
+中文名: 琳奈 配装与信息
+来源: https://wutheringwaves.gg/characters/lynae  |  https://www.prydwen.gg/wuthering-waves/characters/lynae
+
+[技能]
+（没有 wgg 素材）
+
+[轴]
+SOURCE: https://www.prydwen.gg/wuthering-waves/characters/lynae
+ELEMENT: None | WEAPON: None | RARITY: None
+
+### [Basic Attack] Chroma Drift
+$90
+  - Mid-air Attack STA Cost: 30
+  - Kaleidoscopic Parade - Ground Heavy Attack STA Cost Per Strike: 25
+  - Kaleidoscopic Parade - Mid-air Heavy Attack STA Cost: 25
+  - Kaleidoscopic Parade - Mid-air Attack STA Cost: 30
+
+### [Resonance Skill] Lynae-Style Palettes
+Lynae-Style Palettes Press Resonance Skill to deal Spectro DMG . While in Kaleidoscopic Parade, hold Resonance Skill to attack the target, dealing Spectro DMG and exiting the Kaleidoscopic Parade. Press Normal Attack within a certain time after this skill to cast Basic Attack Stage 2. Lynae-Style Palettes and Additive Color share a cooldown. Additive Color During Kaleidoscopic Parade, press Resonance Skill on the ground to attack the target, dealing Spectro DMG . Within a certain time after this skill is cast, press Normal Attack to cast Kaleidoscopic Parade - Basic Attack Stage 2. Lynae-Style Palettes and Additive Color share a cooldown.
+  - Lynae-Style Palettes Cooldown: 6
+  - Additive Color Cooldown: 6
+
+### [Resonance Liberation] Prismatic Overblast
+Deal Spectro DMG . Casting this skill grants all nearby Resonators in the team 24% All DMG Bonus that lasts for 30s . Basic Attack - To a Vivid Tomorrow! Press Normal Attack within a certain time after casting Resonance Liberation - Prismatic Overblast to cast Basic Attack - To a Vivid Tomorrow!, dealing Spectro DMG .
+  - Prismatic Overblast Concerto Regen: 20
+  - Cooldown: 25
+
+### [Forte Circuit] Chromaticity Modeling
+$91
+  - Basic Attack - Visual Impact Cooldown: 25
+  - Roller Skating STA Cost Per Sec at Max Overflow: 10
+
+### [Inherent Skill] Colors Never Fade!
+After casting Basic Attack - Visual Impact, Lynae leaves Spray Paint on the ground and continuously inflicts Photochromic Flux on targets within the Spray Paint for 5s , triggered once every 2s . When Spray Paint is on the ground, switching to another Resonance Mode doesn't affect the Photochromic Flux effects inflicted by the Spray Paint. With Lynae in the team, the expedition motorbike's Energy Tank expands by 600 points. Lynae enters Kaleidoscopic Parade automatically while on the expedition motorbike and restores 20% of Lumiflow.
+
+### [Inherent Skill] Adaptive Optics: Everyday Applications
+Casting Intro Skill - Time to Show Some Colors! increases Lynae's Spectro DMG by 25% for 9s . During Kaleidoscopic Parade, if Lynae isn't in combat, dodging without directional input grants her Optic Camo for 15s , which will be removed when Lynae casts any skill other than dodging or is switched off the field. Performing environmental, gameplay or functional interactions, or entering combat, removes the Optic Camo. With Optic Camo, Lynae may enter an enemy's aggro range without triggering combat.
+
+### [Intro Skill] Time to Show Some Colors!
+Deal Spectro DMG , inflicting Photochromic Flux on targets hit. While in Optical Sampling Stage, casting this skill recovers 100 points of Overflow.
+  - Concerto Regen: 10
+
+### [Outro Skill] Let's Hit the Road!
+Attack the target and deal 100% Spectro DMG . The next incoming Resonator gain 15% All DMG Amplification and 25% Resonance Liberation DMG Amplification for 14s or until they are switched out. Lynae leaves the Kaleidoscopic Parade state upon casting Outro Skill.
+
+### [Forte Circuit] Spectral Analysis
+Lynae can inflict Tune Rupture - Shifting or Tune Strain - Shifting on targets. Lynae can respond to Tune Rupture - Interfered and Tune Strain - Interfered. Responding to Tune Rupture - Interfered: When any Resonator in the team deals Tune Break DMG and inflicts the Tune Rupture - Interfered state, Lynae casts Tune Rupture Response - Spectral Analysis. Each target can be damaged by this skill up to once every 8s . Responding to Tune Strain - Interfered: For each stack of Tune Strain - Interfered on the target, each point of Lynae's Tune Break Boost increases her total DMG against that target by 0.12% . When Lynae is in the team, the target's max stack limit of Tune Strain - Interfered is increased by 1 . When the target's Off-Tuning Level is full, Lynae can cast Tune Break on the target.

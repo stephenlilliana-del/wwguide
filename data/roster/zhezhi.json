@@ -1,0 +1,127 @@
+{
+  "id": "zhezhi",
+  "name_cn": "折枝",
+  "name_en": "Zhezhi",
+  "element": "ice",
+  "role": "sub_dps",
+  "confidence": "medium",
+  "sources": [
+    "https://wuthering.gg/characters/zhezhi",
+    "https://wuthering.gg/zh-Hans/characters/zhezhi",
+    "https://www.prydwen.gg/wuthering-waves/characters/zhezhi"
+  ],
+  "skills": {
+    "resonance": {
+      "name": "以形写神",
+      "cd": 6,
+      "desc": "造成冷凝伤害（49.50%×3），回复 8 协奏；灵韵不少于 60 点时消耗 60 点，召唤鹤影·左和鹤影·右（地面短按放地面，地面长按或空中短按放空中）"
+    },
+    "forte": {
+      "name": "妙笔丹青",
+      "desc": "灵韵上限 90 点，常态攻击造成伤害和变奏技回复。施放以形写神（耗 60）或重击·构形（耗 30）召唤鹤影，左/中/右各最多 1 幅、持续 15 秒；附近有鹤影时技能替换为神来之笔（传送到鹤影处并清除它、获得 1 层极意，上限 2 层），极意满 2 层时替换为极意·神来之笔（清空极意、普攻伤害加成 +18%，27 秒）。神来之笔和极意·神来之笔各回复 13 协奏"
+    },
+    "liberation": {
+      "name": "虚实境趣",
+      "cd": 25,
+      "animation": 1.0,
+      "desc": "召唤墨鹤协助战斗：在场角色造成伤害时墨鹤进行协同攻击（普攻伤害，32.80%），每秒最多 1 只、共 21 只，持续 30 秒；回复 20 协奏"
+    },
+    "intro": {
+      "name": "柔翰生辉",
+      "desc": "入场时自动触发，攻击目标造成冷凝伤害（43.34%×3），回复灵韵，回复 10 协奏"
+    },
+    "outro": {
+      "name": "提白",
+      "buff_time": 14,
+      "scope": "next_only",
+      "desc": "下一位登场角色冷凝伤害加深 20%、共鸣技能伤害加深 25%，持续 14 秒，切换至其他角色则提前结束；施放延奏后还为下一位登场角色回复 15 点共鸣能量"
+    }
+  },
+  "rotation": [
+    {
+      "op": "intro",
+      "label": "变奏技（自动）",
+      "key": "none",
+      "duration": 0.7,
+      "damage": 0.08,
+      "concerto": 10,
+      "note": "入场自动触发；Prydwen：变奏给 1.5 段（45 点）灵韵"
+    },
+    {
+      "op": "attack",
+      "label": "普攻 1-2-3",
+      "key": "lmb",
+      "count": 3,
+      "duration": 1.2,
+      "damage": 0.09,
+      "note": "补满剩下 1.5 段灵韵（上限 90）；页面没给普攻的协奏回复，按默认值 4.5×3 估"
+    },
+    {
+      "op": "skill",
+      "label": "E 以形写神",
+      "key": "e",
+      "duration": 0.6,
+      "damage": 0.09,
+      "concerto": 8,
+      "note": "消耗 60 灵韵，召唤鹤影·左/右；冷却 6 秒"
+    },
+    {
+      "op": "heavy",
+      "label": "普攻 重击·构形",
+      "key": "lmb",
+      "duration": 0.6,
+      "damage": 0.07,
+      "note": "页面：施放技能后一定时间内短按普攻触发重击·构形，消耗 30 灵韵召唤鹤影·中；页面没给协奏回复，按 op 默认值估"
+    },
+    {
+      "op": "forte",
+      "label": "E 神来之笔",
+      "key": "e",
+      "duration": 0.7,
+      "damage": 0.09,
+      "concerto": 13,
+      "note": "传送到鹤影·左并清除，极意 +1；页面没给冷却，E 图标不会进冷却，按 forte 按时长推进"
+    },
+    {
+      "op": "forte",
+      "label": "E 神来之笔",
+      "key": "e",
+      "duration": 0.7,
+      "damage": 0.09,
+      "concerto": 13,
+      "note": "传送到鹤影·右并清除，极意 +1（满 2 层）"
+    },
+    {
+      "op": "liberation",
+      "label": "R 虚实境趣",
+      "key": "r",
+      "duration": 1.0,
+      "damage": 0.4,
+      "concerto": 20,
+      "note": "墨鹤协同攻击 30 秒（最多 21 只）；Prydwen 用它取消第二次神来之笔的后摇"
+    },
+    {
+      "op": "forte",
+      "label": "E 极意·神来之笔",
+      "key": "e",
+      "duration": 0.8,
+      "damage": 0.1,
+      "concerto": 13,
+      "note": "传送到鹤影·中，清空极意，普攻伤害加成 +18%（27 秒）"
+    },
+    {
+      "op": "echo",
+      "label": "Q 声骸",
+      "key": "q",
+      "duration": 0.8,
+      "damage": 0.0,
+      "note": "Prydwen：极意·神来之笔后闪避取消接声骸，再切人"
+    }
+  ],
+  "field_time": 7.1,
+  "concerto_per_rotation": 0.95,
+  "notes": "技能名、冷却（以形写神 6、虚实境趣 25）、协奏回复（以形写神 8、神来之笔 13、极意·神来之笔 13、解放 20、变奏 10）、延奏（冷凝 20% + 技能 25%，14 秒，切人即掉；被动点睛再给下一位 15 点共鸣能量）都来自 wuthering.gg 中文页。轴照 Prydwen 的 Standard Rotation：变奏 → 普攻 1-2-3 → 以形写神 → 重击·构形 → 神来之笔 → 神来之笔 → 解放 → 极意·神来之笔 → 声骸，只去掉切人、延奏和取消技巧（Jump Cancel、解放取消后摇、Dash Cancel）。注意 research 目录里没有 zhezhi.prydwen.html，这份轴取自 research/zhezhi.rot2.txt 里从 Prydwen 页面抓下来的 Standard Rotation 列表（那段是完整的，没有被截断）。灵韵：中文页只写「常态攻击造成伤害可回复、施放变奏技能可回复」，没给具体点数；「变奏给 1.5 段（45 点）、普攻 1-2-3 补满另外 1.5 段」来自 Prydwen 的 Key Mechanics（research/zhezhi.rot.txt）。估计值（页面没有）：解放动画 1.0 秒、各步 duration（整轮 7.1 秒）。重击·构形在页面上是「施放共鸣技能以形写神后一定时间内短按普攻」触发，所以 key 写 lmb 而不是 lmb_hold，op 写 heavy；页面没给它的协奏回复，按 heavy 默认值 4.5 估。神来之笔和极意·神来之笔页面没给冷却、E 图标不会进冷却，所以用 forte（按时长推进，实际按的仍是 E）；以形写神有 6 秒冷却，用 skill 靠图标识别。damage 按页面 1 级倍率折算（墨鹤 32.80%×21、极意·神来之笔 60%×3、神来之笔 150%、以形写神 49.50%×3、重击·构形 41.75%×3、普攻三段 21%×2 / 10.34%×5 / 67.20%、变奏 43.34%×3）；解放的权重里算上了 30 秒的墨鹤协同攻击（页面：最多 21 只，按打满算，实际只数看队友的输出节奏）；声骸是变身类、倍率不在角色页上，权重记 0。协奏：页面列出的回复合计 77（以形写神 8、神来之笔 13×2、极意·神来之笔 13、解放 20、变奏 10）；普攻 3 段和重击·构形页面没给，按默认值 13.5 + 4.5 补，合计 95，所以 concerto_per_rotation 写 0.95 —— Prydwen 说没有解放时要再打一套普攻加技能才够协奏，带解放的标准轴能打满，规划器按估算值会在切人前插一小步垫刀。定位 sub_dps（Prydwen：冷凝/共鸣技能增幅 + 协同攻击副 C）。confidence 写 medium：轴来自 rot2 抓取而不是逐键核对 html，灵韵点数只有 Prydwen 一个来源，构形和神来之笔的协奏都是按默认值估的。",
+  "chain_notes": [
+    "4 链 随类赋彩：施放共鸣解放后，队伍中角色攻击 +20%，持续30秒"
+  ]
+}

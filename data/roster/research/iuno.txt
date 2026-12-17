@@ -1,0 +1,53 @@
+SOURCE: https://www.prydwen.gg/wuthering-waves/characters/iuno
+ELEMENT: None | WEAPON: None | RARITY: None
+
+### [Basic Attack] Moon Steps
+$8f
+  - Mid-air Attack STA Cost: 30
+
+### [Resonance Skill] Foresight Fugue
+$90
+  - Pulse of Origins Cooldown: 6
+  - Pulse of Origins Concerto Regen: 6
+  - Closing Refrain Concerto Regen: 8
+  - Closing/Unfinished Refrain Cooldown: 8
+  - Unfinished Refrain Concerto Regen: 8
+  - Arc Beyond the Edge Cooldown: 10
+  - Arc Beyond the Edge Concerto Regen: 8
+
+### [Resonance Liberation] Beneath Lunar Tides
+Deal Aero DMG and activate the Lunar Cycle state. Can be cast in mid-air.
+  - Cooldown: 25
+  - Concerto Regen: 20
+
+### [Forte Circuit] Ebb and Flow
+$91
+  - Lunar Cycle Duration: 15
+  - Moonbow - Basic Attack 1 Extra Concerto Regen: 4
+  - Moonbow - Basic Attack 2 Extra Concerto Regen: 6
+  - Moonbow - Basic Attack 3 Extra Concerto Regen: 10
+  - Moonbow - Dodge Counter Extra Concerto Regen: 8
+  - Arc Beyond the Edge Extra Concerto Regen: 10
+  - Full Moon Domain Duration: 30
+  - Full Moon Domain Interval: 5
+  - Full Moon Domain STA Regen: 20
+  - Meandering STA Cost per Second: 10
+  - Heavy Attack - Flux STA Cost: 25
+
+### [Inherent Skill] Waxing Ascent
+Every time Iuno casts Basic Attack, Heavy Attack, Dodge Counter, Resonance Skill, Resonance Liberation, or Intro Skill, she gains 1 Shield equal to 32% of her ATK for 15s . This Shield will not be passed on to the incoming Resonator.
+
+### [Inherent Skill] Derivation
+When Iuno casts Intro Skill or Resonance Liberation, she immediately gains 5 stacks of Blessing of the Wan Light.
+
+### [Intro Skill] Illuminated Manifestation
+Deal Aero DMG .
+  - Concerto Regen: 10
+
+### [Outro Skill] From Gloom to Gleam
+Attack the target to deal 100% Aero DMG. The incoming Resonator gains 50% Heavy Attack DMG Amplification for 14s . This effect ends early if they are switched off the field. Casting Outro Skill won't interrupt Heavy Attack - Absolute Fullness, and the Outro Skill effect still applies.
+
+### KEY MECHANICS
+Key Mechanics Iuno’s main mechanic is called Lunar Cycle. She will primarily enter it via casting a Skill after her Intro (called Closing Refrain) or by casting her Ultimate. It has 2 phases: Half Moon and Full Moon. Half Moon is entered by default and will be ignored throughout all of her rotations, as the Full Moon form deals the majority of her damage and is tied to her Forte gauge, which she consumes to enhance her attacks in that stance. That Forte gauge is called Sentience and replenishes up to 100 points, gained from the following actions: Intro Skill provides 40 Sentience; Closing Refrain provides 25 Sentience; Ultimate provides 60 Sentience. Additionally, her Unfinished Refrain and Moonring Basic Attacks (in Half Moon stance) all restore Sentience but this will be unused in her rotations. Her Sentience bar stores up to 100 points and will be consumed by the following actions: Moonbow Basic Attacks (50 points for the whole 3-chain); Moonbow Skills, called Arc Beyond The Edge (25 points per skill, 2 charges). Every enhanced attack gives lots of extra Concerto Energy and also deal higher damage, making them a key component of her rotations. It is however worth noting that her attacks will be enhanced so long as any amount of Sentience is available - the attack gets enhanced all the same whether there’s 1 or 25 Sentience available per skill, for example. It only consumes up to that maximum. We abuse this in almost all of her rotations to take her damage and Concerto Energy generation to new heights. But before we get too detailed here - how do we access the Full Moon stance? We first need to enter Lunar Cycle (as detailed prior) then cast a jump attack, called Flux. This makes Iuno enter Full Moon Stance and she’s ready to begin the main part of her rotation at that point. Basic Attacks Iuno’s standard Basic Attacks and Moonring Basic Attacks are all unused in her rotations. So they’re actually pretty skippable. However, her Moonbow Basic Attacks are used plenty, particularly in her Main DPS rotations. They deal a lot of damage, generate a lot of Concerto Energy and consume a lot of Sentience, so we will make extensive use of them for DPS Iuno. Skill & Ultimate Iuno has a lot of skills, but she only really ever wants to use two. The first of which is Closing Refrain: It generates extra Sentience and Concerto on cast. It can either be interrupted instantly by her Ultimate in her Hybrid rotations to give her a bit of a Concerto boost to skip out on some lengthier attacks while still getting her Outro off, or be used fully in her DPS rotation to deal a bit of extra damage and enter Lunar Cycle without immediately making use of the Ultimate. It can also be mandatory to use as a means to activate certain weapon effects; keep this in mind depending on your build! The second skill is Arc Beyond The Edge: This is her Moonbow stance Skill and it has up to 2 charges, which we always use in her rotation. They can be animation-cancelled, similarly to Ciaccona’s Forte Heavy Attack (where we use the Ultimate right after the projectiles have been shot). Lastly, Iuno’s Ultimate makes her enter Lunar Cycle, and can instantly cancel any ability that is used before it. It also generates a ton of Sentience and is one of the 2 contributors to stacking up a big chunk of DMG Amplification via one of her Inherent Skills. And of course, it deals a ton of damage in a wide AoE on hit. Buffs, Sustain & How to Access Them Iuno has buffs that she gives herself and buffs that she provides to the whole team. Let’s detail the buffs she gives herself first: Blessing of the Wan Light (Inherent Skill): Iuno gets 4% DMG Amplification per stack of Blessing for 10s, up to 10 times. She gains 5 stacks by using an Intro, and 5 by using her Ultimate. This effect ends if she is switched off the field. Waxing Ascent (Inherent Skill): Whenever Iuno casts any attack, she grants 1 very small Shield to herself (this only serves as a means to trigger the Crown of Valor Echo set and her dedicated Signature weapon effect, the Shield itself will not protect you from any attack except a flick of a finger). Now for the buffs she gives to the team: Outro: Grants 50% Heavy Attack DMG to the next character switched in for 14s, expires on swap. Super strong, generically applicable buff. Also deals a small hit of damage. Full Moon Domain: Accessed via a special Heavy Attack which can only be cast at full Concerto Energy and deals a small amount of damage, Iuno can generate this domain which can grant stacks of Blessing (the same ones she gives herself) in the same manner, being if the incoming character can apply Shields to themselves multiple times. This is only usable by Augusta and Jingran. Healing: The Full Moon domain mentioned earlier, as well as the special Heavy Attack, both generate great amounts of healing, the domain granting healing as well as Stamina restoration over time. Additionally, all of Iuno’s Sentience-Enhanced attacks all give a small amount of healing to the team. Meta Position & Conclusion Iuno is a very strong meta contender who just recently got a huge buff to her meta viability in the form of Jingran. Jingran is a modern Heavy Attack DPS who uses the same type of Shield generation mechanic that Augusta relies on, and as we already know from Augusta, Iuno is a big upgrade to this kind of team’s damage ceiling. Sure enough, Iuno is a strong Hybrid buffer for Jingran, Augusta, but also Heavy Attack damage dealers at large, thanks to her great amount of personal damage and great Heavy Attack-focused buffs. Additionally, Iuno doesn’t just limit herself to this. Lynae was a huge upgrade to her damage ceiling as a Main DPS, and while she only had Ciaccona as a general Aero Support before then, Lynae’s massive Liberation DMG-focused buffing profile makes her a very underrated Main DPS capable of rivaling with the rest of her late 2.x peers in their best modern teams. In conclusion, Iuno is a meta contender who’s here to s
+
+### ROTATION

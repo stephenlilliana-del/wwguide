@@ -1,0 +1,178 @@
+{
+  "id": "changli",
+  "name_cn": "长离",
+  "name_en": "Changli",
+  "element": "fire",
+  "role": "sub_dps",
+  "confidence": "medium",
+  "sources": [
+    "https://wuthering.gg/characters/changli",
+    "https://wuthering.gg/zh-Hans/characters/changli",
+    "https://www.prydwen.gg/wuthering-waves/characters/changli"
+  ],
+  "skills": {
+    "resonance": {
+      "name": "赫羽三相",
+      "cd": 12,
+      "desc": "短按共鸣技能施放【心眼·劫】：高速攻击敌人后进入心眼状态（12 秒），最后向下冲刺攻击；初始 2 次可使用次数，每 12 秒增加 1 次，上限 2 次，可在空中施放"
+    },
+    "forte": {
+      "name": "焚身以火",
+      "desc": "【离火】上限 4 层：普攻 心眼·征、心眼·冲命中各 +1 层，共鸣解放直接给 4 层。有 4 层时重击变成【焚身以火】（共鸣技能伤害），消耗全部离火"
+    },
+    "liberation": {
+      "name": "离火照丹心",
+      "cd": 20,
+      "animation": 1.5,
+      "desc": "对周围目标造成热熔伤害（610%），获得 4 层【离火】并进入焰羽状态（10 秒内施放焚身以火时攻击 +25%），回复 20 协奏"
+    },
+    "intro": {
+      "name": "天道持枢",
+      "desc": "入场时自动触发，长离出现在空中攻击目标并进入心眼状态（12 秒），回复 10 协奏"
+    },
+    "outro": {
+      "name": "奇正相生",
+      "buff_time": 10,
+      "scope": "next_only",
+      "desc": "下一位登场角色热熔伤害加深 20%、共鸣解放伤害加深 25%，持续 10 秒，切换至其他角色则提前结束"
+    }
+  },
+  "rotation": [
+    {
+      "op": "intro",
+      "label": "变奏技（自动）",
+      "key": "none",
+      "duration": 0.8,
+      "damage": 0.03,
+      "concerto": 10,
+      "note": "入场自动触发：出现在空中并进入心眼状态 12 秒"
+    },
+    {
+      "op": "attack",
+      "label": "普攻 心眼·冲",
+      "key": "lmb",
+      "duration": 0.8,
+      "damage": 0.04,
+      "concerto": 6,
+      "note": "变奏后人在空中，短按普攻出心眼·冲（离火 +1）"
+    },
+    {
+      "op": "forte",
+      "label": "E 心眼·劫",
+      "key": "e",
+      "duration": 1.0,
+      "damage": 0.09,
+      "concerto": 14,
+      "note": "充能制技能，打完进入心眼状态；页面没给冷却，E 图标按完不会立刻进冷却，按 forte 按时长推进"
+    },
+    {
+      "op": "heavy",
+      "label": "按住左键 重击（上挑）",
+      "key": "lmb_hold",
+      "duration": 0.8,
+      "damage": 0.03,
+      "note": "地面上挑升空；页面没给协奏回复，按默认值估"
+    },
+    {
+      "op": "attack",
+      "label": "普攻 心眼·冲",
+      "key": "lmb",
+      "duration": 0.8,
+      "damage": 0.04,
+      "concerto": 6,
+      "note": "人已经在空中，短按普攻出心眼·冲（离火 +1）"
+    },
+    {
+      "op": "attack",
+      "label": "空中攻击",
+      "key": "lmb",
+      "duration": 0.4,
+      "damage": 0.03,
+      "note": "页面：重击后一定时间内短按普攻直接出空中攻击第 3 段；这一下立刻用闪避打断"
+    },
+    {
+      "op": "dodge",
+      "label": "闪避",
+      "key": "shift",
+      "duration": 0.4,
+      "damage": 0.0,
+      "note": "空中闪避打断后摇，不重置空中连段"
+    },
+    {
+      "op": "attack",
+      "label": "空中攻击第 4 段",
+      "key": "lmb",
+      "duration": 0.6,
+      "damage": 0.03,
+      "note": "打完进入心眼状态 12 秒"
+    },
+    {
+      "op": "attack",
+      "label": "普攻 心眼·冲",
+      "key": "lmb",
+      "duration": 0.8,
+      "damage": 0.04,
+      "concerto": 6,
+      "note": "还在空中，短按普攻出心眼·冲（离火 +1）"
+    },
+    {
+      "op": "forte",
+      "label": "E 心眼·劫（第二次充能）",
+      "key": "e",
+      "duration": 1.0,
+      "damage": 0.09,
+      "concerto": 14,
+      "note": "用掉第 2 次充能，打完再进入心眼状态"
+    },
+    {
+      "op": "attack",
+      "label": "普攻 心眼·征",
+      "key": "lmb",
+      "duration": 0.8,
+      "damage": 0.06,
+      "concerto": 7,
+      "note": "落地后在地面短按普攻（离火 +1，凑满 4 层）"
+    },
+    {
+      "op": "forte",
+      "label": "按住左键 重击·焚身以火",
+      "key": "lmb_hold",
+      "duration": 1.2,
+      "damage": 0.14,
+      "concerto": 10,
+      "note": "消耗 4 层离火；页面没给冷却，按 forte 按时长推进"
+    },
+    {
+      "op": "liberation",
+      "label": "R 离火照丹心",
+      "key": "r",
+      "duration": 1.5,
+      "damage": 0.26,
+      "concerto": 20,
+      "note": "直接给 4 层离火 + 焰羽 10 秒"
+    },
+    {
+      "op": "forte",
+      "label": "按住左键 重击·焚身以火",
+      "key": "lmb_hold",
+      "duration": 1.2,
+      "damage": 0.14,
+      "concerto": 10,
+      "note": "第二次焚身以火，吃焰羽的攻击 +25%"
+    },
+    {
+      "op": "echo",
+      "label": "Q 声骸",
+      "key": "q",
+      "duration": 0.8,
+      "damage": 0.0,
+      "note": "Prydwen 的标准轴不写声骸（推荐连段前放并切人取消）；这里按同页写的「最后一次重击不切人、自然打完再放声骸」放在轴尾"
+    }
+  ],
+  "field_time": 12.9,
+  "concerto_per_rotation": 1.0,
+  "notes": "技能名、解放冷却 20 秒、协奏回复（心眼·劫 14、心眼·征 7、心眼·冲 6、焚身以火 10、解放 20、变奏 10）、延奏（热熔 20% + 解放 25%，10 秒，切人即掉）都来自 wuthering.gg 中文页。轴照 Prydwen 的 Standard Rotation（research/changli.prydwen.html 的 Rotation & Gameplay），15 步只去掉最后的 Outro 和切人：变奏 → 心眼·冲 → 技能 → 重击 → 心眼·冲 → 空中攻击（闪避打断）→ 闪避 → 空中攻击第 4 段 → 心眼·冲 → 技能 → 心眼·征 → 焚身以火 → 解放 → 焚身以火。Prydwen 同页的 Opener（开场先放解放 + 焚身以火）、Double Intro（吃两次变奏）、Max Potential（速切极限轴）都没采用，因为数据只写 0 命通用轴。估计值（页面没有）：解放动画 1.5 秒、各步 duration（她的关键动作前摇都偏长，整轮 12.9 秒）。共鸣技能是充能制：页面没写冷却时间，只写「初始 2 次、每 12 秒增加 1 次、上限 2 次」，所以 resonance.cd 取页面这个 12 秒回充间隔；按完 E 图标不会立刻进冷却，两步技能都写成 op: forte（key 仍是 e）按时长推进。心眼·冲在页面上是「心眼状态下短按跳跃或在空中短按普攻」，轴里这几步人都在空中（变奏把人带到空中、重击上挑升空），所以 key 写 lmb。空中攻击那两步不用先按空格：重击上挑后已经在空中，页面还写明重击后一定时间内短按普攻直接出空中攻击第 3 段，所以第 6 步按「第 3 段」理解（这一条是我的推断，权重取 0.03），第 8 步是第 4 段（打完进心眼状态）。damage 按页面 1 级倍率折算（解放 610%、焚身以火 19.74%×5+230.30%、心眼·劫 41.19%×3+82.37%、心眼·征 29.65%×2+41.51%+47.44%、心眼·冲 36.56%+54.84%、重击 14.58%×3+18.75%、空中攻击第 3/4 段 22.13%×3 / 19.13%+11.16%×4、变奏 22.38%+13.06%×4）；声骸是变身类、倍率不在角色页上，权重记 0。协奏：页面列出的回复合计 103（变奏 10、心眼·劫 14×2、心眼·冲 6×3、心眼·征 7、焚身以火 10×2、解放 20）；重击和两段空中攻击页面没给，按 SCHEMA 默认值各 4.5 补，合计 116.5，封顶 1.0。定位 sub_dps（Prydwen 叫她 Fusion Sword Hybrid-DPS，靠速切和 10 秒延奏吃饭；标准队里和另一个主 C 互相切）。confidence 写 medium：轴本身逐键对过 Prydwen，但充能制技能的图标行为、空中连段段数和声骸位置都有推断成分。",
+  "chain_notes": [
+    "4 链 饰我所言：施放变奏技能后，队伍中的角色攻击 +20%，持续30秒"
+  ]
+}

@@ -1,0 +1,58 @@
+[
+ {
+  "name": "Execution",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "<h5>Basic Attack</h5><p>Danjin performs up to <b>3</b> consecutive attacks, dealing <u>Havoc DMG.</u></p><h5>Heavy Attack</h5><p>Danjin combines her Forte with the blade in her hand and consumes Stamina to launch consecutive attacks, dealing <u>Havoc DMG</u>.</p><h5>Mid-air Attack</h5><p>Consumes Stamina to perform a mid-air Plunging Attack, dealing <u>Havoc DMG.</u></p><h5>Dodge Counter</h5><p>Use Basic Attack after a successful Dodge to launch an attack, dealing<u> Havoc DMG.</u></p><h5>Dodge Counter: Ruby Shades</h5><p>After a successful Dodge Counter, Danjin can use the Resonance Skill Crimson Fragment to cast the Resonance Skill Crimson Erosion.</p>",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Crimson Fragment",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "<p>When casting Incinerating Will, each attack consumes <b>3%</b> of Danjin&#039;s max HP. When Danjin&#039;s HP is less than <b>1%,</b> this no longer consumes HP.</p><h5>Carmine Gleam</h5><p>Danjin attacks the target, dealing <u>Havoc DMG.</u></p><h5>Crimson Erosion</h5><p>After Basic Attack II, Dodge Counter or Intro Skill Vindication, use Resonance Skill to perform up to <b>2 </b>consecutive strikes, dealing <u>Havoc DMG.</u> When Crimson Erosion II hits a target, apply Incinerating Will to it.</p><h5>Incinerating Will</h5><p>Danjin&#039;s damage dealt to targets marked with Incinerating Will is increased by 20%.</p><h5>Sanguine Pulse</h5><p>Use Resonance Skill after Basic Attack III to perform up to<b> 3</b> consecutive attacks, dealing <u>Havoc DMG.</u></p>",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Crimson Bloom",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "<p>Danjin&#039;s anger intensifies as she frantically swings her dual blades, performing multiple rapid consecutive attacks, and <b>1</b> Scarlet Burst attack(s), dealing <u>Havoc DMG.</u></p>",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Serene Vigil",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "<h5>Heavy Attack: Chaoscleave</h5><p>After accumulating <b>60 </b>&quot;Ruby Blossom&quot;, long press Basic Attack to consume all &quot;Ruby Blossom&quot; to cast Chaoscleave, dealing <u>Havoc DMG</u>, considered as Heavy Attack damage, and restoring HP to Danjin.</p><p>If current &quot;Ruby Blossom&quot; exceeds <b>120</b>, this consumes <b>120 </b>&quot;Ruby Blossom&quot; to increase the damage multiplier of Chaoscleave and Scatterbloom performed this time. </p><h5>Heavy Attack: Scatterbloom</h5><p>Use Basic Attack after Heavy Attack Chaoscleave to launch Shatter to attack the target, dealing <u>Havoc DMG,</u> considered as Heavy Attack damage.</p><h5>Ruby Blossom</h5><p>Danjin obtains &quot;Ruby Blossom&quot; when using Resonance Skill Crimson Fragment.</p>",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Crimson Light",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>The damage of the Resonance Skill Crimson Erosion triggered by Dodge Counter: Ruby Shades is increased by <b>20%.</b> The HP cost and stacks of &quot;Ruby Blossom&quot; recovered are doubled. </p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Overflow",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>After casting the Resonance Skill Sanguine Pulse, Danjin&#039;s Heavy Attack damage is increased by <b>30% </b>for <b>5s</b>.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Vindiction",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>With unwavering determination, Danjin unleashes a strike, dealing <u>Havoc DMG</u>.</p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Duality",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>The next character (or other characters on a nearby team that activates an Outro Skill) gains<b> 23%</b> <u>Havoc DMG</u> Deepen for <b>14 </b>seconds or until the Character is switched.</p>",
+  "type": "Outro Skill"
+ }
+]

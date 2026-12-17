@@ -1,0 +1,69 @@
+[
+ {
+  "name": "Strings to Steel",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$8f",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Severing Note",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "<h6>Severing Note: Judgement</h6><ul><li><p>Deal <u>Aero DMG</u>. During this skill, gain <strong>45 </strong>points of Qin Heart.</p></li><li><p>While not in the Ephemeral Transcendence state, press or hold Normal Attack within a certain time after casting this skill to cast Basic Attack - Stringblade Stage 4.</p></li></ul><h6>Severing Note: Ascendant</h6><ul><li><p>While casting Basic Attack - Stringblade Stage 2, Basic Attack - Stringblade Stage 3, or  Dodge Counter - Stringblade, Resonance Skill is replaced by Severing Note: Ascendant.</p></li><li><p>Deal <u>Aero DMG</u>.</p></li><li><p>This skill is in Drawn Stance.</p></li></ul><p></p>",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Billows Beneath Heaven",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "<p>Deal <u>Aero DMG</u>.</p><p>Can be cast in mid-air close to the ground.</p>",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Formless Heart Sword",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$90",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Sea of Thought, World of Dust",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "$91",
+  "multipliers": "",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "To Know, To Banish",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Qingxiao's following skills deal <strong>2%</strong> more DMG per stack of Mindlock on the target, with an additional <strong>5%</strong> per stack for the first <strong>7</strong> stacks.</p><ul><li><p>Heavy Attack - Stringblade, Basic Attack - Ephemeral Transcendence, Dodge Counter - Ephemeral Transcendence, Heavy Attack - Heaven's Reckoning: Ephemeral Transcendence, Resonance Liberation - Billows Beneath Heaven.</p></li></ul><p>Each time after a Resonator in the team inflicts Tune Strain - Interfered on an Overlord Class or Calamity Class target, additionally inflict <strong>1</strong> stack of Mindlock on the target. </p>",
+  "multipliers": "",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Tonality Shift",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>Deal <u>Aero DMG</u>. Upon casting, gain <strong>30 </strong>points of Sword Cadence and gain Resonant Chime.</p><h6>Resonant Chime</h6><ul><li><p>Casting Resonance Skill - Severing Note: Judgement grants <strong>30 </strong>points of Qin Heart and removes Resonant Chime.</p></li></ul><p></p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Lingering Song",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>Deal <u>Aero DMG</u> equal to <strong>800% </strong>of Qingxiao's ATK. </p>",
+  "multipliers": "",
+  "type": "Outro Skill"
+ },
+ {
+  "name": "Draw and Sunder",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "<p>Qingxiao inflicts Tune Strain - Shifting on the target after dealing damage with skills. Each skill can only trigger this once for the same target.</p><p>Qingxiao can respond to Tune Strain - Interfered.</p><p>Responding to Tune Strain - Interfered: For each stack of Tune Strain - Interfered on the target, every point of Qingxiao's Tune Break Boost increases the total DMG Qingxiao deals to that target by <strong>0.12%</strong>. While Qingxiao is in the team, the max stack limit of Tune Strain - Interfered on a target is increased by <strong>1</strong>.</p><p>Additionally, when the target's Off-Tune Level is full, Qingxiao can cast Tune Break on it. While on the ground and not in the Ephemeral Transcendence state, press Normal Attack within a certain time after casting Tune Break to cast Basic Attack - Stringblade Stage 3.</p>",
+  "multipliers": "",
+  "type": "Forte Circuit"
+ }
+]

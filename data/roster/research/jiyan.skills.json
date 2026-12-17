@@ -1,0 +1,58 @@
+[
+ {
+  "name": "Lone Lance",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$8f",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Windqueller",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "<p>Dash forward a certain distance, dealing <u>Aero DMG</u>. Can be cast in the air. </p>",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Emerald Storm: Prelude",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "<p>After releasing Emerald Storm: Prelude, Jiyan enters Qingloong Mode.</p><h5>Qingloong Mode</h5><p>Jiyan has increased Anti-interruption; Basic Attack, Heavy Attack and Dodge Counter are replaced with Heavy Attack Lance of Qingloong.</p><h5>Heavy Attack: Lance of Qingloong</h5><p>Perform up to<b> 3</b> continuous attacks, dealing <u>Aero DMG</u>, considered as Heavy Attack damage.</p>",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Qingloong at War",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$90",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Heavenly Balance",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>After casting the Intro Skill Tactical Strike, Jiyan&#039;s ATK is increased by <b>10%</b> for <b>15s</b>.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Tempest Taming",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>When attacks hit a target, Jiyan&#039;s Crit. DMG is increased by <b>12% </b>for <b>8s</b>.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Tactical Strike",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>Jiyan stabs the target from the air, dealing <u>Aero DMG</u>.</p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Discipline",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>When the next Character&#039;s (or other Characters on a nearby team that activates an Outro Skill) Heavy Attack hits the target, Jiyan will summon Qingloong to launch a Coordinated Attack, dealing <u>Aero DMG</u> equal to <b>313.40%</b> of Jiyan&#039;s ATK. This attack lasts for <b>8s</b>, and can be triggered once every <b>1s</b>, up to <b>2 </b>times.</p>",
+  "type": "Outro Skill"
+ }
+]

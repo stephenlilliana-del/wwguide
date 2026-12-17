@@ -1,0 +1,127 @@
+{
+  "id": "verina",
+  "name_cn": "维里奈",
+  "name_en": "Verina",
+  "element": "spectro",
+  "role": "healer",
+  "confidence": "medium",
+  "sources": [
+    "https://wuthering.gg/characters/verina",
+    "https://wuthering.gg/zh-Hans/characters/verina",
+    "https://www.prydwen.gg/wuthering-waves/characters/verina"
+  ],
+  "skills": {
+    "resonance": {
+      "name": "扩繁试验",
+      "cd": 12,
+      "desc": "向前方集聚能量让植物急速生长，造成衍射伤害；获得 1 层【光合能量】，回复 30 协奏"
+    },
+    "forte": {
+      "name": "星星花绽放",
+      "desc": "【光合能量】上限 4 层：第 5 段普攻命中、施放扩繁试验、施放变奏技蔓延各 +1 层；施放重击或空中攻击时消耗 1 层，变成【星星花绽放】（治疗附近全队，每层回 12 协奏，空中攻击版算普攻伤害）；重击后短按普攻可直接接空中攻击"
+    },
+    "liberation": {
+      "name": "草木生长",
+      "cd": 25,
+      "animation": 1.5,
+      "desc": "造成衍射伤害并治疗附近全队，命中给目标附加【光合标记】12 秒：附近队伍角色攻击带标记的目标时维里奈协同攻击并为登场角色回血（每秒 1 次）"
+    },
+    "intro": {
+      "name": "蔓延",
+      "desc": "入场时自动触发，造成衍射伤害，并获得 1 层【光合能量】（Prydwen：变奏会把她带到半空，要等落地再接技能）"
+    },
+    "outro": {
+      "name": "盛放",
+      "buff_time": 30,
+      "scope": "team",
+      "desc": "持续为下一位登场角色回复生命值（每秒维里奈 19% 攻击，持续 6 秒）；附近队伍中所有角色全伤害加深 15%，持续 30 秒，不随切人消失"
+    }
+  },
+  "rotation": [
+    {
+      "op": "intro",
+      "label": "变奏技（自动）",
+      "key": "none",
+      "duration": 0.9,
+      "damage": 0.14,
+      "concerto": 10,
+      "note": "蔓延：+1 层光合能量；她会停在半空，落地再按 E"
+    },
+    {
+      "op": "skill",
+      "label": "E 扩繁试验",
+      "key": "e",
+      "duration": 1.0,
+      "damage": 0.25,
+      "concerto": 30,
+      "note": "+1 层光合能量；放完立刻用解放打断"
+    },
+    {
+      "op": "liberation",
+      "label": "R 草木生长",
+      "key": "r",
+      "duration": 0.25,
+      "damage": 0.28,
+      "concerto": 20,
+      "note": "全队治疗 + 光合标记 12 秒协同攻击；触发被动全队攻击 +20%"
+    },
+    {
+      "op": "attack",
+      "label": "普攻 1 段",
+      "key": "lmb",
+      "duration": 0.43,
+      "damage": 0.05,
+      "note": "落地补一段普攻，后摇用跳跃取消"
+    },
+    {
+      "op": "jump",
+      "label": "空格 跳跃",
+      "key": "space",
+      "duration": 0.3,
+      "damage": 0.0,
+      "note": "起跳（顺便取消普攻后摇）"
+    },
+    {
+      "op": "attack",
+      "label": "空中攻击·星星花绽放 1",
+      "key": "lmb",
+      "duration": 0.35,
+      "damage": 0.09,
+      "concerto": 12,
+      "note": "消耗 1 层光合能量：全队治疗 + 12 协奏 + 全队攻击 +20%"
+    },
+    {
+      "op": "attack",
+      "label": "空中攻击·星星花绽放 2",
+      "key": "lmb",
+      "duration": 0.3,
+      "damage": 0.09,
+      "concerto": 12,
+      "note": "再消耗第 2 层光合能量"
+    },
+    {
+      "op": "attack",
+      "label": "空中攻击 3",
+      "key": "lmb",
+      "duration": 0.55,
+      "damage": 0.11,
+      "note": "光合能量用完了，这一下只是普通空中攻击（没协奏武器时靠它补协奏）"
+    },
+    {
+      "op": "echo",
+      "label": "Q 声骸",
+      "key": "q",
+      "duration": 1.0,
+      "damage": 0.0,
+      "note": "无归的谬误：延奏前放，给全队 +10% 攻击 20 秒"
+    }
+  ],
+  "field_time": 5.1,
+  "concerto_per_rotation": 0.94,
+  "notes": "技能名、冷却（扩繁试验 12、草木生长 25）、协奏回复、光合能量规则、延奏（回血 6 秒 + 全伤害加深 15% 持续 30 秒）都来自 wuthering.gg 中文页；解放动画页面没有，按 1.5 秒估计，各步 duration 是正常手速的估计值。轴照 Prydwen 的 R0 Intro Rotation（research/verina.prydwen.html 的 Rotation & How to Play，rot2 里只抓到了 Rotation Concepts 没抓到轴列表）：变奏 → 扩繁试验（解放打断）→ 草木生长 → 普攻 1 段（跳跃取消后摇）→ 跳 → 空中攻击·星星花绽放 ×2 → 空中攻击 3 → 延奏，去掉了切人和延奏；声骸那一步来自同页的 Echo Timing（延奏前放无归的谬误）。选 R0 版是因为数据只写 0 命、无协奏武器；Prydwen 另给的 R1+ 版（变奏 → E → R → 跳 → 星星花绽放 ×2，没有普攻 1 段和第三次空中攻击）更短，notes 记一下：带奇幻变奏时可以把第 4、8 步砍掉。Prydwen 还写了 No Intro 版（战斗中直接切人入场会从普攻 3 段开始，打 345 再接 E），本数据按规范第一句写变奏，所以没采用。damage 按页面 1 级倍率折算（空中攻击三段分别是 34.02% / 32.10% / 12.79%×3）；声骸无归的谬误的倍率不在角色页上（页面推荐的是鸣钟之龟），权重记 0。协奏：页面列出的回复是变奏 10、扩繁试验 30、草木生长 20、每层光合能量 12（两层 24），合计 84；普攻 1 段、跳跃、第三次空中攻击页面没列，按 SCHEMA 默认值（4.5 / 1 / 4.5）补，合计 94，所以 concerto_per_rotation 写 0.94 —— 和 Prydwen 说的『0 命没有协奏武器时还要再打几下普攻』对得上，规划器会在切人前插一步垫刀。定位 healer（Prydwen 叫她 Generalist Support，治疗 + 全队攻击/全伤害增益；role 里只有 healer 最接近）。 时长校准（2026-12-16）：按《鸣潮数据汇总》3.7.13 帧数据，动作取派生帧（无派生帧取动作结束帧），解放取隐藏 HUD 后的可见剩余（动作结束帧−隐藏 HUD）；无法与帧表对应的步（声骸、跳跃、闪避、按住松手类）保留原估计。",
+  "chain_notes": [
+    "2 链 抽叶的思考：施放扩繁试验额外 +1 层光合能量和 10 协奏 —— Prydwen 说 2 链只要一次 E 就够 2 层，不用靠变奏或第 5 段普攻，轴可以再短一步",
+    "4 链 盛放的拥抱：施放星星花绽放、草木生长或盛放时，全队衍射伤害加成 +15%，持续 24 秒（队伍增益，轴不变）",
+    "6 链 丰收的喜悦：重击/空中攻击·星星花绽放伤害 +20%，命中目标时触发 1 次协同攻击并为全队回血"
+  ]
+}

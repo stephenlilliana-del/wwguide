@@ -1,0 +1,58 @@
+[
+ {
+  "name": "Origin Calculus",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$8f",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Chaos Theory",
+  "category": "Forte Circuit",
+  "skill_type": "Resonance Skill",
+  "description": "<p>Restore HP for all nearby party members and summon <b>5 </b>Dim Star Butterflies, which automatically track and attack a target, dealing <u>Spectro DMG</u>. Follow up with Basic Attack in time to start the Basic Attack cycle from Stage <b>2</b>.</p><p>Can be performed in mid-air. </p>",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "End Loop",
+  "category": "Forte Circuit",
+  "skill_type": "Resonance Liberation",
+  "description": "$90",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Astral Chord",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$91",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Life Entwined",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>When a Resonator other than Shorekeeper takes a fatal blow, they will not be knocked out and will instead be healed for <b>50% </b>of Shorekeeper&#039;s HP while Shorekeeper loses the same amount of HP. Shorekeeper&#039;s HP will not go below <b>1</b> from this effect. This effect can be triggered once every <b>10 </b>minutes.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Self Gravitation",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>When the Resonator on the field is within the effective range of a Stellarealm, Shorekeeper&#039;s Energy Regen increases by <b>10%</b>. If Rover is on the same team, Rover&#039;s Energy Regen also increases by <b>10%</b>.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Proof of Existence",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p><b>Enlightenment</b></p><p>Shorekeeper appears to restore HP for all nearby party members and summon <b>5 </b>Dim Star Butterflies, which automatically track and attack a target, dealing <u>Spectro DMG</u>. This is considered Resonance Skill DMG.</p><p><b>Discernment</b></p><p>When a Supernal Stellarealm is generated, Shorekeeper&#039;s first Intro Skill triggered in its duration will be replaced with Intro Skill Discernment. Casting Discernment ends the current Stellarealm, restores HP for all nearby party members, and deals <u>Spectro DMG</u> to the targets. This attack is guaranteed to be a Critical Hit dealing Resonance Liberation DMG. The Intro Skill Discernment can only be cast one time for each Supernal Stellarealm generated. </p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Binary Butterfly",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>Shorekeeper summons <b>1 </b>Flare Star Butterfly and <b>1</b> Dim Star Butterfly to circle the Resonator on the field for up to <b>30s</b>, granting the following effects: </p><ul><li><p>If the Resonator on the field is hit or launched, tapping the Dodge Button allows the Resonator to immediately recover from the interruption, triggering a successful Dodge. The Resonator launched in the air can land on the ground standing if they are close to the ground. This effect can be triggered up to <b>5</b> time(s).</p></li><li><p>All nearby party members&#039; DMG is Amplified by <b>15%</b>. </p></li></ul><p></p>",
+  "type": "Outro Skill"
+ }
+]

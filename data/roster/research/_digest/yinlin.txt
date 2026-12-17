@@ -1,0 +1,62 @@
+===== yinlin =====
+[基本信息]
+Yinlin Build and Info - Wuthering Waves Wuthering .gg Characters Tier List Echoes Weapons Items Game Guide Map Codes Builder Get Lunites 5-20% OFF EN English Français Español Deutsch Português (Brasil) Русский 日本語 한국어 简体中文 繁體中文 ไทย Tiếng Việt Bahasa Indonesia Yinlin 5★「Lightning of Execution」 武器 Rectifier 元素 Electro -> electric
+中文名: 吟霖 配装与信息
+来源: https://wutheringwaves.gg/characters/yinlin  |  https://www.prydwen.gg/wuthering-waves/characters/yinlin
+
+[技能]
+- Normal Attack「Skills Zapstring's Dance」
+  Basic Attack Yinlin controls the puppet "Zapstring" to perform up to 4 attacks, dealing Electro DMG . Heavy Attack Yinlin consumes STA to control "Zapstring", dealing Electro DMG . Mid-air Attack Yinlin consumes STA to control "Zapstring" to perform a Mid-air 
+- Resonance Skill「Mid-air Attack STA Cost 30 Magnetic Roar」（冷却 12s，协奏回复 10）
+  Magnetic Roar The puppet "Zapstring" deals Electro DMG to the target, and puts Yinlin in Resonance Skill Execution Mode . Execution Mode Basic Attack and Dodge Counter will trigger 1 Electromagnetic Blast when hitting a target. Each stage of Basic Attack or Dodge Counter can only trigger 1 Electromagnetic Blast , up to 4 times. Electromag
+- Resonance Liberation「Blast Concerto Regen 5 Thundering Wrath」（冷却 16s，共鸣能耗 125）
+  Command "Zapstring" to call for thunder to fall upon a large range, dealing Electro DMG .
+- Tune Break「Concerto Regen 20 Tune Break: Rectifier」
+  When the target's Off-Tune Level is full, the Resonator may cast
+- Forte Circuit「Tune Break on the target. Chameleon Cipher」
+  Chameleon Cipher When Yinlin's Judgment Points are full, her Heavy Attack is replaced with Chameleon Cipher , which consumes all Judgment Points to attack the target, dealing Electro DMG . When it hits a target marked with Sinner's Mark , the Sinner's Mark is replaced with Punishment Mark , lasting for 18s. Chameleon Cipher deals Heavy Attack DMG. Sinner's Mark Basic Attack Zapstring's Dance , Resonance Liberation Thundering Wrath , and Intro Skill Roaring Storm apply Sinner's Mark to the target on hit. Sinner's Mark is removed when Yinlin is switched out. Punishment Mark When a target marked with Punishment Mark takes damage, Judgement Strike will fall, triggering Coordinated Attacks to all targets marked with Punishment Mark , dealing Ele
+- Intro Skill「Outro Skills Raging Storm」
+  Command puppet "Zapstring" to attack, dealing Electro DMG in a large range.
+- Outro Skill「Concerto Regen 10 Strategist」（增益 14s）
+  The incoming Resonator has their Electro DMG Amplified by 20% and Resonance Liberation DMG Amplified by 25% for 14s or until they are switched out. Yinlin
+
+[轴]
+SOURCE: https://www.prydwen.gg/wuthering-waves/characters/yinlin
+ELEMENT: None | WEAPON: None | RARITY: None
+
+### [Basic Attack] Zapstring's Dance
+Basic Attack Yinlin controls the puppet "Zapstring" to perform up to 4 attacks, dealing Electro DMG. Heavy Attack Consumes Stamina to control puppet "Zapstring" to attack, dealing Electro DMG. Mid-air Attack Consumes Stamina to control the puppet "Zapstring" to perform a Plunging Attack, dealing Electro DMG. Dodge Counter Use Basic Attack after a successful Dodge to attack the target, dealing Electro DMG.
+
+### [Resonance Skill] Magnetic Roar
+Magnetic Roar The puppet "Zapstring" deals Electro DMG to the target, and puts Yinlin into the Execution Mode. Execution Mode Basic Attack and Dodge Counter will trigger 1 Electromagnetic Blast when hitting a target. Each stage of Basic Attack or Dodge Counter can only trigger 1 Electromagnetic Blast, up to 4 times. Electromagnetic Blast Attack all targets marked with Resonance Circuit Sinner's Mark, dealing Electro DMG. Lightning Execution Use Resonance Skill after casting Resonance Skill Magnetic Roar to cast Lightning Execution to attack the target, dealing Electro DMG. If Resonance Skill Lightning Execution is not activated in a while or this Character is switched, this Skill will be put on Cooldown.
+  - Execution Mode Duration: 10
+  - Cooldown: 12
+  - Magnetic Roar Con. Energy Regen: 10
+  - Lightning Execution Con. Energy Regen: 15
+  - Electromagnetic Blast Con. Energy Regen: 5
+
+### [Resonance Liberation] Thundering Wrath
+Command "Zapstring" to call for thunder to fall upon a large range, dealing Electro DMG.
+  - Cooldown: 16
+  - Con. Energy Regen: 20
+
+### [Forte Circuit] Chameleon Cipher
+$90
+
+### [Inherent Skill] Pain Immersion
+After using Resonance Skill Magnetic Roar, Yinlin's Crit. Rate is increased by 15% for 5s .
+
+### [Inherent Skill] Deadly Focus
+The damage of Resonance Skill Lightning Execution is increased by 10% when hitting targets marked with "Sinner's Mark", and Yinlin's ATK is increased by 10% for 4s when this is triggered.
+
+### [Intro Skill] Raging Storm
+Command puppet "Zapstring" to attack, dealing Electro DMG in a large range.
+  - Con. Energy Regen: 10
+
+### [Outro Skill] Strategist
+The next character (or other characters on a nearby team that activates an Outro Skill) gains 20% Electro DMG Deepen, and 25% Resonance Liberation DMG Deepen for 14 seconds or until the Character is switched.
+
+### KEY MECHANICS
+Key Mechanics &
+
+### ROTATION

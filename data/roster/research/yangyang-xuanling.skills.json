@@ -1,0 +1,69 @@
+[
+ {
+  "name": "Succor and Smite",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$90",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Feather's Edge",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "$91",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Hush of a Thousand Voices",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "<h6>Hush of a Thousand Voices</h6><ul><li><p>Consume all Melody to deal <u>Havoc DMG</u> and restore <strong>1 </strong>point of Azure Plume. This DMG is considered Heavy Attack DMG.</p></li><li><p>Upon casting this skill, obtain Voice upon Voice. When casting Resonance Skill - Sword Stance Flow: Azure or Resonance Skill - Sword Stance Flow: Feather, summon Shadow of Xuanling to attack the target, dealing <u>Havoc DMG</u>, considered Heavy Attack DMG.</p></li><li><p>Voice upon Voice cannot stack. Once Shadow of Xuanling is summoned, the Voice upon Voice state is removed.</p></li></ul><p></p>",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "The Way of Ten Thousand Voices",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$92",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Unbroken Vow",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>When a target has <strong>1 </strong>to <strong>3 </strong>stacks of Havoc Bane, each stack of Havoc Bane Amplifies the DMG from Yangyang: Xuanling by <strong>10%</strong>, up to <strong>30%</strong>.</p><p>When a target has <strong>4 </strong>to <strong>6 </strong>stacks of Havoc Bane, each stack of Havoc Bane Amplifies the DMG from Yangyang: Xuanling by <strong>12%</strong>, up to<strong> 36%</strong>.</p>",
+  "multipliers": "",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "One Life, One Blade",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Resonance Liberation Hush of a Thousand Voices raises the Havoc Bane stacks on the targets to the maximum on hit.</p><p>When nearby Resonators in the team inflict Havoc Bane, Yangyang: Xuanling gains <strong>1 </strong>stack of Windbound. Windbound can be gained once every <strong>1s</strong>, stacking up to <strong>6 </strong>times.</p><p>When Windbound reaches <strong>6 </strong>stacks, Yangyang: Xuanling removes all Windbound and gains One with the Wind.</p><p>While One with the Wind lasts, when Yangyang: Xuanling casts Resonance Skill - Sword Stance Flow: Azure or Resonance Skill - Sword Stance Flow: Feather, she summons Feather Release: Xuanling to attack the target, applying <strong>6 </strong>stacks of Havoc Bane to the target. </p><p>Windbound cannot be obtained while One with the Wind lasts.</p><p>Once Feather Release: Xuanling is summoned, the One with the Wind state is removed.</p>",
+  "multipliers": "",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Skybound Feather",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>Deal Havoc DMG and restore <strong>1</strong> point of Azure Plume.</p><p>When Intro Skill - Skybound Feather deals damage, it applies <strong>1 </strong>stack of Havoc Bane on the target.</p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "As the Wind Wills",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>Attacks the target, dealing <u>Havoc DMG</u> equal to <strong>300% </strong>of Yangyang: Xuanling's ATK.All Resonators in the team other than Yangyang: Xuanling gains Tonal Switch for <strong>20s</strong>. After a Resonator with Tonal Switch inflicts Havoc Bane, that Resonator's Havoc DMG is Amplified by <strong>20%</strong>.</p><p>This effect is reset upon casting this skill again.</p>",
+  "multipliers": "",
+  "type": "Outro Skill"
+ },
+ {
+  "name": "Tune Break - Sword",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "<p>When the target's Off-Tune Level is full, the Resonator may cast Tune Break on the target.</p>",
+  "multipliers": "",
+  "type": "Forte Circuit"
+ }
+]

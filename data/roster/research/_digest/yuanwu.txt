@@ -1,0 +1,62 @@
+===== yuanwu =====
+[基本信息]
+Yuanwu Build and Info - Wuthering Waves Wuthering .gg Characters Tier List Echoes Weapons Items Game Guide Map Codes Builder Get Lunites 5-20% OFF EN English Français Español Deutsch Português (Brasil) Русский 日本語 한국어 简体中文 繁體中文 ไทย Tiếng Việt Bahasa Indonesia Yuanwu 4★「Fist of Thunder」 武器 Gauntlets 元素 Electro -> electric
+中文名: 渊武 配装与信息
+来源: https://wutheringwaves.gg/characters/yuanwu  |  https://www.prydwen.gg/wuthering-waves/characters/yuanwu
+
+[技能]
+- Normal Attack「Skills Leihuangquan」（5 段）
+  Basic Attack Yuanwu performs up to 5 consecutive attacks, dealing Electro DMG . Heavy Attack Yuanwu consumes STA to attack the target, dealing Electro DMG . Mid-air Attack Yuanwu consumes STA to launch a Mid-air Plunging Attack, dealing Electro DMG . Dodge Cou
+- Resonance Skill「Mid-air Attack STA Cost 30 Leihuang Master」（冷却 3s，协奏回复 3）
+  Thunder Wedge Yuanwu summons Thunder Wedge , dealing Electro DMG , and forms a Thunder Field centered on the Thunder Wedge . Thunder Wedge lasts for 12s. Forte Circuit Rumbling Spark and Resonance Liberation Blazing Might will immediately detonate Resonance Skill Thunder Wedge on the field, dealing Electro DMG , considered as Resonance Sk
+- Resonance Liberation「Rumbling Spark Concerto Regen 25 Blazing Might」（冷却 20s，共鸣能耗 125）
+  Awaken the power of thunder and provide Forte Circuit Lightning Infused status to all characters on a nearby team for 10s, then perform a powerful blow that deals Electro DMG .
+- Tune Break「Concerto Regen 20 Tune Break: Gauntlets」
+  When the target's Off-Tune Level is full, the Resonator may cast
+- Forte Circuit「Tune Break on the target. Unassuming Blade」
+  Rumbling Spark When "Readiness" is full, hold Resonance Skill to consume all "Readiness" and cast Rumbling Spark , dealing Electro DMG and entering the Lightning Infused state. Thunder Uprising When "Readiness" is full, Resonance Skill Thunder Wedge will be replaced with Thunder Uprising , dealing Electro DMG . Lightning Infused The character in Lightning Infused state has a greatly increased resistance to interruption. When Yuanwu is in this state: - Basic Attacks : Hit targets in a larger range, reduce enemy Vibration Strength with increased efficiency. - Heavy Attacks : Have increased attack speed, reduce enemy Vibration Strength with increased efficiency. - Dodge Counters : Have increased attack speed, reduce enemy Vibration Strength wi
+- Intro Skill「Outro Skills Thunder Bombardment」
+  Attack the target, dealing Electro DMG .
+- Outro Skill「Concerto Regen 10 Lightning Manipulation」
+  Yuanwu unleashes thunderbolts in an area centered around the skill target, greatly reducing the Vibration Strength of enemies upon impact. Yuanwu
+
+[轴]
+SOURCE: https://www.prydwen.gg/wuthering-waves/characters/yuanwu
+ELEMENT: None | WEAPON: None | RARITY: None
+
+### [Basic Attack] Leihuangquan
+Basic Attack Perform up to 5 continuous attacks, dealing Electro DMG. Heavy Attack Consume Stamina to attack the target, dealing Electro DMG. Mid-air Attack Consume Stamina to launch a Plunging Attack, dealing Electro DMG. Dodge Counter Use Basic Attack after a successful Dodge to attack the target, dealing Electro DMG.
+
+### [Resonance Skill] Leihuang Master
+Thunder Wedge Yuanwu summons Thunder Wedge, dealing Electro DMG, and forms a Thunder Field centered on the Thunder Wedge. Thunder Wedge lasts for 12s . Forte Circuit Rumbling Spark and Resonance Liberation Blazing Might will immediately detonate Resonance Skill Thunder Wedge on the field, dealing Electro DMG , considered as Resonance Skill Damage. Thunder Field The on-field character gains the effects below when in the Thunder Field: a Coordinated Attack from Resonance Skill Thunder Wedge is triggered when attacks hit a target, dealing Electro DMG. This can be triggered once every 1.2s . The effect lasts for 1.5s.
+  - Thunder Wedge Duration: 12
+  - Cooldown: 3
+  - Leihuang Master Con. Energy Regen: 3
+  - Rumbling Spark Con. Energy Regen: 25
+
+### [Resonance Liberation] Blazing Might
+Awaken the power of thunder and provide Forte Circuit Lightning Infused status for all nearby characters for 10s , granting them increased Anti-interruption, then perform a powerful blow that deals Electro DMG.
+  - Cooldown: 20
+  - Con. Energy Regen: 20
+
+### [Forte Circuit] Unassuming Blade
+$8f
+  - Lightning Infused Duration: 10
+
+### [Inherent Skill] Thunderweaver
+The damage multiplier of Resonance Skill Thunder Uprising is increased by 40% , and its depletion of enemy Vibration Strength is enhanced.
+
+### [Inherent Skill] Reserved Confidence
+The ranges of the Resonance Skill Thunder Field and Thunder Uprising are greatly expanded. When exiting during combat, if Readiness is not full, Yuanwu will automatically leave 1 Resonance Skill Thunder Wedge in place.
+
+### [Intro Skill] Thunder Bombardment
+Attack the target, dealing Electro DMG.
+  - Con. Energy Regen: 10
+
+### [Outro Skill] Lightning Manipulation
+Yuanwu summons thunderbolts on a field centered on the skill target, dealing significant Vibration Strength depletion to the enemies hit.
+
+### KEY MECHANICS
+
+
+### ROTATION

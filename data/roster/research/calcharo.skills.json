@@ -1,0 +1,58 @@
+[
+ {
+  "name": "Gnawing Fangs",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "<h5>Basic Attack</h5><p>Perform up to <b>4</b> attacks, dealing Electro DMG.</p><h5>Heavy Attack</h5><p>Consume Stamina to attack the target, dealing <u>Electro DMG.</u></p><h5>Mid-air Attack</h5><p>Consume Stamina to perform a Mid-Air Plunging Attack, dealing <u>Electro DMG.</u></p><h5>Dodge Counter</h5><p>Using Basic Attack after a successful Dodge to attack the target, dealing <u>Electro DMG.</u></p>",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Extermination Order",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "<p>Cast up to<b> 3</b> attacks. Deal <u>Electro DMG.</u></p><p>If this Character is switched or Resonance Skill Extermination Order is not repeated in a while, it will be put on a Cooldown. Resonance Skill Extermination Order does not reset your Basic Attack stage. </p>",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Phantom Etching",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "<p>Calcharo attacks the target, dealing <u>Electro DMG</u> and enters Deathblade Gear state. After Resonance Liberation Deathblade Gear state ends, Calcharo&#039;s next Intro Skill is replaced with Intro Skill &quot;Necessary Means&quot;, which deals <u>Electro DMG</u>, considered as Intro Skill damage.</p><h5>Deathblade Gear</h5><p>Basic Attack is replaced with Basic Attack Hounds Roar. Dodge Counter deals increased damage, considered as <u>Resonance Liberation damage</u>.</p><h5>Hounds Roar</h5><p>Perform up to <b>5</b> consecutive attacks, dealing <u>Electro DMG</u>, considered as Basic Attack Damage.</p>",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Hunting Mission",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$8f",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Bloodshed Awaken",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>When casting Heavy Attack &quot;Mercy&quot;, Calcharo&#039;s Resonance Liberation DMG Bonus is increased by <b>10%</b> for <b>15s</b>.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Revenant Rush",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>When Heavy Attack &quot;Death Messenger&quot; hits the target, the damage taken by Calcharo is reduced by <b>15%</b> for <b>5s</b>.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Wanted Outlaw",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>Attack the target, dealing <u>Electro DMG.</u></p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Shadowy Raid",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>Calcharo summons Phantom to support the Resonator, clearing the targets in front with a slash. The Phantom&#039;s attack deals <u>Electro DMG</u> equal to <b>195.98%+391.96%</b> of Calcharo&#039;s ATK.</p>",
+  "type": "Outro Skill"
+ }
+]

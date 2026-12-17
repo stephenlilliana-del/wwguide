@@ -1,0 +1,34 @@
+===== yangyang =====
+[基本信息]
+Yangyang Build and Info - Wuthering Waves Wuthering .gg Characters Tier List Echoes Weapons Items Game Guide Map Codes Builder Get Lunites 5-20% OFF EN English Français Español Deutsch Português (Brasil) Русский 日本語 한국어 简体中文 繁體中文 ไทย Tiếng Việt Bahasa Indonesia Yangyang 4★「Breath of Winds」 武器 Sword 元素 Aero -> wind
+中文名: 秧秧 配装与信息
+来源: https://wutheringwaves.gg/characters/yangyang  |  https://www.prydwen.gg/wuthering-waves/characters/yangyang
+
+[技能]
+- Normal Attack「Skills Feather as Blade」（4 段）
+  Basic Attack Yangyang performs up to 4 consecutive attacks, dealing Aero DMG . Heavy Attack Yangyang consumes STA to lunge forward, dealing Aero DMG . Heavy Attack: Zephyr Song Use Basic Attack after Heavy Attack or Dodge Counter to perform Heavy Attack Zephyr
+- Resonance Skill「Mid-air Attack STA Cost 30 Zephyr Domain」
+  Yangyang wields her sword to create a whirling vortex of winds that pulls nearby enemies to the center, dealing Aero DMG .
+- Resonance Liberation「Cooldown 10 Concerto Regen 15 Wind Spirals」（冷却 16s）
+  Yangyang conjures a mighty Cyclone that pulls nearby enemies, dealing Aero DMG .
+- Tune Break「Cost 100 Concerto Regen 20 Tune Break: Sword」
+  When the target's Off-Tune Level is full, the Resonator may cast
+- Forte Circuit「Tune Break on the target. Echoing Feathers」（协奏回复 30）
+  Heavy Attack: Stormy Strike When Yangyang has 3 Melodies, she can cast Stormy Strike after Heavy Attack or Dodge Counter , dealing Aero DMG . Mid-air Attack: Feather Release When Yangyang has 3 Melodies, cast Basic Attack in mid-air to consume all Melodies and perform consecutive strikes, diving from mid-air, dealing Aero DMG . As Yangyang lands, she sheathes her sword with an attack, dealing Aero DMG , considered as Basic Attack DMG. Melody Yangyang can hold up to 3 Melodies Yangyang obtains 1 Melody with every Basic Attack 4 on hit. Yangyang obtains 1 Melody for every Heavy Attack Zephyr Song on hit. Yangyang obtains 1 Melody for every Resonance Skill Zephyr Domain on hit. Yangyang obtains 1 Melody upon casting Intro Skill Cerulean Song .
+- Intro Skill「Outro Skills Cerulean Song」
+  Yangyang sends the target into the air, dealing Aero DMG .
+- Outro Skill「Concerto Regen 10 Whispering Breeze」（增益 5s）
+  Restore 4 Resonance Energy per second for 5s for the incoming Resonator. Yangyang
+
+[轴]
+SOURCE: https://www.prydwen.gg/wuthering-waves/characters/yangyang
+
+
+##### rotation @ 8528
+om"/> Yangyang Best Build Guide | Wuthering Waves (WuWa) (function() { try { var adFree = false; var match = document.cookie.match(/(?:^|; )pw_ad_free=([^;]*)/); if (match && match[1] === '1') { adFree = true; } if (adFree) { document.documentElement.classList.add('pw-ad-free'); } else { document.documentElement.classList.remove('pw-ad-free'); } } catch (e) {} })(); (function(){try{if(!('serviceWorker' in navigator))return;if(!navigator.serviceWorker.controller)return;var S='pw_sw_evicted';try{if(sessionStorage.getItem(S))return;}catch(_){}navigator.serviceWorker.getRegistrations().then(function(rs){if(!rs.length)return;var u=Promise.all(rs.map(function(r){try{return r.unregister();}catch(_){return Promise.resolve();}}));var c=(typeof caches!=='undefined'&&caches.keys)?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){try{return caches.delete(k);}catch(_){return Promise.resolve();}}));}).catch(function(){}):Promise.resolve();Promise.all([u,c]).then(function(){try{sessionStorage.setItem(S,'1');}catch(_){}location.reload();});}).catch(function(){});}catch(_){}})(); Loading content... requestAnimationFrame(function(){$RT=performance.now()}); (globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/3nvxzy7d47qjb.js","static/chunks/2djr9wgp50hh5.js","static/chunks/3ggvrxmifvvck.js","static/chunks/0yvz3oe94s7jv.js","static/chunks/1zyokefv3cw4v.js","static/chunks/193m6epzpnagj.js"],"runtimeModuleIds":[494553]}); <div class="game-switcher wuthering-wav
+
+##### rotation @ 9656
+content="Yangyang Best Build Guide | Wuthering Waves (WuWa)"/> (function() { try { var adFree = false; var match = document.cookie.match(/(?:^|; )pw_ad_free=([^;]*)/); if (match && match[1] === '1') { adFree = true; } if (adFree) { document.documentElement.classList.add('pw-ad-free'); } else { document.documentElement.classList.remove('pw-ad-free'); } } catch (e) {} })(); (function(){try{if(!('serviceWorker' in navigator))return;if(!navigator.serviceWorker.controller)return;var S='pw_sw_evicted';try{if(sessionStorage.getItem(S))return;}catch(_){}navigator.serviceWorker.getRegistrations().then(function(rs){if(!rs.length)return;var u=Promise.all(rs.map(function(r){try{return r.unregister();}catch(_){return Promise.resolve();}}));var c=(typeof caches!=='undefined'&&caches.keys)?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){try{return caches.delete(k);}catch(_){return Promise.resolve();}}));}).catch(function(){}):Promise.resolve();Promise.all([u,c]).then(function(){try{sessionStorage.setItem(S,'1');}catch(_){}location.reload();});}).catch(function(){});}catch(_){}})(); Loading content... requestAnimationFrame(function(){$RT=performance.now()}); (globalThis["TURBOPACK"] || (globalThis["TURBOPACK"] = [])).push({"otherChunks":["static/chunks/3nvxzy7d47qjb.js","static/chunks/2djr9wgp50hh5.js","static/chunks/3ggvrxmifvvck.js","static/chunks/0yvz3oe94s7jv.js","static/chunks/1zyokefv3cw4v.js","static/chunks/193m6epzpnagj.js"],"runtimeModuleIds":[494553]}); Wuthering Waves <svg aria-hidden="true" focusable="false" data-prefix="fas" data-icon="house" class="svg-inline--fa fa-house" role="img" xmlns="http://www.w3.or
+
+##### rotation @ 10306
+content="Yangyang Best Build Guide | Wuthering Waves (WuWa)"/> (function() { try { var adFree = false; var match = document.cookie.match(/(?:^|; )pw_ad_free=([^;]*)/); if (match && match[1] === '1') { adFree = true; } if (adFree) { document.documentElement.classList.add('pw-ad-free'); } else { document.documentElement.classList.remove('pw-ad-free'); } } catch (e) {} })(); (function(){try{if(!('serviceWorker' in navigator))return;if(!navigator.serviceWorker.controller)return;var S='pw_sw_evicted';try{if(sessionStorage.getItem(S))return;}catch(_){}navigator.serviceWorker.getRegistrations().then(function(rs){if(!rs.length)return;var u=Promise.all(rs.map(function(r){try{return r.unregister();}catch(_){return Promise.resolve();}}));var c=(typeof caches!=='undefined'&&caches.keys)?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){try{return caches.delet

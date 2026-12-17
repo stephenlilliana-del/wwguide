@@ -1,0 +1,58 @@
+[
+ {
+  "name": "Fengyiquan",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "<h5>Basic Attack</h5><p>Perform up to <b>4 </b>attacks, dealing <u>Aero DMG.</u></p><h5>Heavy Attack</h5><p>Consume Stamina to attack the target, dealing <u>Aero DMG.</u></p><h5>Mid-air Attack</h5><p>Jianxin consumes Stamina to plunge and unleash a powerful kick, dealing <u>Aero DMG. </u></p><h5>Dodge Counter</h5><p>Use Basic Attack after a successful Dodge to attack the target, dealing <u>Aero DMG.</u></p>",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Calming Air",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "<p>Hold Resonance Skill to enter Parry Stance.</p><h5>Chi Counter</h5><p>When Jianxin is attacked in the Parry Stance, she does not take damage and immediately performs Chi Counter, dealing <u>Aero DMG. </u></p><h5>Chi Parry</h5><p>Release the Resonance Skill during Parry Stance to interrupt Parry Stance and cast Chi Parry, dealing <u>Aero DMG.</u></p>",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Purification Force Field",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "<p>Creates a strong wind field, continuously pulling targets within the wind field to the center and causing <u>Aero DMG</u>. When the wind field disappears, it will cause <u>Aero DMG</u> to all targets within the range again.</p>",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Primordial Chi Spiral",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$8f",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Formless Release",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Damage of Resonance Liberation Purification Force Field is increased by <b>20%.</b></p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Reflection",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>The shield obtained with Heavy Attack Primordial Chi Spiral is increased by <b>20%</b>.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Essence of Tao",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>Pull targets within the range, dealing <b>Aero DMG.</b></p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Transcendence",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>The next character (or other characters on a nearby team that activates an Outro Skill) gains<b> 38%</b> Resonance Liberation DMG Deepen for <b>14s </b>or until the Character is switched.</p>",
+  "type": "Outro Skill"
+ }
+]

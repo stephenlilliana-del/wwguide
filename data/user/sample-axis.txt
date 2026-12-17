@@ -1,0 +1,11 @@
+# 可以直接改这份文本，再在主窗口「导入自定义轴」里选它。
+# 格式：角色名或角色 id: 动作 时长(s) key=按键 confidence=置信度
+# 动作用中文或英文都可以；切人也可以写成 op=switch。
+name: 示例：今汐 + 散华
+team: sanhua@1, jinhsi@0
+loop_from: 0
+loop_count: infinite
+[0] sanhua@1: op=skill key=e duration=1.0 confidence=medium label='E 朔雪永冻'
+[1] sanhua@1: op=echo key=q duration=0.6 confidence=medium label='声骸'
+[2] jinhsi@0: op=liberation key=r duration=1.8 confidence=medium label='R 解放'
+[3] jinhsi@0: op=attack key=lmb duration=1.2 confidence=low label='普攻'

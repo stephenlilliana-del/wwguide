@@ -1,0 +1,41 @@
+SOURCE: https://www.prydwen.gg/wuthering-waves/characters/lumi
+ELEMENT: None | WEAPON: None | RARITY: None
+
+### [Basic Attack] Navigation Support
+$8e
+  - Yellow Light: Plunging Attack STA Cost: 30
+  - Red Light: Heavy Attack STA Cost: 25
+  - Red Light: Plunging Attack STA Cost: 30
+
+### [Resonance Skill] Searchlight Service
+Pounce When in Yellow Light Mode, use Resonance Skill to perform Pounce, which consumes STA to pounce on the target before switching to Red Light Mode. Lumi will perform a Pounce without STA cost when switched onto the field. Rebound When in Red Light Mode, use Resonance Skill to perform Rebound, which consumes STA to leap backward and attack the target before switching to Yellow Light Mode. Yellow Light Mode Perform ranged attacks when in Yellow Light Mode. Red Light Mode Perform melee attacks when in Red Light Mode.
+  - Pounce STA Cost: 30
+  - Rebound STA Cost: 30
+
+### [Resonance Liberation] Squeakie Express
+Throw the giant Squeakie at the target, dealing Electro DMG .
+  - Cooldown: 20
+  - Concerto Regen: 20
+
+### [Forte Circuit] Signal Light
+$8f
+  - Energized Pounce Concerto Regen: 12
+  - Energized Rebound Concerto Regen: 12
+
+### [Inherent Skill] Pathfinding
+Gain 10% Electro DMG Bonus when in Red Light Mode.
+
+### [Inherent Skill] Expediting
+Casting Energized Pounce or Energized Rebound increases ATK by 10% for 5s .
+
+### [Intro Skill] Special Delivery
+Enter Yellow Light Mode and attack the target, dealing Electro DMG .
+  - Concerto Regen: 10
+
+### [Outro Skill] Escorting
+The incoming Resonator has their Resonance Skill DMG Amplified by 38% for 10s or until they are switched out.
+
+### KEY MECHANICS
+
+
+### ROTATION

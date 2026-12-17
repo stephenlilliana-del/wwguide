@@ -1,0 +1,58 @@
+[
+ {
+  "name": "Routine Negotiation",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$8f",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Restless Watch",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "$90",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Between Dawn and Dusk",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "<p><b>Rekindle</b></p><p>Deal <u>Spectro DMG</u> and enter Inferno Mode, increasing Max Blaze from <b>100 </b>to <b>150 </b>and granting <b>50 </b>Blazes. When in Inferno Mode, the DMG Multiplier of Basic Attack is increased.</p><p><b>The Last Stand</b></p><p>When in Inferno Mode, Resonance Liberation The Last Stand becomes available when Blaze is lower than <b>30 </b>or after <b>8s </b>in Inferno Mode.</p><p>Casting Resonance Liberation The Last Stand deals <u>Spectro DMG</u> and ends the Inferno Mode.</p>",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "There Will Be A Light",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$91",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Quick Response",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Casting Intro Skill Immediate Execution gives <b>12%</b> <u>Spectro DMG Bonus</u> for <b>14s</b>.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Fear No Pain",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>When in Ready Stance, all DMG taken is reduced by<b> 40%</b>.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Immediate Execution",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>Attack the target, dealing <u>Spectro DMG</u>.</p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Beacon For the Future",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>Attack the target, dealing <u>Spectro DMG</u> equal to <b>150%</b> of Zani&#039;s ATK and removing all stacks of Heliacal Ember inflicted upon the target. Each stack increases the DMG dealt by<b> 10%</b>. This DMG is considered <u>Spectro Frazzle DMG</u>. The <u>Spectro DMG</u> dealt by other Resonators in the team to the target marked by Heliacal Ember is Amplified by<b> 20%</b> for <b>20s</b>.</p>",
+  "type": "Outro Skill"
+ }
+]

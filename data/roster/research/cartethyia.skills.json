@@ -1,0 +1,58 @@
+[
+ {
+  "name": "Sword to Carve My Forms",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$90",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Sword to Bear Their Names",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "<p>Resonance Skill - Cartethyia</p><p>Attack the target, launch nearby enemies, and then plunge them to the ground, dealing <u>Aero DMG</u> and inflicting <b>2</b> stacks of <u>Aero Erosion</u> on the targets hit. This instance of DMG is considered Basic Attack DMG. Can be performed in mid-air.</p><p>Following Cartethyia - Resonance Skill, summon Sword of Virtue&#039;s Shadow.</p><p>Up to <b>1 </b>Sword of Virtue&#039;s Shadow may exist at the same time, lasting for <b>20s</b>.</p>",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "A Knight's Heartfelt Prayers",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "$91",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Tempest",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$92",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "A Heart's Truest Wishes",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>The healing received by all Resonators other than Cartethyia/Fleurdelys in the team is increased by <b>20%</b> and their resistance to interruption is enhanced. If Rover: Aero is in the team, Rover: Aero additionally restores <b>25 </b>Windstrings upon casting Omega Storm.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Wind's Indelible Imprint",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Targets with <b>1 </b>to <b>3 </b>stacks of <u>Aero Erosion</u> take <b>30%</b> more DMG from Cartethyia and Fleurdelys. Targets with more than <b>3 </b>stacks of <u>Aero Erosion</u> additionally take<b> 10%</b> more DMG from Cartethyia and Fleurdelys for each stack of <u>Aero Erosion</u> they have, up to <b>3 </b>stacks.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Sword to Mark Tide's Trace",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p><b>Cartethyia - Sword to Mark Tide&#039;s Trace</b></p><p>Deal <u>Aero DMG</u> and inflict <b>2 </b>stacks of <u>Aero Erosion</u> on targets hit. Summon Sword of Discord&#039;s Shadow.</p><p>Up to <b>1 </b>Sword of Discord&#039;s Shadow may exist at the same time, lasting <b>20s</b>.</p><p>Press Normal Attack shortly after Cartethyia - Sword to Mark Tide&#039;s Trace to perform Basic Attack - Cartethyia Stage 2.</p><p><b>Fleurdelys - Sword to Call for Freedom</b></p><p>Thrust forward to impale the target, dealing <u>Aero DMG</u> and restoring Conviction.</p><p>Press Normal Attack shortly after Fleurdelys - Sword to Call for Freedom to cast Basic Attack - Fleurdelys Stage 2.</p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Wind's Divine Blessing",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p><u>Aero DMG</u> dealt by the active Resonator in the team other than Cartethyia/Fleurdelys to targets with Negative Statuses is Amplified by <b>17.5%</b> for <b>20s</b>.</p>",
+  "type": "Outro Skill"
+ }
+]

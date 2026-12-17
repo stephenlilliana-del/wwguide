@@ -1,0 +1,58 @@
+[
+ {
+  "name": "Frosty Punches",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$8f",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Scroll Divination",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "<p>Youhu smashes her scroll down at the enemy, dealing <u>Glacio DMG</u>, restoring HP for all party members nearby, and performs Lucky Draw once.</p><p><b>Lucky Draw</b></p><p>Youhu obtains a random Antique after the Lucky Draw. With an Antique, her next Basic Attack will activate the corresponding Antique Appraisal.</p><p>Only one Antique can exist at a time, and the newly drawn Antique will replace the existing one.</p><p><b>Antique Appraisal</b></p><ul><li><p><b>Chime</b>: Attack the enemy with a Chime, dealing <u>Glacio DMG</u>. Chime can effectively reduce the enemy&#039;s Vibration Strength.</p></li><li><p><b>Ruyi</b>: Batter the enemy with a Ruyi, dealing <u>Glacio DMG</u>. Ruyi has a higher DMG Multiplier.</p></li><li><p><b>Ding</b>: Ram into the enemy on a Ding, dealing <u>Glacio DMG</u>. Ding can effectively break the enemy&#039;s stance.</p></li><li><p><b>Mask</b>: Throw a Mask at enemies in front, dealing <u>Glacio DMG</u>. Mask can pull in enemies along its path.</p></li></ul><p></p>",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Fortune's Favor",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "<p>Youhu hurls her scroll at the enemy, causing a <u>Glacio DMG</u> blast in the area.</p><p>On the blast, four buttons will appear. Choose a button within the specified time to obtain the corresponding Antique. Otherwise, obtain one random Antique. </p>",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Poetic Essence",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$90",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Treasured Piece",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Restore HP for all nearby party members based on <b>30%</b> of the healing provided by Resonance Skill Scroll Divination when Resonance Skill Antique Appraisal is cast.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Rare Find",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Gain <b>15%</b> <u>Glacio DMG</u> Bonus for <b>14s </b>upon casting Intro Skill Scroll of Wonders.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Scroll of Wonders",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>Toss out the scroll and perform Lucky Draw once.</p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Timeless Classics",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>The incoming Resonator has their Coordinated Attack DMG Amplified by <b>100%</b> for <b>28s</b>.</p>",
+  "type": "Outro Skill"
+ }
+]

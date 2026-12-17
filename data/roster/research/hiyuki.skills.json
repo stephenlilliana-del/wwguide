@@ -1,0 +1,64 @@
+[
+ {
+  "name": "Flaming Sakura Blade Art",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$90",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Frostblight",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "$91",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Foreclaiming",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "$92",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Everfrost Dominion",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$93",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Fine Snow",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>When a Resonator in the team applies Glacio Chafe or Havoc Bane, Hiyuki gains <b>1 </b>stack of Snow Rust. Snow Rust stacks up to <b>3 </b>times. Each Resonator can trigger this effect only once in this way.</p><p>Based on Hiyuki&#039;s current stacks of Snow Rust, the following bonuses are unlocked:</p><ul><li><p><b>1 </b>stack of Snow Rust: When Hiyuki is the active Resonator in the team, Glacio Bite DMG is Amplified by <b>30% </b>against targets within a certain range. Hiyuki&#039;s Crit. DMG is increased by <b>40%</b>.</p></li><li><p><b>2 </b>stacks of Snow Rust: When Hiyuki is the active Resonator in the team, each time she applies Glacio Chafe, she additionally deals <b>102%</b> Glacio Bite DMG once.</p></li><li><p><b>3 </b>stacks of Snow Rust: When Hiyuki is the active Resonator in the team, Glacio Bite DMG is additionally Amplified by <b>30%</b> against targets within a certain range.</p></li></ul><p>This effect resets when new Resonators are added to the team.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Ephemeral Realm",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Once Hiyuki leaves the combat state or recovers after being knocked out, when she stays out of combat for <b>4s </b>with has fewer than <b>1 </b>point of Snowforged Blade, restore <b>1 </b>point.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Frostedge",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>Deal <u>Glacio DMG</u>, considered Resonance Liberation DMG, and apply <b>1</b> stack of Glacio Chafe on hit.</p><p>In Present Self, casting this skill restores <b>200 </b>points of Dedication. Press or hold Normal Attack within a certain period after casting this skill to cast Basic Attack - Foreclaimed Self Stage 3.</p><p>In Foreclaimed Self, press Normal Attack within a certain period after casting this skill to cast Basic Attack - Foreclaimed Self Stage 2.</p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Snowlight Blessing",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p><u>Glacio DMG</u> dealt by nearby Resonators other than Hiyuki in the team is Amplified by<b> 20%</b> against targets affected by Glacio Chafe for <b>20s</b>.</p>",
+  "type": "Outro Skill"
+ },
+ {
+  "name": "Tune Break: Sword",
+  "skill_type": "Forte Circuit",
+  "description": "<p>When the target&#039;s Off-Tune Level is full, Hiyuki can cast Tune Break on the target.</p><p>While in Present Self, press or hold Normal Attack shortly after casting Tune Break to cast Basic Attack - Present Self Stage 3.</p><p>While in Foreclaimed Self, press Normal Attack shortly after casting Tune Break to cast Basic Attack - Foreclaimed Self Stage 3.</p>",
+  "type": "Forte Circuit"
+ }
+]

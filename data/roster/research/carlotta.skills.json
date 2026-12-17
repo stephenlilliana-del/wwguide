@@ -1,0 +1,58 @@
+[
+ {
+  "name": "Silent Execution",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$90",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Art of Violence",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "<p>Deal <u>Glacio DMG</u> and inflict Dispersion on the target. Press Resonance Skill again shortly after to cast Chromatic Splendor. </p><p><b>Dispersion</b></p><p>Targets with Dispersion are immobilized for <b>1.5s.</b> </p><p><b>Chromatic Splendor</b></p><p>Consume all Moldable Crystals and deal <u>Glacio DMG</u>.</p><p>The Resonance Skill enters cooldown after a while if Chromatic Splendor is not cast or Carlotta is switched off the field. </p>",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Era of New Wave",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "$91",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Lethal Repertoire",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$92",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Flawless Purity",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>After casting Resonance Skill Chromatic Splendor, Carlotta can perform Mid-air Attacks while being immune to any DMG or interruptions before the Mid-air Attack deals DMG.</p><p>When Carlotta is on the team, the active Resonator&#039;s Flight STA cost is reduced by <b>20%</b>. </p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Ars Gratia Artis",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Intro Skill Wintertime Aria, Resonance Skill Chromatic Splendor, Resonance Liberation Death Knell, and Heavy Attack Imminent Oblivion can inflict Deconstruction.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Wintertime Aria",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>Attack the target, dealing <u>Glacio DMG</u>.</p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Closing Remark",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>Attack the target, dealing <u>Glacio DMG</u> equal to <b>794.2%</b> of Carlotta&#039;s ATK</p>",
+  "type": "Outro Skill"
+ }
+]

@@ -1,0 +1,69 @@
+[
+ {
+  "name": "Manifold Bloom",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$8f",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Heartward by Moon",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "$90",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Nexus Alight",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "$91",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Forms Turn, Heart Abides",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$92",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Tides of Succession",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>While in Resonance Mode - Unison, when Hsin casts Intro Skill - Answering Form: Manifold Unison or Intro Skill - Illumining Form: Manifold Unison, Her ATK is increased by <strong>50% </strong>for <strong>8s</strong>. Switching to another Resonator or Resonance Mode ends this effect.</p><p>While in Resonance Mode - Electro Flare, after Resonators in the team inflict Electro Flare, Hsin gains <strong>25% </strong><u>Electro DMG Bonus</u>, stacking up to <strong>2 </strong>times. Each Resonator can trigger this effect only once. In addition, if Rover: Electro is in the same team, when Rover: Electro casts Intro Skill - Thunderous Fury, both Hsin and Rover: Electro gain <strong>20% </strong><u>Electro DMG Bonus</u> for <strong>30s</strong>.</p><p>This effect resets when a Resonator is added to the team or when Hsin switches Resonance Mode. </p>",
+  "multipliers": "",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Gleaning Simple Joys ",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "$93",
+  "multipliers": "",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Glance on a Whim ",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "$94",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Herself a Thousand Lanterns",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>Attack the target, dealing <u>Electro DMG</u> equal to <strong>100% </strong>of Hsin's ATK.</p><p>Hsin gains Nightglow upon entering combat or casting Resonance Liberation - Pillars Across Heaven. When Hsin casts Outro Skill, Nightglow is consumed to trigger various effects depending on the Resonance Mode She is in:</p><ul><li><p>While in Resonance Mode - Unison, Resonators in the team other than Hsin gain Shared Light when they gain Unison. After Hsin casts Outro Skill, Resonators with Shared Light gain <strong>20% </strong>All DMG Amplification for <strong>30s</strong>.</p></li><li><p>While in Resonance Mode - Electro Flare, <u>Electro DMG</u> dealt by Resonators in the team other than Hsin is Amplified by <strong>20% </strong>for <strong>20s</strong>.</p></li></ul><p>The above effects end early when Hsin switches Resonance Mode. </p>",
+  "multipliers": "",
+  "type": "Outro Skill"
+ },
+ {
+  "name": "Tune Break: Rectifier ",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "<p>When the target's Off-Tune Level is full, the Resonator may cast Tune Break on the target. </p>",
+  "multipliers": "",
+  "type": "Forte Circuit"
+ }
+]

@@ -1,0 +1,178 @@
+{
+  "id": "qingxiao",
+  "name_cn": "清宵",
+  "name_en": "Qingxiao",
+  "element": "wind",
+  "role": "main_dps",
+  "confidence": "medium",
+  "sources": [
+    "https://wuthering.gg/characters/qingxiao",
+    "https://wuthering.gg/zh-Hans/characters/qingxiao",
+    "https://www.prydwen.gg/wuthering-waves/characters/qingxiao"
+  ],
+  "skills": {
+    "resonance": {
+      "name": "浮声一刹",
+      "cd": 20,
+      "desc": "浮声一刹·行罚：造成气动伤害，施放期间获得 45 点【琴心】（冷却 20 秒），不处于昙体仙身时之后短按普攻接普攻·弦剑第 4 段；普攻·弦剑第 2、3 段或闪避反击期间技能替换为浮声一刹·凌霄（执剑式）"
+    },
+    "forte": {
+      "name": "无相心剑",
+      "desc": "藏剑式（普攻·弦剑第 1、4 段）攒【琴心】、执剑式（普攻·弦剑第 2、3 段、空中攻击·弦剑、闪避反击）攒【剑韵】，各上限 100，都充满才能长按普攻施放重击·弦剑：消耗全部琴心和剑韵进入昙体仙身，并使下一次重击·天钧荡煞·昙体仙身倍率 +100%；昙体仙身期间普攻·昙体仙身和闪避反击·昙体仙身攒【心剑意】（上限 100），充满时长按普攻施放重击·天钧荡煞·昙体仙身，消耗全部心剑意并退出昙体仙身。变奏技、重击·弦剑、空中攻击·弦剑第 1、2 段等技能会让她进入御剑飞行（人在空中）"
+    },
+    "liberation": {
+      "name": "天光云影沧澜兴",
+      "cd": 25,
+      "animation": 1.5,
+      "desc": "造成气动伤害，消耗 125 共鸣能量，可在低空施放；施放时获得【天心空明】（藏剑式/执剑式攒琴心、剑韵的效率 +100%，施放重击·弦剑时额外附加 3 层心识锁定并强化下一次天钧荡煞）"
+    },
+    "intro": {
+      "name": "改韵易调",
+      "desc": "入场时自动触发，造成气动伤害，获得 30 点【剑韵】和【金声玉振】（施放浮声一刹·行罚时再得 30 点琴心）；施放后进入御剑飞行状态"
+    },
+    "outro": {
+      "name": "弦歌不绝",
+      "buff_time": 0,
+      "scope": "next_only",
+      "desc": "只有一段气动伤害（清宵攻击的 800%），没有给下一位角色的增益"
+    }
+  },
+  "rotation": [
+    {
+      "op": "intro",
+      "label": "变奏技（自动）",
+      "key": "none",
+      "duration": 0.7,
+      "damage": 0.02,
+      "concerto": 10,
+      "note": "改韵易调：+30 剑韵、得金声玉振，并直接进入御剑飞行（人在空中）"
+    },
+    {
+      "op": "attack",
+      "label": "按住左键 空中攻击·弦剑 1 段",
+      "key": "lmb_hold",
+      "duration": 0.5,
+      "damage": 0.02,
+      "note": "执剑式，攒剑韵；不用按空格（此时空格是空中下落攻击）"
+    },
+    {
+      "op": "attack",
+      "label": "按住左键 空中攻击·弦剑 2 段",
+      "key": "lmb_hold",
+      "duration": 0.5,
+      "damage": 0.02,
+      "note": "执剑式，攒剑韵"
+    },
+    {
+      "op": "attack",
+      "label": "按住左键 空中攻击·弦剑 3 段",
+      "key": "lmb_hold",
+      "duration": 0.6,
+      "damage": 0.02,
+      "note": "打完落地，退出御剑飞行"
+    },
+    {
+      "op": "attack",
+      "label": "按住左键 普攻·弦剑 3 段",
+      "key": "lmb_hold",
+      "duration": 0.5,
+      "damage": 0.02,
+      "note": "空中第 3 段落地后按普攻直接出第 3 段"
+    },
+    {
+      "op": "attack",
+      "label": "按住左键 普攻·弦剑 4 段",
+      "key": "lmb_hold",
+      "duration": 0.6,
+      "damage": 0.02,
+      "note": "藏剑式，攒琴心"
+    },
+    {
+      "op": "skill",
+      "label": "E 浮声一刹·行罚",
+      "key": "e",
+      "duration": 0.7,
+      "damage": 0.02,
+      "note": "+45 琴心，金声玉振再 +30，把琴心补满"
+    },
+    {
+      "op": "forte",
+      "label": "按住左键 重击·弦剑",
+      "key": "lmb_hold",
+      "duration": 1.2,
+      "until": "forte_empty",
+      "damage": 0.07,
+      "note": "琴心、剑韵都满才能放：进入昙体仙身，下一次天钧荡煞倍率 +100%"
+    },
+    {
+      "op": "attack",
+      "label": "按住左键 普攻·昙体仙身 1 段",
+      "key": "lmb_hold",
+      "duration": 0.5,
+      "damage": 0.03,
+      "note": "攒心剑意"
+    },
+    {
+      "op": "attack",
+      "label": "按住左键 普攻·昙体仙身 2 段",
+      "key": "lmb_hold",
+      "duration": 0.5,
+      "damage": 0.04,
+      "note": "攒心剑意"
+    },
+    {
+      "op": "attack",
+      "label": "按住左键 普攻·昙体仙身 3 段",
+      "key": "lmb_hold",
+      "duration": 0.5,
+      "damage": 0.04,
+      "note": "攒心剑意"
+    },
+    {
+      "op": "attack",
+      "label": "按住左键 普攻·昙体仙身 4 段",
+      "key": "lmb_hold",
+      "duration": 0.6,
+      "damage": 0.06,
+      "note": "心剑意攒满"
+    },
+    {
+      "op": "forte",
+      "label": "按住左键 重击·天钧荡煞·昙体仙身",
+      "key": "lmb_hold",
+      "duration": 1.3,
+      "until": "forte_empty",
+      "damage": 0.23,
+      "concerto": 25,
+      "note": "心剑意满才能放：消耗全部心剑意，退出昙体仙身"
+    },
+    {
+      "op": "liberation",
+      "label": "R 天光云影沧澜兴",
+      "key": "r",
+      "duration": 1.5,
+      "damage": 0.27,
+      "concerto": 20,
+      "note": "大范围爆发；多波次内容里前面的普攻可以点按而不是按住，避免空放"
+    },
+    {
+      "op": "echo",
+      "label": "Q 声骸",
+      "key": "q",
+      "duration": 0.8,
+      "damage": 0.13,
+      "note": "Echo Timing：解放之后、延奏之前放，用切人取消后摇"
+    }
+  ],
+  "field_time": 11.0,
+  "concerto_per_rotation": 1.0,
+  "notes": "技能名、冷却（浮声一刹·行罚 20、天光云影沧澜兴 25）、协奏回复（变奏 10、解放 20、重击·天钧荡煞·昙体仙身 25）、琴心/剑韵/心剑意/昙体仙身/御剑飞行/心识锁定规则、延奏只有伤害没有增益，都来自 wuthering.gg 中文页。轴照 Prydwen 的 Standard Rotation（research/qingxiao.prydwen.html 的 Rotation & Gameplay，列表在 html 里逐条核对）原样写，只去掉切人和延奏：变奏 → 空中攻击·弦剑 1、2、3 → 普攻·弦剑 3、4 → 浮声一刹·行罚 → 重击·弦剑 → 普攻·昙体仙身 1、2、3、4 → 重击·天钧荡煞·昙体仙身 → 天光云影沧澜兴。声骸那一步来自同页的 Echo Timing（『Ideally used right before her Outro after her Ultimate (Swap Cancel it to optimize rotation time)』），放在解放之后。Prydwen 说这套轴基本就是按住左键（『you only need to hold Basic Attack for a while, press Skill, hold Basic Attack again for a while, press Ultimate, Echo and Outro』），所以普攻和空中攻击都写成 op: attack + key: lmb_hold（和千咲的锯环·疾攻一样）。注意这里没有写跳跃：变奏技·改韵易调会直接让她进入御剑飞行（人在空中），此时按空格会变成空中下落攻击，所以空中攻击·弦剑不用先起跳。估计值（页面和 Prydwen 都没给）：解放动画 1.5 秒、各步 duration（整轮累计 11.0 秒）、行罚/重击·弦剑/普攻的协奏按 SCHEMA 默认值估（skill 10、forte 10、普攻每段 4.5、声骸 0）。协奏：页面给了变奏 10、解放 20、天钧荡煞 25，其余按默认值，合计 115.5，封顶 1.0。damage 按页面 1 级倍率折算：普攻·昙体仙身按『解锁前伤害倍率 +100%』计，天钧荡煞再按天心空明给的 +100% 计；心识锁定（每层 2%、前 7 层每层额外 5%）和集谐·偏移的加成没计入；声骸按页面写的 405% 计。op 选择：重击·弦剑、重击·天钧荡煞是回路动作（没有冷却、靠琴心/剑韵/心剑意解锁），写成 forte + until: forte_empty；行罚有 20 秒独立冷却，写成 skill；解放 25 秒冷却，写成 liberation。confidence 标 medium：琴心/剑韵每次命中回多少页面没给，天钧荡煞的 +100% 是按天心空明进战斗就有、到重击·弦剑之后才被移除推的。定位 main_dps（Prydwen：『the simplest Main DPS character to pilot in the history of the game』）。",
+  "chain_notes": [
+    "1 链 起若流云聚还散：暴击 +16%；护体剑光上限提到 2 层；进入战斗得 25 层清邪剑诀（普攻·弦剑、空中攻击·弦剑、普攻·昙体仙身命中后移除 1 层触发巨阙灭迹）",
+    "2 链 罢如素英落无声：重击·弦剑伤害倍率 +40%；心识锁定上限提到 25 层；天心空明强化（重击·弦剑附加的心识锁定提到 6 层）",
+    "3 链 长梦无痕剑留影：共鸣解放暴击伤害 +100%；施放重击·弦剑期间按附近敌人心识锁定层数得万物和鸣（每层天钧荡煞倍率 +3%）",
+    "4 链 红尘杳渺且偕行：队伍角色附加【集谐·偏移】后攻击 +20%，持续 8 秒（队伍增益，轴不变）",
+    "5 链 寒芒愿暖凡间雪：浮声一刹·行罚伤害倍率 +100%；御剑飞行移动时御剑气劲消耗降低 30%",
+    "6 链 涤荡浊岁天地清：目标受到重击·弦剑、重击·天钧荡煞、共鸣解放、巨阙灭迹的伤害 +40%"
+  ]
+}

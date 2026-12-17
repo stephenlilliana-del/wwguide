@@ -1,0 +1,65 @@
+[
+ {
+  "name": "Ground State Calibration",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$91",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Resolution",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "$92",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Critical Protocol",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "<p>Attack the targets within the effective range, dealing <u>Fusion DMG</u>.</p><p>For every <b>1% </b>of Mornye&#039;s Energy Regen exceeding <b>100%,</b> this skill gains an additional<b> 0.5%</b> Crit. Rate (up to <b>80%</b>) and <b>1%</b> Crit. DMG (up to <b>160%</b>).</p><p>When casting this skill, if a Syntony Field is present, remove it and generate a High Syntony Field.</p><p>Can be performed in mid-air.</p><p><b>High Syntony Field</b></p><ul><li><p>High Syntony Field lasts for <b>25s</b>.</p></li><li><p>Increases the DEF of all nearby Resonators in the team within the High Syntony Field by <b>20%</b>.</p></li><li><p>Inherits the Syntony Field&#039;s boost to resistance to interruption and Off-Tune Buildup Rate.</p></li><li><p>Inherits the Syntony Field&#039;s healing effect and increases the Healing Multiplier by <b>40%</b>.</p></li></ul><p></p>",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Mass-Energy Equivalence",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$93",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Blueprint",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Mornye&#039;s Energy Regen is increased by <b>10%</b>.</p><p>Casting Intro Skill - Convergence restores <b>20 </b>points of Concerto Energy, triggered once every <b>20s</b>.</p><p>Casting Basic Attack - Wide Field Observation Mode Stage 3 restores <b>20 </b>points of Concerto Energy, triggered once every <b>20s</b>.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Boundedness",
+  "category": "Active",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Casting Resonance Skill - Expectation Error or Resonance Skill - Distributed Array grants Proof of Boundedness to all Resonators in the team:</p><ul><li><p>Proof of Boundedness lasts for <b>60s </b>and can be gained once every <b>5 </b>min.</p></li><li><p>When the active Resonator takes DMG greater than <b>30% </b>of their Max HP, they instead take DMG equal to <b>30% </b>of their Max HP. This effect can trigger up to <b>3 </b>times. Proof of Boundedness is removed after triggering it <b>3 </b>times.</p></li><li><p>When the active Resonator takes a fatal blow, they are not downed by this instance of damage. This effect can trigger up to <b>1 </b>time. Proof of Boundedness is removed after triggering it <b>1 </b>time.</p></li><li><p>When Proof of Boundedness is removed, the active Resonator restores HP equal to <b>150% </b>of Mornye&#039;s DEF.</p></li></ul><p></p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Convergence",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>Attack the target to deal <u>Fusion DMG</u>, then jump into mid-air, clearing all Rest Mass Energy and entering Wide Field Observation Mode.</p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Recursion",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>Resonators in the team gain <b>25%</b> All DMG Amplification for <b>30s</b>.</p>",
+  "type": "Outro Skill"
+ },
+ {
+  "name": "Decoupling",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "<p>Mornye can respond to Tune Rupture - Interfered and Tune Strain - Interfered.</p><ul><li><p>Responding to Tune Rupture - Interfered: When any Resonator in the team deals Tune Break DMG and inflicts Tune Rupture - Interfered, Mornye casts Tune Rupture Response - Particle Jet. Each target can be damaged by this skill up to once every <b>8s</b>.</p></li><li><p>Responding to Tune Strain - Interfered: Each stack of Tune Strain - Interfered on the target increases Mornye&#039;s total DMG against them. Each point of Mornye&#039;s Tune Break Boost increases the total DMG by <b>0.12%</b>. While Mornye is in the team, the max stack limit of Tune Strain - Interfered on a target is increased by <b>1</b>.</p></li></ul><p>Mornye can perform Tune Break against the targets with full Off-Tune Level.</p><p></p>",
+  "type": "Forte Circuit"
+ }
+]

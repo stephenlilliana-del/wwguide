@@ -1,0 +1,58 @@
+[
+ {
+  "name": "Slayer's Trigger",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$90",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Edge Transcended",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "<p><b>Resonance Skill - Encroach</b></p><p>Dash forward and leap into the air. Flip backward upon hitting the target, dealing <u>Fusion DMG</u>, considered Heavy Attack DMG.</p><p><b>Resonance Skill - Ascent of Malice</b></p><p>Upon reaching <b>100 </b>points of Sinflame, Resonance Skill is replaced with Resonance Skill - Ascent of Malice.</p><p>Slash at enemies with her wings, dealing <u>Fusion DMG</u>, considered Heavy Attack DMG. Upon casting this skill:</p><ul><li><p>Galbrena enters Demon Hypostasis.</p></li><li><p>Sinflame is converted into an equivalent amount of Purging Flame.</p></li><li><p>Can be followed by Basic Attack - Seraphic Execution Stage 2.</p></li></ul><p></p>",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Hellfire Absolution",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "<p>Attack the target and deal <u>Fusion DMG</u>, considered Echo Skill DMG. </p><p>Gain <b>85%</b> DMG Multiplier increase for Basic Attack - Seraphic Execution, Heavy Attack - Flamewing Verdict, Mid-air Attack - Hellsent Barrage, and Dodge Counter - Purgatory Scourge for <b>14s </b>while in Demon Hypostasis.</p><p>Press Normal Attack after casting Resonance Liberation to cast Basic Atttack Stage 2. While in Demon Hypostasis, cast Basic Attack - Seraphic Execution Stage 2 instead.</p><p>Can be cast in mid-air close to the ground.</p><p></p><p></p>",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Beyond Threshold",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$91",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Oathbound Hunt",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p><b>1</b> stack of Fated End is inflicted on the target when the following skills hit: Intro Skill, Basic Attack, Basic Attack - Seraphic Execution, Dodge Counter, Heavy Attack - Volley of Death, Heavy Attack - Flamewing Verdict, Mid-air Attack, Hellstride, Resonance Skill - Encroach, Resonance Skill - Ascent of Malice, Resonance Skill - Ravage and Resonance Liberation, up to <b>4</b> stacks. </p><p>Each stack Amplifies the DMG directly dealt by Galbrena&#039;s Normal Attack, Resonance Skill, Forte Circuit, Resonance Liberation, Intro Skill, and Outro Skill by <b>5%</b> for <b>5.5s</b>. The same type of skill can trigger this effect on the same target once every <b>5s</b>. </p><p>Resonance Skill - Encroach and Resonance Skill - Ravage are considered the same type of skill. </p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Sin Feaster",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Casting Basic Attack Stage 4, Basic Attack - Seraphic Execution Stage 5, Heavy Attack - Volley of Death Stage 3, and Heavy Attack - Flamewing Verdict Stage 3 recovers <b>10 </b>points of STA.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Hellflare Overload",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>Attack the target and deal <u>Fusion DMG.</u></p><p>Hold Normal Attack after casting this skill to cast Heavy Attack - Volley of Death Stage 2. While in Demon Hypostasis, cast Heavy Attack - Flamewing Verdict Stage 2 instead.</p><p>Press Normal Attack right after casting this skill to perform Basic Attack Stage 2, which is replaced with Basic Attack - Seraphic Execution Stage 2 if Galbrena is in Demon Hypostasis.</p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Ashen Pursuit",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>Attack the target, dealing <u>Fusion DMG </u>equal to <b>79.5%*3+556.5%</b> of Galbrena&#039;s ATK.</p>",
+  "type": "Outro Skill"
+ }
+]

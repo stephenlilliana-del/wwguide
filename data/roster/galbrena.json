@@ -1,0 +1,232 @@
+{
+  "id": "galbrena",
+  "name_cn": "嘉贝莉娜",
+  "name_en": "Galbrena",
+  "element": "fire",
+  "role": "main_dps",
+  "confidence": "medium",
+  "sources": [
+    "https://wuthering.gg/characters/galbrena",
+    "https://wuthering.gg/zh-Hans/characters/galbrena",
+    "https://www.prydwen.gg/wuthering-waves/characters/galbrena"
+  ],
+  "skills": {
+    "resonance": {
+      "name": "边缘翼动",
+      "cd": 13,
+      "desc": "共鸣技能·迫近：向前冲刺并跃起，命中后向后跳跃（冷却 5 秒）；【罪火】满 100 点时技能替换为共鸣技能·恶翼扬升（冷却 13 秒），用羽翼斩击敌人，进入恶魔位格并把罪火转成等值【净炼火】，之后可接普攻·炽天猎杀第 2 段"
+    },
+    "forte": {
+      "name": "超阈限",
+      "desc": "初始处于阈限状态：普攻、重击·燧发杀戮、空中攻击、共鸣技能·迫近、变奏技命中攒【罪火】（上限 100），满后技能变恶翼扬升进入恶魔位格；恶魔位格期间普攻、重击、空中攻击、闪避反击、共鸣技能·迫近替换为普攻·炽天猎杀、重击·炼羽裁决、空中攻击·火狱暴雨、闪避反击·罪业当涤、共鸣技能·掠袭，命中消耗【净炼火】，耗尽或 50 秒后退出；附近队伍角色放声骸技能时她回 8 点【余火】（上限 40），恶魔位格里每点余火让目标受到的伤害 +1.5%（至多 60%），退出时清空"
+    },
+    "liberation": {
+      "name": "炼净",
+      "cd": 25,
+      "animation": 1.5,
+      "desc": "造成热熔伤害（声骸技能伤害），消耗 125 共鸣能量；恶魔位格期间普攻·炽天猎杀、重击·炼羽裁决、空中攻击·火狱暴雨、闪避反击·罪业当涤的伤害倍率 +85%，持续 14 秒"
+    },
+    "intro": {
+      "name": "永火上膛",
+      "desc": "入场时自动触发，造成热熔伤害；之后短按普攻接普攻第 2 段，长按普攻接重击·燧发杀戮第 2 段"
+    },
+    "outro": {
+      "name": "驱猎逐烬",
+      "buff_time": 0,
+      "scope": "next_only",
+      "desc": "只有一段热熔伤害（嘉贝莉娜攻击的 79.5%*3+556.5%），没有给下一位角色的增益"
+    }
+  },
+  "rotation": [
+    {
+      "op": "intro",
+      "label": "变奏技（自动）",
+      "key": "none",
+      "duration": 0.7,
+      "damage": 0.02,
+      "concerto": 10,
+      "note": "永火上膛：入场自动触发，之后短按普攻直接出普攻第 2 段"
+    },
+    {
+      "op": "attack",
+      "label": "普攻第 2 段",
+      "key": "lmb",
+      "duration": 0.5,
+      "damage": 0.03,
+      "note": "攒罪火"
+    },
+    {
+      "op": "attack",
+      "label": "普攻第 3 段",
+      "key": "lmb",
+      "duration": 0.6,
+      "damage": 0.03,
+      "note": "攒罪火"
+    },
+    {
+      "op": "heavy",
+      "label": "按住左键 重击·燧发杀戮 1 段",
+      "key": "lmb_hold",
+      "duration": 0.5,
+      "damage": 0.02,
+      "note": "重击攒罪火最快"
+    },
+    {
+      "op": "heavy",
+      "label": "按住左键 重击·燧发杀戮 2 段",
+      "key": "lmb_hold",
+      "duration": 0.5,
+      "damage": 0.02,
+      "note": "按住左键接着打第 2 段"
+    },
+    {
+      "op": "heavy",
+      "label": "按住左键 重击·燧发杀戮 3 段",
+      "key": "lmb_hold",
+      "duration": 0.8,
+      "damage": 0.04,
+      "note": "开火瞬间用闪避取消后摇（保留伤害和罪火）"
+    },
+    {
+      "op": "dodge",
+      "label": "闪避 地狱穿行",
+      "key": "shift",
+      "duration": 0.3,
+      "damage": 0.0,
+      "note": "自身技能期间在地面短按闪避：取消后摇，触发内燃烧（攻击 +20% 4 秒）"
+    },
+    {
+      "op": "heavy",
+      "label": "按住左键 重击·燧发杀戮 1 段",
+      "key": "lmb_hold",
+      "duration": 0.5,
+      "damage": 0.02,
+      "note": "第二套重击，把罪火攒满"
+    },
+    {
+      "op": "heavy",
+      "label": "按住左键 重击·燧发杀戮 2 段",
+      "key": "lmb_hold",
+      "duration": 0.5,
+      "damage": 0.02,
+      "note": "后摇尽快用技能取消"
+    },
+    {
+      "op": "echo",
+      "label": "Q 声骸",
+      "key": "q",
+      "duration": 0.8,
+      "damage": 0.0,
+      "note": "进恶魔位格之前一定要放：每放一次声骸技能给她 8 点余火（恶魔位格里伤害加深）"
+    },
+    {
+      "op": "skill",
+      "label": "E 恶翼扬升",
+      "key": "e",
+      "duration": 0.8,
+      "damage": 0.02,
+      "concerto": 10,
+      "note": "罪火满 100 才能放：进入恶魔位格，罪火转成净炼火；后摇用解放取消"
+    },
+    {
+      "op": "liberation",
+      "label": "R 炼净",
+      "key": "r",
+      "duration": 1.5,
+      "damage": 0.23,
+      "concerto": 20,
+      "note": "恶魔位格技能倍率 +85% 持续 14 秒；解放后短按普攻直接出炽天猎杀第 2 段"
+    },
+    {
+      "op": "attack",
+      "label": "普攻·炽天猎杀 2 段",
+      "key": "lmb",
+      "duration": 0.5,
+      "damage": 0.05,
+      "note": "跳过弱的第 1 段"
+    },
+    {
+      "op": "attack",
+      "label": "普攻·炽天猎杀 3 段",
+      "key": "lmb",
+      "duration": 0.6,
+      "damage": 0.1,
+      "note": "后摇用闪避取消"
+    },
+    {
+      "op": "dodge",
+      "label": "闪避 地狱穿行",
+      "key": "shift",
+      "duration": 0.3,
+      "damage": 0.0,
+      "note": "取消第 3 段后摇"
+    },
+    {
+      "op": "attack",
+      "label": "普攻·炽天猎杀 4 段",
+      "key": "lmb",
+      "duration": 0.6,
+      "damage": 0.07,
+      "note": "触发内燃烧（攻击 +20%）"
+    },
+    {
+      "op": "attack",
+      "label": "普攻·炽天猎杀 5 段",
+      "key": "lmb",
+      "duration": 0.7,
+      "damage": 0.09,
+      "note": "踢中敌人的瞬间用闪避取消，省时间"
+    },
+    {
+      "op": "dodge",
+      "label": "闪避 地狱穿行",
+      "key": "shift",
+      "duration": 0.3,
+      "damage": 0.0,
+      "note": "取消第 5 段后摇"
+    },
+    {
+      "op": "attack",
+      "label": "普攻·炽天猎杀 3 段",
+      "key": "lmb",
+      "duration": 0.6,
+      "damage": 0.1,
+      "note": "第 5 段后短按普攻回到第 3 段"
+    },
+    {
+      "op": "dodge",
+      "label": "闪避 地狱穿行",
+      "key": "shift",
+      "duration": 0.3,
+      "damage": 0.0,
+      "note": "取消第 3 段后摇"
+    },
+    {
+      "op": "attack",
+      "label": "普攻·炽天猎杀 4 段",
+      "key": "lmb",
+      "duration": 0.6,
+      "damage": 0.07,
+      "note": "最后一套"
+    },
+    {
+      "op": "attack",
+      "label": "普攻·炽天猎杀 5 段",
+      "key": "lmb",
+      "duration": 0.7,
+      "damage": 0.09,
+      "note": "打完切人"
+    }
+  ],
+  "field_time": 13.2,
+  "concerto_per_rotation": 1.0,
+  "notes": "技能名、冷却（迫近 5、恶翼扬升 13、炼净 25）、协奏回复（变奏 10、恶翼扬升 10、炼净 20）、罪火/余火/净炼火/恶魔位格规则、延奏只有伤害没有增益，都来自 wuthering.gg 中文页。轴照 Prydwen 的 Standard Rotation（research/galbrena.prydwen.html 的 Rotation & How to Play，列表在 html 里逐条核对过）原样写，只去掉切人和延奏：变奏 → 普攻第 2 段 → 普攻第 3 段 → 重击 1、2、3（开火瞬间闪避取消）→ 闪避·地狱穿行 → 重击 1、2（第 2 段后摇用技能取消）→ 恶翼扬升（后摇用解放取消）→ 炼净 → 炽天猎杀 2、3（闪避取消）→ 闪避 → 4、5（踢中瞬间闪避取消）→ 闪避 → 3（闪避取消）→ 闪避 → 4、5。声骸那一步来自同页正文（『we always want to cast Galbrena's active Echo Skill before entering Demon Hypostasis』：进恶魔位格之前一定要放声骸技能，每次给她 8 点余火），列表本身没写声骸，所以补在恶翼扬升前面——注意这一步插在「重击 2 段 → 用技能取消后摇」之间，会占掉那个取消窗口；实战如果觉得卡手，把声骸挪到重击 1 段之前或轴尾。Prydwen 的 Extended Rotation（多打一轮恶魔位格普攻、延长一秒多）没采用：数据只写最常用的标准轴。估计值（页面和 Prydwen 都没给）：解放动画 1.5 秒、各步 duration（整轮累计 13.2 秒）、重击/普攻/闪避/声骸的协奏按 SCHEMA 默认值估（普攻与重击每段 4.5、闪避 0、声骸 0）。协奏：页面只给了变奏 10、恶翼扬升 10、炼净 20，其余按默认值，合计 103，封顶 1.0。damage 按页面 1 级倍率折算：恶魔位格里的炽天猎杀按炼净给的 +85% 倍率计；余火（每点 1.5%、至多 60%）和死运既定（4 层 ×5%）取决于队友放几次声骸技能，没计入；地狱穿行是固定伤害（666）、声骸倍率口径不同，权重记 0。op 选择：重击·燧发杀戮和普攻·炽天猎杀没有冷却，按时长推进（重击写成 op: heavy、炽天猎杀写成 op: attack）；恶翼扬升、炼净有独立冷却，写成 skill / liberation；闪避取消后摇写成 dodge。confidence 标 medium：罪火每次命中回多少页面没给，恶魔位格里能打几段普攻取决于罪火总量；声骸那一步是按正文补的，列表里没写。定位 main_dps（Prydwen：5 星热熔手枪主 C，『a very simple Basic Attack spam character』）。",
+  "chain_notes": [
+    "1 链 不熄抵牾抗争之心：恶翼扬升时每点余火额外 +2% 暴击伤害（至多 80%）；恶魔位格期间炽天猎杀第 5 段、炼羽裁决第 3 段、空中攻击·火狱暴雨免疫打断",
+    "2 链 行过烈狱与幽暗冥途：内燃烧提供的攻击加成提升 350%",
+    "3 链 再燃血狩死猎之誓：共鸣解放炼净的伤害倍率 +130%",
+    "4 链 承负无薪孤惧苦火：队伍角色施放声骸技能时全队全属性伤害加成 +20%，持续 20 秒（队伍增益，轴不变）",
+    "5 链 纵使光明远去，厄难焚身：迫近、恶翼扬升、掠袭的伤害倍率 +150%",
+    "6 链 我仍炽耀不移，自有永有：恶魔位格升级为永恒位格（保留全部原有效果），期间炽天猎杀、炼羽裁决、火狱暴雨、罪业当涤倍率再 +60%；恶翼扬升时每点余火额外 +0.875% 热熔伤害加深（至多 35%）"
+  ]
+}

@@ -1,0 +1,58 @@
+[
+ {
+  "name": "Burgeoning",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "<p><b>Basic Attack</b></p><p>Perform up to <b>5 </b>consecutive attacks, dealing <u>Havoc DMG</u>.</p><p>After performing Basic Attack Stage 3 or Heavy Attack Pruning, hold Normal Attack Button to continuously strike the target, dealing <u>Havoc DMG</u>. </p><p>Basic Attack Stage 4 is automatically followed by Basic Attack Stage 5.</p><p><b>Heavy Attack</b></p><p>Consume STA to attack the target, dealing <u>Havoc DMG</u>.</p><p><b>Plunging Attack</b></p><p>Consume STA to perform Plunging Attack, dealing <u>Havoc DMG</u>.</p><p><b>Dodge Counter</b></p><p>Use Basic Attack right after a successful Dodge to attack the target, dealing <u>Havoc DMG</u>. </p>",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Valse of Bloom and Blight",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "$91",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Fervor Efflorescent",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "<p>Attack the target, dealing <u>Havoc DMG</u>.</p><p>This attack can be performed in mid-air.</p>",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Vegetative Universe",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$92",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Seedbed",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Gain <b>15% </b><u>Havoc DMG</u> Bonus. DMG dealt by Heavy Attack Pruning is now considered Basic Attack DMG.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Epiphyte",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Gain <b>15%</b> Basic DMG Bonus. Gain increased resistance to interruption when casting Basic Attack, Basic Attack Vining Waltz, and Basic Attack Blazing Waltz.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Everblooming",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>Attack the target, dealing <u>Havoc DMG</u>.</p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Twining",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>Attack the target, dealing <u>Havoc DMG</u> equal to <b>329.24%</b> of Camellya&#039;s ATK.</p><p>After activating Forte Circuit&#039;s Ephemeral, the next Outro Skill Twining deals additional <u>Havoc DMG</u> equal to <b>459.02%</b> of Camellya&#039;s ATK. </p>",
+  "type": "Outro Skill"
+ }
+]

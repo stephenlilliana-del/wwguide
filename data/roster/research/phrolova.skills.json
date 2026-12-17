@@ -1,0 +1,58 @@
+[
+ {
+  "name": "Movement of Life and Death",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$8f",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Whispers in a Fleeting Dream",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "<p>Attack the target and deal <u>Havoc DMG</u>.</p><p>Casting this skill sends Phrolova into Reincarnate.</p>",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Waltz of Forsaken Depths",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "$90",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Rhapsody of a New World",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$91",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Accidental",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Casting Echo Skill grants increased resistance to interruption and reduces damage taken by <b>30%</b> for <b>15s</b>.</p><p>After casting Suite of Quietus, Suite of Immortality, and Echo Skill, the next Volatile Note becomes Volatile Note - Cadenza.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Octet",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Obtain <b>10 </b>stacks of Aftersound upon entering battle. This effect cannot be triggered again within <b>4s </b>after exiting the combat state. For every <b>1 </b>stacks of Aftersound, Crit. DMG is increased by <b>2.5%</b>.</p><p>When Aftersound reaches the max, each new stack of Aftersound increases Phrolova&#039;s Crit. DMG by<b> 1%</b>, up to <b>100%</b>. The increased Crit. DMG is removed when Aftersound stacks are cleared.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Suite of Quietus",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p><b>Suite of Quietus</b></p><p>Attack the target, dealing <u>Havoc DMG</u>.</p><p>Press Normal Attack shortly after casting this skill to cast Basic Attack Stage 3.</p><p><b>Suite of Immortality</b></p><p>When in the Maestro state, the next Suite of Quietus is replaced with Suite of Immortality. This replacement is cancelled if Curtain Call is cast while in this state. Suite of Immortality deals <u>Havoc DMG</u> (considered Resonance Skill DMG) and Stagnates the target.</p><p>Press Normal Attack shortly after casting this skill to cast Basic Attack Stage 3.</p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Unfinished Piece",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>The incoming Resonator gains <b>20% </b><u>Havoc DMG</u> Amplification and<b> 25%</b> Heavy Attack DMG Amplification for 14s or until they are switched out.</p><p>If Phrolova is in Maestro state when she casts this skill, Hecate additionally casts Enhanced Attack - Hecate <b>2</b> times when Phrolova is switched off the field while in the same Maestro state duration.</p>",
+  "type": "Outro Skill"
+ }
+]

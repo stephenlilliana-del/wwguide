@@ -1,0 +1,58 @@
+[
+ {
+  "name": "Reign of Silence",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$90",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Fractured Composition",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "$91",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Moment of Nihility",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "<p>Deal <u>Havoc DMG</u> and recover HP for all nearby Resonators in the team.</p><p>Casting this skill sends Chisa into Woven Myriad - Convergence for <b>15s</b>.</p><p>While not in Chainsaw Mode, press Normal Attack shortly after casting this skill to cast Basic Attack Stage 2.</p><p>Can be cast in mid-air close to the ground.</p><p><b>Woven Myriad - Convergence</b></p><ul><li><p>The DMG Multipliers of Sawring - Blitz, Chainsaw Mode - Dodge Counter, and Sawring - Eradication are increased by <b>120%</b>.</p></li><li><p>The bonus DMG Multiplier for Sawring - Eradication granted by Sawring- Blitz and Chainsaw Mode - Dodge Counter when Ring of Chainsaw is consumed additionally increases by <b>120%</b>.</p></li><li><p>Casting Sawring - Eradication ends Woven Myriad - Convergence.</p></li></ul><p></p>",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Sight of Unraveling - Oblivion",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$92",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Inescapable Fate",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>When a Resonator in the team defeats a target marked by Unseen Snare, the Cooldown of Chisa&#039;s Resonance Skill Eye of Unraveling is reset, triggered up to once every <b>3s</b>.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "All Ends Here",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Casting Intro Skill Reverberance - Return or Resonance Liberation Moment of Nihility grants <b>20% </b><u>Havoc DMG Bonus</u> and <b>20%</b> Healing Bonus for <b>12s</b>.</p><p>When Resonators in the team with Thread of Bane defeat a target marked by Unseen Snare, Chisa gains Sight of Unraveling, lasting <b>3s</b>.</p><p>While in Sight of Unraveling, Chisa inflicts Unseen Snare that lasts for <b>30s </b>on the targets damaged by Resonators in the team with Thread of Bane.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Reverberance - Return",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>Attack the target, dealing <u>Havoc DMG</u>.</p><p>While not in Chainsaw Mode, press Normal Attack shortly after casting this skill to cast Basic Attack Stage 2.</p><p>While in Chainsaw Mode, use Normal Attack shortly after casting this skill to cast Sawring - Blitz Stage 2.</p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Unraveling - Law Zero",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>Grant Resonant Thread of Closure to all nearby Resonators in the team for <b>20s</b>.</p><p>While in Resonant Thread of Closure:</p><ul><li><p>When an attack hits, increase the max stacks of Negative Status and Electro Rage the target can receive by <b>3 </b>for <b>15s</b>. Unstackable.</p></li><li><p>Inflicting Negative Status or dealing Negative Status DMG grants Thread of Bane for <b>15s</b>.</p></li></ul><p></p>",
+  "type": "Outro Skill"
+ }
+]

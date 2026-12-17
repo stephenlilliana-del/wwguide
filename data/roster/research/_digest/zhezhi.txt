@@ -1,0 +1,64 @@
+===== zhezhi =====
+[基本信息]
+Zhezhi Build and Info - Wuthering Waves Wuthering .gg Characters Tier List Echoes Weapons Items Game Guide Map Codes Builder Get Lunites 5-20% OFF EN English Français Español Deutsch Português (Brasil) Русский 日本語 한국어 简体中文 繁體中文 ไทย Tiếng Việt Bahasa Indonesia Zhezhi 5★「Zhezhi」 武器 Rectifier 元素 Glacio -> ice
+中文名: 折枝 配装与信息
+来源: https://wutheringwaves.gg/characters/zhezhi  |  https://www.prydwen.gg/wuthering-waves/characters/zhezhi
+
+[技能]
+- Normal Attack「Skills Dimming Brush」（3 段）
+  Basic Attack Perform up to 3 consecutive attacks, dealing Glacio DMG . Heavy Attack Consume STA to perform an attack, dealing Glacio DMG . Heavy Attack does not reset the Basic Attack cycle. Mid-air Attack Consume STA to perform up to 2 consecutive attacks whi
+- Resonance Skill「Manifestation」（冷却 6s，协奏回复 8）
+  Deal Glacio DMG . If Afflatus is no less than 60, consume 60 Afflatus to summon Phatasmic Imprint - Left and Phantasmic Imprint - Right . -Press the button on the ground to summon the Phantasmic Imprints on the ground. -Hold the button on the ground or press the button in mid-air to summon the Phantasmic Imprints in mid-air.
+- Resonance Liberation「Mid-air Press Concerto Regen 8 Living Canvas」（冷却 25s，共鸣能耗 125）
+  Summon Inklit Spirits for assistance. Can be cast in mid-air. Inklit Spirit When the active Resonator deals DMG, an Inklit Spirit will be summoned to perform a Coordinated Attack, dealing Glacio DMG , considered as Basic Attack DMG. -For 3s after dealing DMG, 1 Inklit Spirit is summoned per second. This effect can trigger once per second.
+- Tune Break「Concerto Regen 20 Tune Break: Rectifier」
+  When the target's Off-Tune Level is full, the Resonator may cast
+- Forte Circuit「Tune Break on the target. Ink and Wash」（协奏回复 13）
+  Phantasmic Imprint Zhezhi may summon Phantasmic Imprints at the cost of Afflatus when casting Resonance Skill Manifestation or Heavy Attack Conjuration . Up to 1 of each of Phantasmic Imprint - Left , Phantasmic Imprint - Middle , and Phantasmic Imprint - Right can exist at the same time, each lasting for 15s. Heavy Attack - Conjuration The 5 moves below consume STA to perform Conjuration to attack the target, dealing Glacio DMG . -Hold the Normal Attack button shortly after Basic Attack Stage 3 . -Press the Normal Attack button shortly after casting Resonance Skill Manifestation . -Hold the Normal Attack button shortly after casting Resonance Skill Stroke of Genius or Resonance Skill Creation's Zenith . -Hold the Normal Attack button while
+- Intro Skill「Outro Skills Radiant Ruin」
+  Attack the target, dealing Glacio DMG .
+- Outro Skill「Concerto Regen 10 Carve and Draw」（增益 14s）
+  The incoming Resonator has their Glacio DMG Amplified by 20% and Resonance Skill DMG Amplified by 25% for 14s or until they are switched out. Zhezhi
+
+[轴]
+SOURCE: https://www.prydwen.gg/wuthering-waves/characters/zhezhi
+ELEMENT: None | WEAPON: None | RARITY: None
+
+### [Basic Attack] Dimming Brush
+Basic Attack Perform up to 3 consecutive attacks, dealing Glacio DMG . Heavy Attack Consume STA to perform an attack, dealing Glacio DMG . Heavy Attack does not reset the Basic Attack cycle. Mid-air Attack Consume STA to perform up to 2 consecutive attacks while in mid-air, dealing Glacio DMG . Dodge Counter Use Basic Attack after a successful Dodge to attack the target, dealing Glacio DMG .
+  - HA STA Cost: 20
+  - Mid-air Attack STA Cost: 5 + 25
+
+### [Resonance Skill] Manifestation
+Deal Glacio DMG . If Afflatus is no less than 60 , consume 60 Afflatus to summon Phantasmic Imprint - Left and Phantasmic Imprint - Right. Press the button on the ground to summon the Phantasmic Imprints on the ground. Hold the button on the ground or press the button in mid-air to summon the Phantasmic Imprints in mid-air.
+  - Cooldown: 6
+  - Press Concerto Regen: 8
+  - Hold Concerto Regen: 8
+  - Mid-air Press Concerto Regen: 8
+
+### [Resonance Liberation] Living Canvas
+Summon Inklit Spirits for assistance. Can be cast in mid-air. Inklit Spirit When the active Resonator deals DMG, an Inklit Spirit will be summoned to perform a Coordinated Attack, dealing Glacio DMG , considered as Basic Attack DMG. For 3s after dealing DMG, 1 Inklit Spirit is summoned per second. This effect can trigger once per second. Damage dealt by an Inklit Spirit does not trigger this effect. Up to 1 Inklit Spirit can be summoned every second, and up to 21 in total. This effect lasts for 30s , or until max Inklit Spirits are summoned.
+  - Cooldown: 25
+  - Concerto Energy Regen: 20
+
+### [Forte Circuit] Ink and Wash
+$8f
+  - HA - Conjuration STA Cost: 15
+  - Stroke of Genius Concerto Regen: 13
+  - Creation's Zenith Concerto Regen: 13
+
+### [Inherent Skill] Calligrapher's Touch
+When casting Resonance Skill Stroke of Genius or Resonance Skill Creation's Zenith, ATK is increased by 6% for 27s . This can be stacked up to 3 time(s).
+
+### [Inherent Skill] Flourish
+After Outro Skill is cast, restore 15 Resonance Energy for the incoming Resonator.
+
+### [Intro Skill] Radiant Ruin
+Attack the target, dealing Glacio DMG .
+  - Concerto Regen: 10
+
+### [Outro Skill] Carve and Draw
+The incoming Resonator has their Glacio DMG Amplified by 20% and Resonance Skill DMG Amplified by 25% for 14s or until they are switched out.
+
+### KEY MECHANICS
+Key Mechanics All of Zhezhi’s gameplay revolves around her Forte gauge, which allows her to accumulate up to 3 stacks called Afflatus. Generated through her Intro Skill and Basic Attacks, her Forte gauge has 3 segments for a total of 90 Afflatus points, 30 points per stack. Once a segment is full, Zhezhi can convert it into a Phantasmic Imprint using specific abilities. These Phantasmic Imprints are teleport points visible on the field that Zhezhi will teleport to and deal damage with, while generating a lot of Concerto Energy when she uses her Resonance Skill with Phantasmic Imprints placed and ready to activate on the field. She can convert the segments in two ways: using her base Resonance Skill, which can convert up to 2 segments, and her Forte Heavy Attack (which can be triggered immediately by performing a Basic Attack after her Resonance Skill), which can convert the last segment when her Forte gauge is full. In case she gets interrupted on that attack however, she may cast it via a Heavy following a teleport Skill as well, provided she has enough Forte to consume. With all of the above information, Zhezhi’s rotation becomes clear: She may rotate by activating her Intro skill, filling 1.5 segments of her Forte gauge, then completing a full Basic Attack sequence, filling out the remaining 1.5 segments, using her Resonance Skill and Forte Heavy Attack to convert them all into Imprints, which she will teleport to in quick succession, finishing with her Echo before finally being able to give her 20% Glacio, 25% Skill DMG Amplify Outro to the Main DPS to boost their damage. Her Outro skill has the additional effect of restoring Resonance Energy to the character you switch into - something that is very desired on b

@@ -1,0 +1,58 @@
+[
+ {
+  "name": "Hunter's Path",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$90",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Warrior's Blade",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "<p>Augusta leaps and slams down her Broadblade, dealing <u>Electro DMG</u>.</p>",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Sunward Conquest",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "$91",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Call Me By the Sun",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$92",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Glory's Favor",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>When Augusta deals damage, she gains a shield equal to <b>350 + 2.5% </b>of her Max HP for <b>5s</b>, triggered once every <b>0.5s</b>. This effect is unstackable. This Shield will not be passed on to the incoming Resonator.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Blazing Valor",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>When Augusta is out of combat for over <b>4s</b>, she gains the following effects that can be triggered once every <b>4s</b>:</p><ul><li><p>If Majesty is less than <b>1 </b>stack, restore <b>1 </b>stack.</p></li><li><p>Fully restore Crown of Wills.</p></li></ul><p></p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Stride of Goldenflare",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>Deal <u>Electro DMG</u>.</p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Battlesong of the Unyielding",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>The next Resonator switched onto the field gains the following effects for <b>14s</b>, which end immediately if they are switched out:</p><ul><li><p>Gain <b>15%</b> DMG Amplification for all Attributes.</p></li><li><p>Casting Outro Skill grants <b>1 </b>stack of Majesty and <b>1 </b>stack of Crown of Wills to Augusta.</p></li></ul><p><b>Crown of Wills</b></p><ul><li><p>Each stack grants<b> 15%</b> <u>Electro DMG Bonus</u>, up to <b>1 </b>stack. </p></li><li><p>When Resonance Liberation - Sublime is the Sun: Everbright Protector ends, all stacks of Crown of Wills are removed.</p></li></ul><p></p>",
+  "type": "Outro Skill"
+ }
+]

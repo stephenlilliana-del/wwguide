@@ -1,0 +1,294 @@
+"""把 wwguide 打包成独立的 Windows 程序（PyInstaller onedir）。
+
+用法：
+    pip install pyinstaller
+    python tools/build_app.py
+
+产物：dist/鸣潮手搓练习辅助/鸣潮手搓练习辅助.exe
+      角色库和头像模板放在 exe 旁边的 data/ 里，可以直接改、按 F9 存的新模板也写在这里。
+"""
+
+from __future__ import annotations
+
+import argparse
+import ast
+import hashlib
+import importlib.metadata
+import json
+import os
+import platform
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+if __package__:
+    from tools.release_gate import FROZEN_MODULES, RELEASE_DOCS, check_source_files
+else:  # python tools/build_app.py
+    from release_gate import FROZEN_MODULES, RELEASE_DOCS, check_source_files
+
+ROOT = Path(__file__).resolve().parents[1]
+APP_NAME = "鸣潮手搓练习辅助"
+ICON = ROOT / "assets" / "wwguide.ico"
+
+
+def copy_data(dist: Path, *, include_local_assets: bool) -> None:
+    """只带运行时要用的数据（不带 research 素材和测试回归帧）。"""
+    data_out = dist / "data"
+    roster_out = data_out / "roster"
+    templates_out = data_out / "templates"
+    for target in (roster_out, templates_out):
+        target.mkdir(parents=True, exist_ok=False)
+    for path in sorted((ROOT / "data" / "roster").iterdir()):
+        if path.suffix == ".json" or path.name == "SCHEMA.md":
+            shutil.copy2(path, roster_out / path.name)
+    for path in sorted((ROOT / "data" / "templates").iterdir()):
+        if (include_local_assets and path.suffix == ".png") or path.name == "README.md":
+            shutil.copy2(path, templates_out / path.name)
+    user_out = data_out / "user"
+    user_out.mkdir(parents=True, exist_ok=True)
+    sample_axis = ROOT / "data" / "user" / "sample-axis.txt"
+    if include_local_assets and sample_axis.exists():
+        shutil.copy2(sample_axis, user_out / sample_axis.name)
+    docs_out = dist / "docs"
+    docs_out.mkdir(parents=True, exist_ok=True)
+    for name in RELEASE_DOCS:
+        source = ROOT / "docs" / name
+        if source.exists():
+            shutil.copy2(source, docs_out / name)
+    for name in ("LICENSE", "THIRD_PARTY_NOTICES.md", "README.md"):
+        src = ROOT / name
+        if src.exists():
+            shutil.copy2(src, dist / name)
+    icon_out = dist / "assets"
+    icon_out.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(ICON, icon_out / ICON.name)
+    write_start_check(dist)
+    write_offline_launchers(dist)
+
+
+def write_start_check(dist: Path) -> None:
+    # Check for incomplete copies before the frozen bootloader starts Python.
+    helper = (
+        '@echo off\r\n'
+        'setlocal\r\n'
+        'chcp 65001 >nul\r\n'
+        'if not exist "%~dp0鸣潮手搓练习辅助.exe" goto noexe\r\n'
+        'if not exist "%~dp0_internal\\python{major}{minor}.dll" if not exist "%~dp0_internal\\python{major}{minor}t.dll" goto nodll\r\n'
+        'if /i "%~1"=="--check-files" goto checked\r\n'
+        'if "%~1"=="" goto interactive\r\n'
+        '"%~dp0鸣潮手搓练习辅助.exe" --doctor --check-gui %*\r\n'
+        'exit /b %errorlevel%\r\n'
+        '\r\n'
+        ':interactive\r\n'
+        'start "" "%~dp0鸣潮手搓练习辅助.exe" --doctor --check-gui\r\n'
+        'if errorlevel 1 goto failed\r\n'
+        'exit /b 0\r\n'
+        '\r\n'
+        ':checked\r\n'
+        'echo [正常] EXE 与 Python 运行库已找到。\r\n'
+        'exit /b 0\r\n'
+        '\r\n'
+        ':noexe\r\n'
+        'echo 找不到 EXE。请将整个程序文件夹完整解压到「文档」等可写位置，再运行本检查。\r\n'
+        'goto failed\r\n'
+        '\r\n'
+        ':nodll\r\n'
+        'echo 找不到 _internal 运行库。请将整个程序文件夹完整解压，再运行本检查。\r\n'
+        '\r\n'
+        ':failed\r\n'
+        'if "%~1"=="" pause\r\n'
+        'exit /b 1\r\n'
+    )
+    helper = helper.format(major=sys.version_info.major, minor=sys.version_info.minor)
+    (dist / "Start-Check.cmd").write_bytes(helper.encode("utf-8"))
+
+def write_offline_launchers(dist: Path) -> None:
+    shim = (
+        '@echo off\r\n'
+        'setlocal DisableDelayedExpansion\r\n'
+        'chcp 65001 >nul\r\n'
+        'if not exist "%~dp0Start-Check.cmd" goto incomplete\r\n'
+        'call "%~dp0Start-Check.cmd" --check-files >nul\r\n'
+        'if errorlevel 1 goto incomplete\r\n'
+        'if not defined TEMP goto no_temp\r\n'
+        'set "scratch=%TEMP%\\wwguide-offline-%RANDOM%-%RANDOM%"\r\n'
+        'mkdir "%scratch%" 2>nul\r\n'
+        'if errorlevel 1 goto no_temp\r\n'
+        '"%~dp0{app}.exe" {mode} --report "%scratch%\\report.txt" %*\r\n'
+        'set "rc=%errorlevel%"\r\n'
+        'if not exist "%scratch%\\report.txt" goto no_report\r\n'
+        'type "%scratch%\\report.txt"\r\n'
+        'del "%scratch%\\report.txt"\r\n'
+        'rmdir "%scratch%" 2>nul\r\n'
+        'exit /b %rc%\r\n'
+        '\r\n'
+        ':no_report\r\n'
+        'rmdir "%scratch%" 2>nul\r\n'
+        'echo 离线工具没生成报告。请先完整解压，再运行 Start-Check.cmd。\r\n'
+        'exit /b 2\r\n'
+        '\r\n'
+        ':incomplete\r\n'
+        'echo 找不到程序文件或运行库。请完整解压整个程序文件夹，并运行 Start-Check.cmd。\r\n'
+        'exit /b 1\r\n'
+        '\r\n'
+        ':no_temp\r\n'
+        'echo 无法在 TEMP 新建诊断目录。请检查 TEMP 位置或写权限。\r\n'
+        'exit /b 1\r\n'
+    )
+    for name, mode in (("Offline-Rehearsal.cmd", "--rehearsal"),
+                       ("Axis-Tool.cmd", "--axis-tool"), ("Party-Check.cmd", "--party-check"),
+                       ("Sample-Check.cmd", "--sample-check")):
+        (dist / name).write_bytes(shim.format(app=APP_NAME, mode=mode).encode("utf-8"))
+
+
+def _app_version() -> str:
+    try:
+        tree = ast.parse((ROOT / "wwguide" / "__init__.py").read_text(encoding="utf-8"))
+        for node in tree.body:
+            if isinstance(node, ast.Assign) and any(
+                    isinstance(target, ast.Name) and target.id == "__version__" for target in node.targets):
+                if isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+                    return node.value.value
+    except (OSError, SyntaxError, UnicodeError):
+        pass
+    return "unknown"
+
+
+def write_build_info(staged: Path, *, include_local_assets: bool, pyinstaller_version: str) -> None:
+    digest = hashlib.sha256()
+    with (staged / f"{APP_NAME}.exe").open("rb") as f:
+        for block in iter(lambda: f.read(1024 * 1024), b""):
+            digest.update(block)
+    dependency_versions = {}
+    for package in ("mss", "numpy", "opencv-python", "pyinstaller-hooks-contrib"):
+        try:
+            dependency_versions[package] = importlib.metadata.version(package)
+        except importlib.metadata.PackageNotFoundError:
+            dependency_versions[package] = "not installed"
+    info = {
+        "schema": 1,
+        "app_version": _app_version(),
+        "build_python": platform.python_version(),
+        "build_platform": sys.platform,
+        "build_architecture": platform.machine(),
+        "pyinstaller": pyinstaller_version,
+        "dependency_versions": dependency_versions,
+        "local_assets": include_local_assets,
+        "first_run_check": 1,
+        "offline_tools": 1,
+        "party_check": 1,
+        "sample_check": 1,
+        "video_doctor": 1,
+        "demo_doctor": 1,
+        "release_gate": 1,
+        "exe_sha256": digest.hexdigest(),
+    }
+    (staged / "BUILD_INFO.json").write_text(
+        json.dumps(info, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def build(output_root: Path | None = None, *, include_local_assets: bool = False,
+          verify: bool = False) -> int:
+    if verify and include_local_assets:
+        print("干净包验收不能与加入本机素材同时使用。")
+        return 1
+    output_root = (output_root or ROOT / "dist").resolve()
+    dist = output_root / APP_NAME
+    if dist.exists() or dist.is_symlink():
+        print(f"保留现有程序及用户数据：{dist}。请通过 --output-dir 指定新的输出目录。")
+        return 1
+    try:
+        import PyInstaller
+    except ImportError:
+        print("缺少 PyInstaller：pip install pyinstaller")
+        return 1
+    if not ICON.exists():
+        print(f"找不到图标: {ICON}")
+        return 1
+
+    if verify:
+        missing = check_source_files(ROOT)
+        if missing:
+            for problem in missing:
+                print(problem)
+            return 1
+    output_root.mkdir(parents=True, exist_ok=True)
+    # Build privately on the destination volume before making the complete
+    # bundle visible. PyInstaller must never clean an installed application.
+    with tempfile.TemporaryDirectory(prefix=".wwguide-build-", dir=output_root) as folder:
+        work = Path(folder)
+        stage_root = work / "out"
+        cmd = [
+            sys.executable, "-m", "PyInstaller",
+            "--windowed", "--onedir",
+            "--name", APP_NAME,
+            "--icon", str(ICON),
+            "--paths", str(ROOT),
+            "--collect-submodules", "mss",
+            *[arg for name in FROZEN_MODULES for arg in ("--hidden-import", name)],
+            "--exclude-module", "torch",
+            "--exclude-module", "torchvision",
+            "--exclude-module", "torchaudio",
+            "--distpath", str(stage_root),
+            "--workpath", str(work),
+            "--specpath", str(work),
+            str(ROOT / "wwguide" / "__main__.py"),
+        ]
+        print("打包中…")
+        env = {**os.environ, "PYINSTALLER_CONFIG_DIR": str(work / "cache")}
+        result = subprocess.run(cmd, cwd=ROOT, env=env)
+        if result.returncode != 0:
+            print("打包失败")
+            return result.returncode
+
+        staged = stage_root / APP_NAME
+        if not (staged / f"{APP_NAME}.exe").is_file():
+            print("构建未生成预期的可执行文件")
+            return 1
+        copy_data(staged, include_local_assets=include_local_assets)
+        write_build_info(staged, include_local_assets=include_local_assets,
+                         pyinstaller_version=str(getattr(PyInstaller, "__version__", "unknown")))
+        if verify:
+            print("发布前离线验收…", flush=True)
+            checked = subprocess.run(
+                [sys.executable, "-m", "tools.check_release",
+                 "--report", str(staged / "RELEASE_CHECK.json"), "--package", str(staged)],
+                cwd=ROOT)
+            if checked.returncode:
+                print("离线验收失败，未生成可交付目录。")
+                return checked.returncode
+        if dist.exists() or dist.is_symlink():
+            print(f"输出目录已出现，不覆盖：{dist}")
+            return 1
+        # Windows rename refuses existing destinations, including a concurrent build.
+        try:
+            staged.rename(dist)
+        except FileExistsError:
+            print(f"输出目录已出现，不覆盖：{dist}")
+            return 1
+    exe = dist / f"{APP_NAME}.exe"
+    print(f"完成: {exe}")
+    print(f"大小: {sum(p.stat().st_size for p in dist.rglob('*') if p.is_file()) / 1024 / 1024:.1f} MB")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="打包本地版；不会覆盖现有安装。")
+    parser.add_argument("--output-dir", type=Path, help="目标父目录（默认为 dist）")
+    assets = parser.add_mutually_exclusive_group()
+    assets.add_argument("--include-local-assets", dest="include_local_assets", action="store_true",
+                        help="仅供个人使用：加入本机头像截图和可编辑示例轴，不适合直接分享")
+    assets.add_argument("--without-local-assets", dest="include_local_assets", action="store_false",
+                        help="不复制本机头像截图和可编辑示例轴（默认；保留旧命令兼容性）")
+    parser.add_argument("--verify", action="store_true",
+                        help="发布前离线验收干净包；失败则不生成目标目录")
+    parser.set_defaults(include_local_assets=False)
+    args = parser.parse_args(argv)
+    return build(args.output_dir, include_local_assets=args.include_local_assets,
+                 verify=args.verify)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

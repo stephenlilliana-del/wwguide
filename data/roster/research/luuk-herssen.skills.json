@@ -1,0 +1,64 @@
+[
+ {
+  "name": "Such is Light",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$91",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Reunion of All the Fallen",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "$92",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Rewritten in Winter's Margins",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "<p>Deal <u>Spectro DMG</u>, considered Basic Attack DMG.</p><p>Can be cast in mid-air. </p>",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Spark from the Frost",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$93",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Pulses Under the Snow",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "$94",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Uncaused Diagnosis",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>When Luuk Herssen&#039;s skills directly damage targets affected by Tune Strain - Interfered, every <b>10 </b>points of Tune Break Boost he has Amplifies this instance of damage by <b>5%</b>, up to <b>30%</b>.</p><p>After any nearby Resonator in the team inflicts Tune Strain - Shifting on the enemies or deals Tune Break DMG, Luuk Herssen&#039;s ATK increases by <b>25%</b> for <b>20s</b>.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Before Injection of Dawn",
+  "skill_type": "Intro Skill",
+  "description": "<p>Deal <u>Spectro DMG</u>. Hurl out an Ichor Blade and inflict Tune Strain - Shifting on the target.</p><p>Press Normal Attack after this skill to cast Mid-air Attack Stage 2 - Scythe: Dissection or Jump to cast Mid-air Attack Stage 2 - Scythe: Resection.</p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Bow to the Last Light",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>Deal <u>Spectro DMG</u> equal to <b>500% </b>of Luuk Herssen&#039;s ATK.</p>",
+  "type": "Outro Skill"
+ },
+ {
+  "name": "Silent Debate of Light",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "<p>Luuk Herssen can inflict Tune Strain - Shifting on targets.</p><p>Luuk Herssen can respond to Tune Strain - Interfered.</p><p>When responding to Tune Strain - Interfered: For each stack of Tune Strain - Interfered on the target, each point of Luuk Herssen&#039;s Tune Break Boost increases his total DMG against the target by <b>0.12%</b>. While Luuk Herssen is in the team, the max stack limit of Tune Strain - Interfered on a target is increased by <b>1</b>.</p><p>When the target&#039;s Off-Tune Level is full, Luuk Herssen can cast Tune Break on the target.</p>",
+  "type": "Forte Circuit"
+ }
+]

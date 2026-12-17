@@ -1,0 +1,64 @@
+===== ciaccona =====
+[基本信息]
+Ciaccona Build and Info - Wuthering Waves Wuthering .gg Characters Tier List Echoes Weapons Items Game Guide Map Codes Builder Get Lunites 5-20% OFF EN English Français Español Deutsch Português (Brasil) Русский 日本語 한국어 简体中文 繁體中文 ไทย Tiếng Việt Bahasa Indonesia Ciaccona 5★「Ciaccona」 武器 Pistols 元素 Aero -> wind
+中文名: 夏空 配装与信息
+来源: https://wutheringwaves.gg/characters/ciaccona  |  https://www.prydwen.gg/wuthering-waves/characters/ciaccona
+
+[技能]
+- Normal Attack「Skills Quadruple Time Steps」（4 段）
+  Basic Attack Perform up to 4 consecutive attacks, dealing Aero DMG . Basic Attack Stage 4 inflicts 1 stack of Aero Erosion upon the target hit. - When the first three stages of Ciaccona's Basic Attack are interrupted by dodging, Basic Attack in time to resume 
+- Resonance Skill「Attack Stage 2 STA Cost 15 Harmonic Allegro」（冷却 10s）
+  Move a certain distance, dealing Aero DMG and inflicting 1 stack of Aero Erosion on the target upon hit. Normal Attack in time to cast Basic Attack Stage 2. - When Ciaccona interrupts Basic Attack, Heavy Attack, Mid-air Attack, or Solo Concert with Resonance Skill, an Ensemble Sylph is generated. - Ciaccona's Resonance Skill can be cast i
+- Resonance Liberation「Concerto Regen 15 Singer's Triple Cadenza」（冷却 20s，共鸣能耗 125，协奏回复 20）
+  Ciaccona and Ensemble Sylphs perform an Improvised Symphonic Poem together, dealing Aero DMG once to the nearby targets and entering Recital . Recital When in Recital, sound waves will periodically radiate around Ciaccona. When the sound wave overlaps with the circle indicator, the green or yellow buttons to generate Symphonic Poem: Tonic
+- Tune Break「Concerto Regen 10 Tune Break: Pistols」
+  When the target's Off-Tune Level is full, the Resonator may cast Tune Break on the target.
+- Forte Circuit「Symphony of Wind and Verse」（协奏回复 25）
+  Heavy Attack - Quadruple Downbeat When there are 3 segments of Musical Essence, Heavy Attack is replaced with Heavy Attack - Quadruple Downbeat . Consume all Musical Essence to shoot Downbeat Notes forward to deal Aero DMG , pulling in the nearby targets and inflicting 1 stack of Aero Erosion on the target hit. Heavy Attack - Quadruple Downbeat can be cast in mid-air close to the ground. Musical Essence Ciaccona can hold up to 3 segments of Musical Essence. Casting Basic Attack Stage 4 or Intro Skill recovers 1 segment of Musical Essence.
+- Intro Skill「Outro Skills Roaming with the Wind」
+  Attack the target to deal Aero DMG and inflict a stack of Aero Erosion . Follow up with Basic Attack in time to cast Basic Attack Stage 3.
+- Outro Skill「Concerto Regen 10 Windcalling Tune」（增益 30s）
+  Aero Erosion DMG dealt to targets near the active Resonator is Amplified by 100% for 30s. Ciaccona
+
+[轴]
+SOURCE: https://www.prydwen.gg/wuthering-waves/characters/ciaccona
+ELEMENT: None | WEAPON: None | RARITY: None
+
+### [Basic Attack] Quadruple Time Steps
+$90
+  - Heavy Attack STA Cost: 25
+  - Mid-air Attack Stage 1 STA Cost: 15
+  - Mid-air Attack Stage 2 STA Cost: 15
+
+### [Resonance Skill] Harmonic Allegro
+Move a certain distance, dealing Aero DMG and inflicting 1 stack of Aero Erosion on the target upon hit. Press Normal Attack in time to cast Basic Attack Stage 2. When Ciaccona interrupts Basic Attack, Heavy Attack, Mid-air Attack, or Solo Concert with Resonance Skill, an Ensemble Sylph is generated. Ciaccona's Resonance Skill can be cast in mid-air.
+  - Cooldown: 10
+  - Concerto Regen: 15
+
+### [Resonance Liberation] Singer's Triple Cadenza
+$91
+  - Cooldown: 20
+  - Concerto Regen: 20
+  - Successful Interaction Concerto Regen: 10
+
+### [Forte Circuit] Symphony of Wind and Verse
+Heavy Attack - Quadruple Downbeat When there are 3 segments of Musical Essence, Heavy Attack is replaced with Heavy Attack - Quadruple Downbeat. Consume all Musical Essence to shoot Downbeat Notes forward to deal Aero DMG , pulling in the nearby targets and inflicting 1 stack of Aero Erosion on the target hit. Heavy Attack - Quadruple Downbeat can be cast in mid-air close to the ground. Musical Essence Ciaccona can hold up to 3 segments of Musical Essence. Casting Basic Attack Stage 4 or Intro Skill recovers 1 segment of Musical Essence.
+  - Concerto Regen: 25
+
+### [Inherent Skill] Interlude Tune
+Casting Resonance Liberation Singer's Triple Cadenza grants Ciaccona a Shield equal to 100% of her Max HP for 4s . Switching out Ciaccona removes the Shield.
+
+### [Inherent Skill] Winds of Rinascita
+Increase Heavy Attack - Quadruple Downbeat's DMG by 30% .
+
+### [Intro Skill] Roaming with the Wind
+Attack the target to deal Aero DMG and inflict a stack of Aero Erosion . Follow up with Basic Attack in time to cast Basic Attack Stage 3.
+  - Concerto Regen: 10
+
+### [Outro Skill] Windcalling Tune
+Aero Erosion DMG dealt to targets near the active Resonator is Amplified by 100% for 30s .
+
+### KEY MECHANICS
+Key Mechanics Ciaccona’s rotations revolve around building up to her Forte and finishing her rotation off with her Ultimate. This is because her Forte has 3 charges, building it up fully allows her to cast a Forte Heavy Attack that restores significant amounts of Concerto quickly. On the other hand, Ciaccona’s Ultimate glues her in place and significantly limits her on-field actions. If swapped out and swapped back in, the Ultimate gets cancelled. In other words: build up towards her Forte Heavy, finish her rotation off with her Ultimate. Ciaccona applies 1 stack of Aero Erosion through the following Skills: Intro Basic 4 Skill Forte Heavy Ultimate (1 stack every 1.6s) → Can also be switched to Spectro Frazzle after about 0.5s of extra field time if needed (nowadays not really utilized in any of Ciaccona’s best use cases). Ciaccona’s Forte is restored through casting her Basic 4 or Intro (1/3 stacks per). Basic 4 can additionally be finished by something called an “Ensemble Sylph” if interrupted early. They act as “ghosts” of Ciaccona’s silhouette that finish Basic 4’s and upkeep buffs in her stead. Indeed, these same Ensemble Sylphs provide 24% Aero DMG Bonus for the whole team when generated, for an indefinite amount of time. Finally, Ciaccona’s Outro amplifies the Aero Erosion DMG of the whole team by 100% for 30s, which doesn’t expire upon switching between characters. If her Signature weapon is owned, it also shreds enemy Aero RES by 10% upon applying and hitting an enemy with Aero Erosion (this can easily be upkept permanently in a fight).
+
+### ROTATION

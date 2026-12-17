@@ -1,0 +1,136 @@
+{
+  "id": "danjin",
+  "name_cn": "丹瑾",
+  "name_en": "Danjin",
+  "element": "havoc",
+  "role": "sub_dps",
+  "confidence": "medium",
+  "sources": [
+    "https://wuthering.gg/characters/danjin",
+    "https://wuthering.gg/zh-Hans/characters/danjin",
+    "https://www.prydwen.gg/wuthering-waves/characters/danjin"
+  ],
+  "skills": {
+    "resonance": {
+      "name": "朱华残章",
+      "cd": 0,
+      "desc": "页面冷却时间为 0，每次施放消耗 3% 生命上限；按所处普攻段数派生 赤华（19.20%×2）/ 朱蚀（变奏、第 2 段普攻或闪避反击后，最多 2 段）/ 烬灭（第 3 段普攻后，最多 3 段）三种连段，施放时回复【彤华】。第 2 段朱蚀命中给目标上朱蚀之刻（12 秒内丹瑾对其伤害 +20%）"
+    },
+    "forte": {
+      "name": "丹心昭瑾",
+      "desc": "只有共鸣技能能攒【彤华】（上限 120）。攒到 60 以上长按普攻，消耗全部彤华放重击·缭乱（30.00%×7，回血，回复 50 点协奏能量）；攒满 120 时缭乱与随后的纷落倍率提升（满能缭乱 72.00%×7、满能纷落 216.00%）"
+    },
+    "liberation": {
+      "name": "绯红绽放",
+      "cd": 16,
+      "animation": 1.5,
+      "desc": "狂乱连斩 8 段（24.69%×8）加 1 段绯刹爆发（197.50%），造成湮灭伤害，消耗 100 共鸣能量，回复 20 点协奏能量"
+    },
+    "intro": {
+      "name": "击雠",
+      "desc": "入场时自动触发，造成湮灭伤害（25.00%×4），回复 10 点协奏能量；入场后短按共鸣技能直接变成朱蚀"
+    },
+    "outro": {
+      "name": "明晦",
+      "buff_time": 14,
+      "scope": "next_only",
+      "desc": "下一位登场角色湮灭伤害加深 23%，持续 14 秒，若切换至其他角色则该效果提前结束"
+    }
+  },
+  "rotation": [
+    {
+      "op": "intro",
+      "label": "变奏技（自动）",
+      "key": "none",
+      "duration": 1.55,
+      "damage": 0.09,
+      "concerto": 10,
+      "note": "击雠：入场自动触发，之后短按 E 直接变成朱蚀"
+    },
+    {
+      "op": "forte",
+      "label": "E 朱蚀 ×2",
+      "key": "e",
+      "count": 2,
+      "duration": 0.75,
+      "damage": 0.11,
+      "note": "变奏后连按两次 E，第二段命中给目标上朱蚀之刻；后摇用声骸取消"
+    },
+    {
+      "op": "echo",
+      "label": "Q 声骸",
+      "key": "q",
+      "duration": 0.6,
+      "damage": 0.0,
+      "note": "Prydwen：混合轴带无常凶鹭或它的梦魇形态；声骸取消技能后摇"
+    },
+    {
+      "op": "dodge",
+      "label": "闪避",
+      "key": "shift",
+      "duration": 0.3,
+      "damage": 0.0,
+      "note": "立刻取消声骸后摇，紧接着按解放"
+    },
+    {
+      "op": "liberation",
+      "label": "R 解放",
+      "key": "r",
+      "duration": 1.72,
+      "damage": 0.34,
+      "concerto": 20,
+      "note": "绯红绽放：整轮最大爆发"
+    },
+    {
+      "op": "attack",
+      "label": "普攻 第1段",
+      "key": "lmb",
+      "duration": 0.22,
+      "damage": 0.03,
+      "note": "Prydwen：起手用普攻 1 比赤华快，且半功率缭乱不需要赤华多给的那点彤华"
+    },
+    {
+      "op": "attack",
+      "label": "普攻 第2段",
+      "key": "lmb",
+      "duration": 0.38,
+      "damage": 0.03,
+      "note": "普攻第 2 段"
+    },
+    {
+      "op": "attack",
+      "label": "普攻 第3段",
+      "key": "lmb",
+      "duration": 0.4,
+      "damage": 0.03,
+      "note": "打完第 3 段普攻才能接烬灭"
+    },
+    {
+      "op": "forte",
+      "label": "E 烬灭 ×3",
+      "key": "e",
+      "count": 3,
+      "duration": 1.82,
+      "damage": 0.19,
+      "note": "第 3 段普攻后连按三次 E，攒够 60 点彤华；被动盈溢：之后 5 秒重击伤害 +30%"
+    },
+    {
+      "op": "forte",
+      "label": "按住左键 缭乱",
+      "key": "lmb_hold",
+      "duration": 1.28,
+      "until": "forte_empty",
+      "damage": 0.18,
+      "concerto": 50,
+      "note": "长按普攻放重击·缭乱（半功率）：回血并回复 50 协奏，然后切人放延奏"
+    }
+  ],
+  "field_time": 8.0,
+  "concerto_per_rotation": 1.0,
+  "notes": "技能名、冷却、1 级倍率、协奏回复（变奏 10 / 解放 20 / 缭乱 50）、彤华规则、延奏（湮灭伤害加深 23%，14 秒，切人则提前结束）全部来自 wuthering.gg 中文页。轴照 Prydwen 现行版的 Standard Rotation: Hybrid，去掉切人和延奏：变奏 → 朱蚀 ×2（声骸取消后摇）→ 声骸（闪避取消）→ 闪避（解放取消）→ 解放 → 普攻 1-2-3 → 烬灭 ×3 → 半功率缭乱。来源说明：research/danjin.rot2.txt 只抓到了 Rotation Concepts 段，标准轴文本是从 research/danjin.prydwen.html 里现抽的。Prydwen 的 Optimized Rotation: Hybrid（跳过冗长的烬灭连段、要把朱蚀塞进队友的回合）和 Standard Rotation: DPS（攒满 120 彤华放满功率缭乱 + 纷落）没写进 rotation。丹瑾的共鸣技能页面冷却时间为 0（页面原值，不是编造），图标不会进冷却、教练按图标识别会一直等到超时，所以两段 E 连按和重击·缭乱都写成 op: forte 按时长推进（实际按的仍是 E / 按住左键）；带 0 冷却的 resonance.cd 会触发自检的“resonance.cd 为 0”提示，无法消除。估计值（页面没有）：解放动画 1.5 秒；各步 duration 全部是正常手速估计。damage 按页面 1 级倍率折算（变奏 100%、朱蚀两段 124.8%、解放 395.02%、普攻 28.8%/29.6%/40%、烬灭三段 218.4%、半功率缭乱 210%），声骸页面没有倍率记 0，整轮合计 1.00。协奏：页面实测值 10+20+50=80；朱华残章（朱蚀/烬灭）页面完全没有给回复量，按 SCHEMA 默认 forte 10 估（两步各 10），3 段普攻按每段 4.5 估，共约 113.5 点，所以 concerto_per_rotation 写 1.0。定位按 Prydwen 的标准用法写成副输出：她的主要用途是给湮灭主 C 当增益位。 时长校准（2026-12-16）：按《鸣潮数据汇总》3.7.13 帧数据，动作取派生帧（无派生帧取动作结束帧），解放取隐藏 HUD 后的可见剩余（动作结束帧−隐藏 HUD）；无法与帧表对应的步（声骸、跳跃、闪避、按住松手类）保留原估计。",
+  "chain_notes": [
+    "3 链 刹那芳华不长久：共鸣解放伤害加成提升 30% —— 解放这一步的权重更高",
+    "4 链 孤艳难红：【彤华】积攒 60 点以上时暴击提升 15%，并延续到重击·纷落结束",
+    "6 链 绯染碧玉岂堪留：施放重击·缭乱时队伍中角色攻击提升 20%，持续 20 秒 —— 缭乱必须留在切人前放"
+  ]
+}

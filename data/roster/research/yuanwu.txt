@@ -1,0 +1,39 @@
+SOURCE: https://www.prydwen.gg/wuthering-waves/characters/yuanwu
+ELEMENT: None | WEAPON: None | RARITY: None
+
+### [Basic Attack] Leihuangquan
+Basic Attack Perform up to 5 continuous attacks, dealing Electro DMG. Heavy Attack Consume Stamina to attack the target, dealing Electro DMG. Mid-air Attack Consume Stamina to launch a Plunging Attack, dealing Electro DMG. Dodge Counter Use Basic Attack after a successful Dodge to attack the target, dealing Electro DMG.
+
+### [Resonance Skill] Leihuang Master
+Thunder Wedge Yuanwu summons Thunder Wedge, dealing Electro DMG, and forms a Thunder Field centered on the Thunder Wedge. Thunder Wedge lasts for 12s . Forte Circuit Rumbling Spark and Resonance Liberation Blazing Might will immediately detonate Resonance Skill Thunder Wedge on the field, dealing Electro DMG , considered as Resonance Skill Damage. Thunder Field The on-field character gains the effects below when in the Thunder Field: a Coordinated Attack from Resonance Skill Thunder Wedge is triggered when attacks hit a target, dealing Electro DMG. This can be triggered once every 1.2s . The effect lasts for 1.5s.
+  - Thunder Wedge Duration: 12
+  - Cooldown: 3
+  - Leihuang Master Con. Energy Regen: 3
+  - Rumbling Spark Con. Energy Regen: 25
+
+### [Resonance Liberation] Blazing Might
+Awaken the power of thunder and provide Forte Circuit Lightning Infused status for all nearby characters for 10s , granting them increased Anti-interruption, then perform a powerful blow that deals Electro DMG.
+  - Cooldown: 20
+  - Con. Energy Regen: 20
+
+### [Forte Circuit] Unassuming Blade
+$8f
+  - Lightning Infused Duration: 10
+
+### [Inherent Skill] Thunderweaver
+The damage multiplier of Resonance Skill Thunder Uprising is increased by 40% , and its depletion of enemy Vibration Strength is enhanced.
+
+### [Inherent Skill] Reserved Confidence
+The ranges of the Resonance Skill Thunder Field and Thunder Uprising are greatly expanded. When exiting during combat, if Readiness is not full, Yuanwu will automatically leave 1 Resonance Skill Thunder Wedge in place.
+
+### [Intro Skill] Thunder Bombardment
+Attack the target, dealing Electro DMG.
+  - Con. Energy Regen: 10
+
+### [Outro Skill] Lightning Manipulation
+Yuanwu summons thunderbolts on a field centered on the skill target, dealing significant Vibration Strength depletion to the enemies hit.
+
+### KEY MECHANICS
+
+
+### ROTATION

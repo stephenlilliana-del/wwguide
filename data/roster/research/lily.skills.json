@@ -1,0 +1,69 @@
+[
+ {
+  "name": "Mend and Cleanse",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "<h6>Basic Attack</h6><ul><li><p>Press repeatedly or hold Normal Attack to perform up to <strong>4 </strong>consecutive attacks, dealing <u>Spectro DMG</u>.</p></li></ul><h6>Mid-air Attack</h6><ul><li><p>Consume STA to perform a Plunging Attack, dealing <u>Spectro DMG</u>.</p></li></ul><h6>Dodge Counter</h6><ul><li><p>Press Normal Attack shortly after a successful Dodge to attack the target, dealing <u>Spectro DMG</u>. Press Normal Attack shortly after casting this skill to cast Basic Attack Stage 4.</p></li></ul><p></p>",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Dream Blend",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "<h6>Resonance Skill - Nightmare Blend</h6><ul><li><p>Lily starts with Heavy Attack - Woven Fairytale by default. When Heavy Attack - Woven Fairytale is active, press Resonance Skill to deal <u>Spectro DMG</u> to nearby targets, then switch to Heavy Attack - Woven Phantasm.</p></li><li><p>This skill shares a Cooldown with Resonance Skill - Reverie Blend.</p></li></ul><h6>Resonance Skill - Reverie Blend</h6><ul><li><p>When Heavy Attack - Woven Phantasm is active, press Resonance Skill to deal <u>Spectro DMG</u> to nearby targets, then switch to Heavy Attack - Woven Fairytale.</p></li><li><p>This skill shares a Cooldown with Resonance Skill - Nightmare Blend.</p></li></ul><p></p>",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Into the Dream Cradle",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "$90",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Dreamland of Flowers",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$91",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Woven Scent",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Casting Intro Skill - Eternal Bloom additionally restores <strong>10 </strong>points of Concerto Energy, triggered once every <strong>20s</strong>.</p><p>Casting Heavy Attack - Fairytale's Finale or Heavy Attack - Phantasm's End additionally restores <strong>15 </strong>points of Concerto Energy, triggered once every <strong>20s</strong>.</p>",
+  "multipliers": "",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Flowers for You",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>While a nearby active Resonator has <strong>50% </strong>or more HP, Lily grants them <strong>10% </strong>DMG Reduction.</p><p>When a Resonator in the team takes a fatal blow, they will not fall and will instead gain a Shield equal to <strong>10% </strong>of Lily's Max HP for <strong>10s</strong>. This effect can be triggered once every <strong>5 </strong>min.</p><p>Casting Enhanced Heavy Attack - Fairytale's Finale or Enhanced Heavy Attack - Phantasm's End grants Floral Blessing to Resonators in the team.</p><h6>Floral Blessing</h6><ul><li><p>Lasts for <strong>60s</strong>. When the HP of a Resonator in the team is below <strong>50% </strong>of their Max HP, restore <strong>50% </strong>of their Max HP and remove Floral Blessing. This effect can be triggered once every <strong>120s</strong>.</p></li></ul><p></p>",
+  "multipliers": "",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Blooming Dream",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<h6>First Bloom</h6><ul><li><p>Attack the target, dealing <u>Spectro DMG</u>. Press Normal Attack shortly after casting this skill to cast Basic Attack Stage 3.</p></li></ul><p>Eternal Bloom</p><ul><li><p>After casting Resonance Liberation - Into the Dream Cradle, Lily's next Intro Skill First Bloom is replaced with Eternal Bloom. When cast, it attacks the target, dealing <u>Spectro DMG</u>.</p></li><li><p>For every <strong>1% </strong>of Lily's Energy Regen exceeding <strong>100%</strong>, this skill gains <strong>0.5%</strong> Crit. Rate, up to <strong>80%</strong>, and <strong>1% </strong>Crit. DMG, up to <strong>160%</strong>.</p></li><li><p>Casting the skill grants Deep Dream Fragrance for <strong>8s</strong>. Casting Heavy Attack - Woven Fairytale or Heavy Attack - Woven Phantasm consumes Deep Dream Fragrance to additionally grant <strong>100 </strong>points of Dreambell Chime.</p></li><li><p>Press Normal Attack shortly after casting this skill to cast Basic Attack Stage 3.</p></li></ul><p></p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Blooming Fragrance",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>Resonators in the team gain <strong>25% </strong>All DMG Amplification for <strong>30s</strong>.</p>",
+  "multipliers": "",
+  "type": "Outro Skill"
+ },
+ {
+  "name": "Tune Break: Pistols",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "<p>When the target's Off-Tune Level is full, the Resonator may cast Tune Break on the target.</p>",
+  "multipliers": "",
+  "type": "Forte Circuit"
+ }
+]

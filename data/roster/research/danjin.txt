@@ -1,0 +1,147 @@
+SOURCE: https://www.prydwen.gg/wuthering-waves/characters/danjin
+META(is a ... character from the ... element who uses the ... weapon): 4 ★ rarity | Havoc | Sword
+
+======== Kit ========
+Review
+Build
+Gameplay and teams
+Calculations
+Profile
+Skills
+Active skills
+Passive skills
+Concerto skills
+Basic Attack
+Execution
+Basic Attack
+Danjin performs up to 3 consecutive attacks, dealing Havoc DMG.
+Heavy Attack
+Danjin combines her Forte with the blade in her hand and consumes Stamina to launch consecutive attacks, dealing Havoc DMG .
+Mid-air Attack
+Consumes Stamina to perform a mid-air Plunging Attack, dealing Havoc DMG.
+Dodge Counter
+Use Basic Attack after a successful Dodge to launch an attack, dealing Havoc DMG.
+Dodge Counter: Ruby Shades
+After a successful Dodge Counter, Danjin can use the Resonance Skill Crimson Fragment to cast the Resonance Skill Crimson Erosion.
+Multipliers
+Resonance Skill
+Crimson Fragment
+When casting Incinerating Will, each attack consumes 3% of Danjin's max HP. When Danjin's HP is less than 1%, this no longer consumes HP.
+Carmine Gleam
+Danjin attacks the target, dealing Havoc DMG.
+Crimson Erosion
+After Basic Attack II, Dodge Counter or Intro Skill Vindication, use Resonance Skill to perform up to 2 consecutive strikes, dealing Havoc DMG. When Crimson Erosion II hits a target, apply Incinerating Will to it.
+Incinerating Will
+Danjin's damage dealt to targets marked with Incinerating Will is increased by 20%.
+Sanguine Pulse
+Use Resonance Skill after Basic Attack III to perform up to 3 consecutive attacks, dealing Havoc DMG.
+Multipliers
+Resonance Liberation
+Crimson Bloom
+Danjin's anger intensifies as she frantically swings her dual blades, performing multiple rapid consecutive attacks, and 1 Scarlet Burst attack(s), dealing Havoc DMG.
+Multipliers
+Forte Circuit
+Serene Vigil
+Heavy Attack: Chaoscleave
+After accumulating 60 "Ruby Blossom", long press Basic Attack to consume all "Ruby Blossom" to cast Chaoscleave, dealing Havoc DMG , considered as Heavy Attack damage, and restoring HP to Danjin.
+If current "Ruby Blossom" exceeds 120 , this consumes 120 "Ruby Blossom" to increase the damage multiplier of Chaoscleave and Scatterbloom performed this time.
+Heavy Attack: Scatterbloom
+Use Basic Attack after Heavy Attack Chaoscleave to launch Shatter to attack the target, dealing Havoc DMG, considered as Heavy Attack damage.
+Ruby Blossom
+Danjin obtains "Ruby Blossom" when using Resonance Skill Crimson Fragment.
+Multipliers
+Inherent Skill
+Crimson Light
+The damage of the Resonance Skill Crimson Erosion triggered by Dodge Counter: Ruby Shades is increased by 20%. The HP cost and stacks of "Ruby Blossom" recovered are doubled.
+Inherent Skill
+Overflow
+After casting the Resonance Skill Sanguine Pulse, Danjin's Heavy Attack damage is increased by 30% for 5s .
+Intro Skill
+Vindiction
+With unwavering determination, Danjin unleashes a strike, dealing Havoc DMG .
+Multipliers
+<div data-state="closed" id="radix-_R_1koe5qnpfiumn5ubr2db_" hidden="" role="region" aria-labelledby="radix-_R_koe5qnpfiumn5ub
+
+======== Pros ========
+Has access to fast rotations and decent general Havoc/ATK-oriented buffs;
+Good Sequence nodes across the board, especially the S6;
+The GOAT of soloing holograms at 1HP since the game’s release.
+Cons
+Never best in slot anywhere. Expected of a 4-star, but still worth mentioning that most of her use cases are tied to Phrolova and she’s only a F2P choice there;
+Depletes her own HP mid-rotation. Restores it back with some extra leftover healing when played as a buffer, but can be vulnerable during her own rotation.
+Review
+Danjin is a 4-star Sword Hybrid who buffs Havoc characters through her Outro and deals a good amount of personal damage throughout her rotation. She can accomplish meaningful goals both when doing a fast, buffing-oriented rotation and a longer, DPS-oriented one.
+Key Mechanics & Rotation Concepts
+Danjin is one of the more complex 4-star characters in the game. That doesn’t mean she isn’t simple, all 4-stars are, but it does mean she has more combat options than other 4-star characters in the game. This works to her advantage, so it’s definitely an upside. Let’s establish the important elements one by one before structuring it into coherent rotations.
+Danjin’s Forte stacks up to 120 points, restored by casting her Resonance Skills, and enables her to cast a Forte Heavy Attack at either 60 or 120 points. This Forte Heavy Attack, called Chaoscleave, instantly restores a ton of Concerto for her (50, being one of the highest Concerto Energy generations from a single move), and can deal great amounts of damage at full power. It also heals 36% of her Max HP on cast.
+This attack can be especially strong if followed by the special Basic Attack that combos from it, called Scatterbloom. A fully powered Chaoscleave+Scatterbloom combo is about 2.4x stronger than the half-powered one, but they restore the same amount of Concerto and Resonance Energy. In other words, the half-powered Chaoscleave will be prioritized for Hybrid buffer use (which is how you should be using Danjin meta-wise), while the fully powered one can be utilized as a DPS alongside the Scatterbloom attack if you want to adopt that playstyle.
+Her Resonance Skill is also the other key part of her kit. It has no cooldown. When using any Skill, Danjin loses 3% of her Max HP on cast. In practice, this means her Forte Heavy Attack restores more HP than she consumes as a buffer, while as a DPS, she will deplete her HP significantly as her rotation progresses. She has access to 3 different Skill combos, based on what stage of her Basic Attack the Skill is pressed in:
+Carmine Gleam: Base Skill, used either after Basic 1 or no Basics, two weak slashes that have the hidden property of comboing into her Basic 2. This is a very useful combo starter when you need a bit more Forte regeneration compared to Basic 1.
+Crimson Erosion: After casting Basic 2, Dodge Counter or Intro, Skill can be pressed up to 2 times to perform this combo. Danjin attacks enemies in front with an X-slash. The second hit applies a mark on enemies that lasts for 12s and increases Danjin’s DMG Bonus against that target by 20%.
+Sanguine Pulse: After casting Basic 3, Skill can be pressed up to 3 times to perform this combo. Danjin chains 3 attacks that restore a large amount of Forte and deal a great amount of damage. Best tool for restoring large amounts of Forte after her mark has been applied on enemies.
+Her Outro gives 23% Havoc DMG Amplification to the incoming character for 14s, which expires on swap. This is a relatively small, but still meaningful boost for any Havoc DMG dealer, which enables Danjin to support them. Through her S6, she can also give 20% party-wide ATK when Chaoscleave has been cast.
+Finally, while the rest of her passives and Sequence nodes all represent somewhat meaningful damage increases, one of her passives significantly increases her Dodge Counter strength. It now enhances the Crimson Erosion attacks that can follow it up, doubling Forte generation and HP consumption on top of adding 20% DMG Bonus to it. This makes her full Dodge Counter combo restore as much Forte as Sanguine Pulse, which can speed up her rotations against aggressive enemies.
+In short, Danjin will always start her rotations with her Intro+Crimson Erosion combo. After that, she needs either 1 or 2 Sanguine Pulse combos to cast her half or full-power Chaoscleave, with or without Scatterbloom to follow up depending on your use case. Her Ultimate intervenes in the middle of her rotation to add some extra damage, and finally she can swap out after that. More complex combos can be crafted, and Dodge Counters can be incorporated, based on your ability to implement Quickswap or the type of enemy you’re facing.
+Meta Position & Conclusion
+Danjin definitely has one of the most interesting meta histories in the game. From one of the best freely accessible damage dealers to a decent Havoc damage buffer, she’s always been one of the reliable 4-star characters, particularly the more of her Sequence nodes get unlocked, in order to increase her damage and buffing capabilities together.
+As things currently stand, her main justifiable use case is as a F2P buffer for Phrolova teams. She can buff Phrolova decently and serve as an easy and cheap replacement to Cantarella or Roccia on her team, as she fills a very similar role to them save for their ability to provide extra Echo Skill casts to Phrolova.
+However, she still technically can be used as one of the strongest 4-star DPS characters alongside Chixia. While that title is frankly not too impressive, as all 4-stars are honestly very weak as damage dealers, she can get the job done for the lower difficulty endgames, like on Side Tower floors in Tower of Adversity, or even Endstate Matrix if temporary endgame buffs are in her favour. That being said, she is always much better used alongside Phrolova or any other premium Havoc DPS if possible - and as expected of a good 4-star, she is serviceable, but not best in slot in those teams.
+In the case of Havoc damage dealers other than Phrollova, like Camellya or Yangyang: Xuanling - overall, other 4-stars exist that buff their respective damage types, being Sanhua and Mortefi, which makes Danjin’s lower, but more general buffing potential than those two less appealing. Generally, she’s serviceable, but not amazing. And for a basically-free, really old 4-star character? That’s fine, and it’s unreasonable to expect more from her.
+In conclusion, Danjin is one of the better 4-stars in Wuthering Waves. As one of the very few old and free characters that managed to find a somewhat okay meta niche years following her release, she can have her use cases if your account fits the bill. Consider investing in her if you need a free Havoc buffer or an extra, pretty weak but still usable DPS for lower-difficulty endgame content.
+Video guides
+Danjin guide videos aren't available yet.
+Build
+Best Weapons
+The percentages show the performance of the weapon based on calculations , but in some cases, some weapons might provide additional QOL that can't be quantified and it would push that weapon ahead of others in the priority (and in those cases, we would put that weapon higher).
+105.70%
+Blazing Brilliance (R 1 )
+Changli's signature weapon that's not only fantastic for her but also usable on all damage-focused Sword users who have a large portion of their damage originating from Resonance Skill damage. Offers a huge main stat of CRIT DMG% granting excellent scaling, 12% permanent ATK% and up to 56% increased Resonance Skill DMG% which should be at or close to full power during the bulk of your rotation when opening with one or two resonance skills.
+100.34%
+Red Spring (R 1 )
+Camellya's signature weapon is usable by all Basic Attack focused Sword wielding characters, but clearly designed with her in mind due to a lot of its power locked behind spending Concerto mid-rotation - something only Camellya can do. Offers a decent amount of ATK%, CRIT RATE% and Basic Attack DMG for all characters but a huge Basic Attack DMG bonus after spending Concerto.
+100.00%
+Emerald of Genesis (R 1 )
+Outstanding Sword choice, offering significantly higher base damage due to its 5★ rarity, as well as a stackable ATK% buff almost every character can effortlessly get 1 stack of (but with 2 also being easily achievable by most when played correctly). Additionally has a good amount of Energy Regen, which on most characters will allow one sub-stat of Energy Regen to be allocated elsewhere to increase damage even further. Best Sword choice across the board with only S5 4★ Swords having a chance to compete with it.
+81.08%
+Commando of Conviction (R 5 )
+<div data-state="closed" id="radix-_R_6a2qlqnpfiumn5ubr2db_" hidden="" role="region" aria-labelledby="radix-_R_2a2qlqnpfiumn5
+
+======== Cons ========
+Never best in slot anywhere. Expected of a 4-star, but still worth mentioning that most of her use cases are tied to Phrolova and she’s only a F2P choice there;
+Depletes her own HP mid-rotation. Restores it back with some extra leftover healing when played as a buffer, but can be vulnerable during her own rotation.
+Review
+Danjin is a 4-star Sword Hybrid who buffs Havoc characters through her Outro and deals a good amount of personal damage throughout her rotation. She can accomplish meaningful goals both when doing a fast, buffing-oriented rotation and a longer, DPS-oriented one.
+Key Mechanics & Rotation Concepts
+Danjin is one of the more complex 4-star characters in the game. That doesn’t mean she isn’t simple, all 4-stars are, but it does mean she has more combat options than other 4-star characters in the game. This works to her advantage, so it’s definitely an upside. Let’s establish the important elements one by one before structuring it into coherent rotations.
+Danjin’s Forte stacks up to 120 points, restored by casting her Resonance Skills, and enables her to cast a Forte Heavy Attack at either 60 or 120 points. This Forte Heavy Attack, called Chaoscleave, instantly restores a ton of Concerto for her (50, being one of the highest Concerto Energy generations from a single move), and can deal great amounts of damage at full power. It also heals 36% of her Max HP on cast.
+This attack can be especially strong if followed by the special Basic Attack that combos from it, called Scatterbloom. A fully powered Chaoscleave+Scatterbloom combo is about 2.4x stronger than the half-powered one, but they restore the same amount of Concerto and Resonance Energy. In other words, the half-powered Chaoscleave will be prioritized for Hybrid buffer use (which is how you should be using Danjin meta-wise), while the fully powered one can be utilized as a DPS alongside the Scatterbloom attack if you want to adopt that playstyle.
+Her Resonance Skill is also the other key part of her kit. It has no cooldown. When using any Skill, Danjin loses 3% of her Max HP on cast. In practice, this means her Forte Heavy Attack restores more HP than she consumes as a buffer, while as a DPS, she will deplete her HP significantly as her rotation progresses. She has access to 3 different Skill combos, based on what stage of her Basic Attack the Skill is pressed in:
+Carmine Gleam: Base Skill, used either after Basic 1 or no Basics, two weak slashes that have the hidden property of comboing into her Basic 2. This is a very useful combo starter when you need a bit more Forte regeneration compared to Basic 1.
+Crimson Erosion: After casting Basic 2, Dodge Counter or Intro, Skill can be pressed up to 2 times to perform this combo. Danjin attacks enemies in front with an X-slash. The second hit applies a mark on enemies that lasts for 12s and increases Danjin’s DMG Bonus against that target by 20%.
+Sanguine Pulse: After casting Basic 3, Skill can be pressed up to 3 times to perform this combo. Danjin chains 3 attacks that restore a large amount of Forte and deal a great amount of damage. Best tool for restoring large amounts of Forte after her mark has been applied on enemies.
+Her Outro gives 23% Havoc DMG Amplification to the incoming character for 14s, which expires on swap. This is a relatively small, but still meaningful boost for any Havoc DMG dealer, which enables Danjin to support them. Through her S6, she can also give 20% party-wide ATK when Chaoscleave has been cast.
+Finally, while the rest of her passives and Sequence nodes all represent somewhat meaningful damage increases, one of her passives significantly increases her Dodge Counter strength. It now enhances the Crimson Erosion attacks that can follow it up, doubling Forte generation and HP consumption on top of adding 20% DMG Bonus to it. This makes her full Dodge Counter combo restore as much Forte as Sanguine Pulse, which can speed up her rotations against aggressive enemies.
+In short, Danjin will always start her rotations with her Intro+Crimson Erosion combo. After that, she needs either 1 or 2 Sanguine Pulse combos to cast her half or full-power Chaoscleave, with or without Scatterbloom to follow up depending on your use case. Her Ultimate intervenes in the middle of her rotation to add some extra damage, and finally she can swap out after that. More complex combos can be crafted, and Dodge Counters can be incorporated, based on your ability to implement Quickswap or the type of enemy you’re facing.
+Meta Position & Conclusion
+Danjin definitely has one of the most interesting meta histories in the game. From one of the best freely accessible damage dealers to a decent Havoc damage buffer, she’s always been one of the reliable 4-star characters, particularly the more of her Sequence nodes get unlocked, in order to increase her damage and buffing capabilities together.
+As things currently stand, her main justifiable use case is as a F2P buffer for Phrolova teams. She can buff Phrolova decently and serve as an easy and cheap replacement to Cantarella or Roccia on her team, as she fills a very similar role to them save for their ability to provide extra Echo Skill casts to Phrolova.
+However, she still technically can be used as one of the strongest 4-star DPS characters alongside Chixia. While that title is frankly not too impressive, as all 4-stars are honestly very weak as damage dealers, she can get the job done for the lower difficulty endgames, like on Side Tower floors in Tower of Adversity, or even Endstate Matrix if temporary endgame buffs are in her favour. That being said, she is always much better used alongside Phrolova or any other premium Havoc DPS if possible - and as expected of a good 4-star, she is serviceable, but not best in slot in those teams.
+In the case of Havoc damage dealers other than Phrollova, like Camellya or Yangyang: Xuanling - overall, other 4-stars exist that buff their respective damage types, being Sanhua and Mortefi, which makes Danjin’s lower, but more general buffing potential than those two less appealing. Generally, she’s serviceable, but not amazing. And for a basically-free, really old 4-star character? That’s fine, and it’s unreasonable to expect more from her.
+In conclusion, Danjin is one of the better 4-stars in Wuthering Waves. As one of the very few old and free characters that managed to find a somewhat okay meta niche years following her release, she can have her use cases if your account fits the bill. Consider investing in her if you need a free Havoc buffer or an extra, pretty weak but still usable DPS for lower-difficulty endgame content.
+Video guides
+Danjin guide videos aren't available yet.
+Build
+Best Weapons
+The percentages show the performance of the weapon based on calculations , but in some cases, some weapons might provide additional QOL that can't be quantified and it would push that weapon ahead of others in the priority (and in those cases, we would put that weapon higher).
+105.70%
+Blazing Brilliance (R 1 )
+Changli's signature weapon that's not only fantastic for her but also usable on all damage-focused Sword users who have a large portion of their damage originating from Resonance Skill damage. Offers a huge main stat of CRIT DMG% granting excellent scaling, 12% permanent ATK% and up to 56% increased Resonance Skill DMG% which should be at or close to full power during the bulk of your rotation when opening with one or two resonance skills.
+100.34%
+Red Spring (R 1 )
+Camellya's signature weapon is usable by all Basic Attack focused Sword wielding characters, but clearly designed with her in mind due to a lot of its power locked behind spending Concerto mid-rotation - something only Camellya can do. Offers a decent amount of ATK%, CRIT RATE% and Basic Attack DMG for all characters but a huge Basic Attack DMG bonus after spending Concerto.
+100.00%
+Emerald of Genesis (R 1 )
+Outstanding Sword choice, offering significantly higher base damage due to its 5★ rarity, as well as a stackable ATK% buff almost every character can effortlessly get 1 stack of (but with 2 also being easily achievable by most when played correctly). Additionally has a good amount of Energy Regen, which on most characters will allow one sub-stat of Energy Regen to be allocated elsewhere to increase damage even further. Best Sword choice across the board with only S5 4★ Swords having a chance to compete with it.
+81.08%
+Commando of Conviction (R 5 )
+Exceptional all-around generic Sword gaining its bonus close to unco

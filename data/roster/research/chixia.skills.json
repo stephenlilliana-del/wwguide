@@ -1,0 +1,58 @@
+[
+ {
+  "name": "POW POW",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "<h5>Basic Attack</h5><p>Chixia fires up to <b>4 </b>consecutive shots at a single target, dealing <u>Fusion DMG.</u></p><h5>Heavy Attack</h5><p>Chixia enters the aiming state for a more powerful shot. The shot fired deals <u>Fusion DMG.</u></p><h5>Mid-air Attack</h5><p>Chixia consumes Stamina to continuously shoot the target in the air, dealing <u>Fusion DMG.</u></p><h5>Dodge Counter</h5><p>Use a Basic Attack after a successful Dodge to attack the target, dealing <u>Fusion DMG.</u></p>",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Whizzing Fight Spirit",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "<p>Chixia unleashes a flurry of shots, dealing <u>Fusion DMG</u>. Whizzing Fight Spirit has 2 initial charges. </p>",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Blazing Flames",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "<p>Chixia fires up fast shots at nearby enemies, dealing <u>Fusion DMG.</u></p>",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Heroic Bullets ",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$90",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Scorching Magazine",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Max &quot;Thermobaric Bullets&quot; is increased by <b>10 </b>rounds. The damage for Resonance Skill Boom Boom is increased by <b>50%.</b></p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Numbingly Spicy! ",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Each &quot;Thermobaric Bullets&quot; that hits a target during Resonance Skill DAKA DAKA! increases ATK by <b>1%</b> for <b>10s</b>, stacking up to <b>30 </b>times.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Grand Entrance",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>Chixia makes a heroic entrance and fires rapidly with her dual pistols at the target, dealing <u>Fusion DMG.</u></p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Leaping Flames",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>Chixia releases a shock wave surrounding the target, dealing <u>Fusion DMG</u> equal to <b>530.00%</b> of Chixia&#039;s ATK to enemies within the range.</p>",
+  "type": "Outro Skill"
+ }
+]

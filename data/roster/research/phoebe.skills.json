@@ -1,0 +1,58 @@
+[
+ {
+  "name": "O Come Divine Light",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "<p><b>Basic Attack</b></p><p>Perform up to <b>3 </b>consecutive attacks of Holy Light, dealing <u>Spectro DMG</u>.</p><p><b>Heavy Attack </b></p><p>Consume STA to attack the target, dealing <u>Spectro DMG</u>.</p><p><b>Mid-air Attack</b></p><p>Consume STA to ride the staff and dive down from mid-air to attack the target, dealing <u>Spectro DMG</u>.</p><p><b>Mid-air Heavy Attack</b></p><p>Consume STA to ride on the staff for a distance.</p><ul><li><p>Can be re-cast after a Mid-Air Dodge or using Grapple.</p></li></ul><p><b>Dodge Counter</b></p><p>After a successful Dodge, quickly use Basic Attack to attack the target, dealing <u>Spectro DMG</u>.</p><ul><li><p>When Phoebe is inside the Ring of Mirrors, Dodge Counter becomes Chamuel&#039;s Star: Dodge Counter.</p></li></ul><p></p>",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "To Where Light Shines",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "$8f",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Dawn of Enlightenment",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "<p>Phoebe concentrates the light in her hands into the Mirror of Enlightenment and smashes it, dealing <u>Spectro DMG</u>.</p><ul><li><p>Absolution Enhancement: Increase DMG Multiplier by <b>255%</b>.</p></li><li><p>Confession Enhancement: Apply <b>8</b> stacks of Spectro Frazzle to targets hit.</p></li></ul><p></p>",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Radiant Invocation",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$90",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Presence",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Mid-air Heavy Attack can be cast <b>1</b> more time.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Revelation",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>When in the Absolution status and Confession status, <u>Spectro DMG</u> Bonus is increased by <b>12%</b>.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Golden Grace",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>Knock back nearby targets and deal <u>Spectro DMG</u>.</p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Attentive Heart",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>Deal <u>Spectro DMG</u> equal to <b>528.41% </b>of Phoebe&#039;s ATK to nearby targets.</p><ul><li><p>Absolution Enhancement: Increase DMG Multiplier by <b>255%</b>.</p></li><li><p>Confession Enhancement: Grant Silent Prayer to the Resonator on the field, reducing the <u>Spectro RES</u> of nearby targets by <b>10%</b> and granting <b>100%</b> <u>Spectro Frazzle DMG</u> Amplification. When Spectro Frazzle inflicts DMG, extend Spectro Frazzle&#039;s damage interval by <b>50%</b>. This effect lasts <b>30s </b>or until Phoebe switches to Absolution status. </p></li></ul><p></p>",
+  "type": "Outro Skill"
+ }
+]

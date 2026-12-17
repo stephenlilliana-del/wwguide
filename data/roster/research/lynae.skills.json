@@ -1,0 +1,65 @@
+[
+ {
+  "name": "Chroma Drift",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$90",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Lynae-Style Palettes",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "<p><b>Lynae-Style Palettes</b></p><ul><li><p>Press Resonance Skill to deal <u>Spectro DMG</u>.</p></li><li><p>While in Kaleidoscopic Parade, hold Resonance Skill to attack the target, dealing <u>Spectro DMG</u> and exiting the Kaleidoscopic Parade.</p></li><li><p>Press Normal Attack within a certain time after this skill to cast Basic Attack Stage 2.</p></li><li><p>Lynae-Style Palettes and Additive Color share a cooldown.</p></li></ul><p><b>Additive Color</b></p><ul><li><p>During Kaleidoscopic Parade, press Resonance Skill on the ground to attack the target, dealing <u>Spectro DMG</u>.</p></li><li><p>Within a certain time after this skill is cast, press Normal Attack to cast Kaleidoscopic Parade - Basic Attack Stage 2.</p></li><li><p>Lynae-Style Palettes and Additive Color share a cooldown.</p></li></ul><p></p>",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Prismatic Overblast",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "<p>Deal <u>Spectro DMG</u>. Casting this skill grants all nearby Resonators in the team <b>24%</b> All DMG Bonus that lasts for <b>30s</b>.</p><p><b>Basic Attack - To a Vivid Tomorrow!</b></p><p>Press Normal Attack within a certain time after casting Resonance Liberation - Prismatic Overblast to cast Basic Attack - To a Vivid Tomorrow!, dealing <u>Spectro DMG</u>.</p>",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Chromaticity Modeling",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$91",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Colors Never Fade!",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>After casting Basic Attack - Visual Impact, Lynae leaves Spray Paint on the ground and continuously inflicts Photochromic Flux on targets within the Spray Paint for <b>5s</b>, triggered once every <b>2s</b>. When Spray Paint is on the ground, switching to another Resonance Mode doesn&#039;t affect the Photochromic Flux effects inflicted by the Spray Paint.</p><p>With Lynae in the team, the expedition motorbike&#039;s Energy Tank expands by <b>600 </b>points. Lynae enters Kaleidoscopic Parade automatically while on the expedition motorbike and restores <b>20% </b>of Lumiflow.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Adaptive Optics: Everyday Applications",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Casting Intro Skill - Time to Show Some Colors! increases Lynae&#039;s <u>Spectro DMG</u> by <b>25% </b>for <b>9s</b>.</p><p>During Kaleidoscopic Parade, if Lynae isn&#039;t in combat, dodging without directional input grants her Optic Camo for <b>15s</b>, which will be removed when Lynae casts any skill other than dodging or is switched off the field. Performing environmental, gameplay or functional interactions, or entering combat, removes the Optic Camo. With Optic Camo, Lynae may enter an enemy&#039;s aggro range without triggering combat.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Time to Show Some Colors!",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>Deal <u>Spectro DMG</u>, inflicting Photochromic Flux on targets hit.</p><p>While in Optical Sampling Stage, casting this skill recovers <b>100 </b>points of Overflow.</p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Let's Hit the Road!",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>Attack the target and deal <b>100% </b><u>Spectro DMG</u>. The next incoming Resonator gain <b>15% </b>All DMG Amplification and <b>25% </b>Resonance Liberation DMG Amplification for <b>14s </b>or until they are switched out.</p><p>Lynae leaves the Kaleidoscopic Parade state upon casting Outro Skill.</p>",
+  "type": "Outro Skill"
+ },
+ {
+  "name": "Spectral Analysis",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "<ul><li><p>Lynae can inflict Tune Rupture - Shifting or Tune Strain - Shifting on targets.</p></li><li><p>Lynae can respond to Tune Rupture - Interfered and Tune Strain - Interfered.</p></li><li><p>Responding to Tune Rupture - Interfered: When any Resonator in the team deals Tune Break DMG and inflicts the Tune Rupture - Interfered state, Lynae casts Tune Rupture Response - Spectral Analysis. Each target can be damaged by this skill up to once every <b>8s</b>.</p></li><li><p>Responding to Tune Strain - Interfered: For each stack of Tune Strain - Interfered on the target, each point of Lynae&#039;s Tune Break Boost increases her total DMG against that target by <b>0.12%</b>. When Lynae is in the team, the target&#039;s max stack limit of Tune Strain - Interfered is increased by <b>1</b>.</p></li><li><p>When the target&#039;s Off-Tuning Level is full, Lynae can cast Tune Break on the target.</p></li></ul><p></p>",
+  "type": "Forte Circuit"
+ }
+]

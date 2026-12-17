@@ -1,0 +1,58 @@
+[
+ {
+  "name": "Quadruple Time Steps",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$90",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Harmonic Allegro",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "<p>Move a certain distance, dealing <u>Aero DMG</u> and inflicting <b>1</b> stack of <u>Aero Erosion</u> on the target upon hit.</p><p>Press Normal Attack in time to cast Basic Attack Stage 2.</p><ul><li><p>When Ciaccona interrupts Basic Attack, Heavy Attack, Mid-air Attack, or Solo Concert with Resonance Skill, an Ensemble Sylph is generated.</p></li><li><p>Ciaccona&#039;s Resonance Skill can be cast in mid-air.</p></li></ul><p></p>",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Singer's Triple Cadenza",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "$91",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Symphony of Wind and Verse",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "<p><b>Heavy Attack - Quadruple Downbeat</b></p><p>When there are <b>3</b> segments of Musical Essence, Heavy Attack is replaced with Heavy Attack - Quadruple Downbeat.</p><p>Consume all Musical Essence to shoot Downbeat Notes forward to deal <u>Aero DMG</u>, pulling in the nearby targets and inflicting<b> 1</b> stack of <u>Aero Erosion</u> on the target hit.</p><p>Heavy Attack - Quadruple Downbeat can be cast in mid-air close to the ground.</p><p><b>Musical Essence</b></p><p>Ciaccona can hold up to <b>3 </b>segments of Musical Essence.</p><p>Casting Basic Attack Stage 4 or Intro Skill recovers <b>1 </b>segment of Musical Essence.</p>",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Interlude Tune",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Casting Resonance Liberation Singer&#039;s Triple Cadenza grants Ciaccona a Shield equal to <b>100%</b> of her Max HP for <b>4s</b>. Switching out Ciaccona removes the Shield.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Winds of Rinascita",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Increase Heavy Attack - Quadruple Downbeat&#039;s DMG by <b>30%</b>.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Roaming with the Wind",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>Attack the target to deal <u>Aero DMG</u> and inflict a stack of <u>Aero Erosion</u>.</p><p>Follow up with Basic Attack in time to cast Basic Attack Stage 3.</p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Windcalling Tune",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p><u>Aero Erosion DMG</u> dealt to targets near the active Resonator is Amplified by <b>100%</b> for <b>30s</b>.</p>",
+  "type": "Outro Skill"
+ }
+]

@@ -1,0 +1,58 @@
+[
+ {
+  "name": "Hexagram Calls, Lightning Falls",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "$8f",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "In Shadow Thunder Stirs",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "<p>Attack the target, dealing <u>Electro DMG</u> and continuously pulling in nearby targets.</p><ul><li><p>Right after casting Resonance Skill, press Normal Attack to perform Basic Attack Stage 4.</p></li></ul><p></p>",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Flashing Thunder Spell",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "<p>Attack the target, dealing <u>Electro DMG</u>. </p>",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Thunder Begets Life",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "$90",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Time Arrives, Evil Declines",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Buling gains <b>25%</b> Healing Bonus when restoring HP for Resonators with less than <b>50%</b> HP.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Earthly Immortal is Here!",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Targets damaged by Intro Skill - Summon and Smite obtain <b>4</b> stacks of Electro Flare. This effect is triggered once every <b>10s</b>.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Summon and Smite",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>Attack the target, dealing <u>Electro DMG</u> and healing all nearby Resonators in the team.</p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Exorcism Spell",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>Heal the active Resonator in the team by <b>18%</b> of Buling&#039;s ATK per second for <b>16s</b>. All nearby Resonators in the team have their DMG Amplified by <b>15% </b>for <b>30s</b>.</p>",
+  "type": "Outro Skill"
+ }
+]

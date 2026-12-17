@@ -1,0 +1,43 @@
+SOURCE: https://www.prydwen.gg/wuthering-waves/characters/sanhua
+ELEMENT: None | WEAPON: None | RARITY: None
+
+### [Basic Attack] Frigid Light
+Basic Attack Sanhua performs up to 5 consecutive attacks, dealing Glacio damage. Heavy Attack Sanhua consumes Stamina to launch attacks, dealing Glacio damage. Mid-air Attack Sanhua consumes Stamina to perform a Mid-Air Plunging Attack, dealing Glacio damage. Dodge Counter Use Basic Attack after a successful Dodge to attack the target, dealing Glacio damage.
+
+### [Resonance Skill] Eternal Frost
+Sanhua sends an air blade to create 1 "Ice Prism" cross the ground, dealing Glacio damage.
+  - Cooldown: 10
+  - Con. Energy Regen: 15
+
+### [Resonance Liberation] Glacial Gaze
+Sanhua deals Glacio damage and creates 1 "Glacier".
+  - Cooldown: 16
+  - Con. Energy Regen: 20
+
+### [Forte Circuit] Clarity of Mind 
+$8f
+  - Clarity Duration: 5
+  - Glacier Duration: 5
+  - Ice Prism Duration: 5
+  - Ice Thorn Duration: 8
+  - Burst Con. Energy Regen: 15
+  - Glacier Burst Con. Damage Regen: 15
+  - Ice Prism Burst Con. Damage Regen: 15
+
+### [Inherent Skill] Condensation
+Damage dealt by Sanhua's Resonance Skill increased by 20% for 8s after casting her Intro Skill.
+
+### [Inherent Skill] Avalanche
+Damage dealt by Sanhua's Forte Circuit Ice Burst is increased by 20% for 8s after casting Basic Attack V.
+
+### [Intro Skill] Freezing Thorns
+Sanhua swings her blade downward and creates 1 "Ice Thorn", dealing Glacio damage.
+  - Con. Energy Regen: 10
+
+### [Outro Skill] Silversnow
+The next character (or other characters on a nearby team that activates an Outro Skill) gains 38% Basic Attack DMG Deepen for 14s , or until the character is switched off field.
+
+### KEY MECHANICS
+Key Mechanics &
+
+### ROTATION

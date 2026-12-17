@@ -1,0 +1,58 @@
+[
+ {
+  "name": "Half Truths",
+  "category": "Active",
+  "skill_type": "Basic Attack",
+  "description": "<h5>Basic Attack</h5><p>Aalto fires up to<b> 5</b> consecutive shots, dealing <u>Aero DMG</u>. Basic Attack 4 will spread the &quot;Mist&quot; forward, which lasts for <b>1.5s. </b></p><h5>Heavy Attack</h5><p>Aalto enters the aiming state for a more powerful shot. The aimed shot fired after charging finishes deals <u>Aero DMG. </u></p><h5>Mid-air Attack</h5><p>Aalto consumes Stamina to perform consecutive shots at the target in mid-air, dealing <u>Aero DMG. </u></p><h5>Dodge Counter</h5><p>Use Basic Attack after a successful Dodge to attack the target, dealing <u>Aero DMG.</u> </p>",
+  "type": "Basic Attack"
+ },
+ {
+  "name": "Shift Trick",
+  "category": "Active",
+  "skill_type": "Resonance Skill",
+  "description": "<h5>Mist Avatar</h5><p>Casts &quot;Mist&quot; and <b>1</b> &quot;Mist Avatar(s)&quot; to taunt the surrounding targets. The avatars inherit a portion of Aalto&#039;s HP and generate <b>6</b> Mist Bullets around them, dealing <u>Aero DMG</u>.</p><h5>Mist Missiles</h5><p>Deals <u>Aero DMG</u>, considered as Resonance Skill damage.</p>",
+  "type": "Resonance Skill"
+ },
+ {
+  "name": "Flower in the Mist",
+  "category": "Active",
+  "skill_type": "Resonance Liberation",
+  "description": "<p>Generate a &quot;Gate of Quandary&quot; in front of you dealing <u>Aero DMG</u>. When bullets pass through the &quot;Gate of Quandary&quot;, ATK is increased. &quot;Gate of Quandary&quot; lasts for <b>10s</b>.</p>",
+  "type": "Resonance Liberation"
+ },
+ {
+  "name": "Misty Cover",
+  "category": "Forte Circuit",
+  "skill_type": "Forte Circuit",
+  "description": "<p>When Aalto passes through &quot;Mist&quot; or &quot;Gate of Quandary&quot;, he enters &quot;Mistcloak Dash&quot;.</p><h5>Mistcloak Dash</h5><p>Movement speed increased; During this period, &quot;Mist Drops&quot; are continuously consumed, and for each <b>1</b> &quot;Mist Drop&quot; consumed, <b>1 </b>Resonance Skill Mist Missile is generated.</p><h5>Mist Drops</h5><p>Aalto can hold up to <b>6 </b>Mist Drops. When Basic Attack or Mid-air Attack passes through &quot;Mist&quot; and hits the target, <b>1 </b>&quot;Mist Drop&quot; is recovered. </p>",
+  "type": "Forte Circuit"
+ },
+ {
+  "name": "Perfect Performance",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Aalto&#039;s Heavy Attack will always critically hit, triggered once every <b>30 </b>seconds.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Mid-game Break",
+  "category": "Inherent",
+  "skill_type": "Inherent Skill",
+  "description": "<p>Aalto will continuously recover Stamina when he is in the Forte Circuit Miscloak Dash state.</p>",
+  "type": "Inherent Skill"
+ },
+ {
+  "name": "Feint Shot",
+  "category": "Transition",
+  "skill_type": "Intro Skill",
+  "description": "<p>Aalto suddenly appears and performs rapid continuous shooting, dealing <u>Aero DMG.</u></p>",
+  "type": "Intro Skill"
+ },
+ {
+  "name": "Dissolving Mist",
+  "category": "Transition",
+  "skill_type": "Outro Skill",
+  "description": "<p>The next character (or other characters on a nearby team that activates an Outro Skill) gains <b>23%</b> <u>Aero DMG</u> Deepen for <b>14 </b>seconds or until the Character is switched.</p>",
+  "type": "Outro Skill"
+ }
+]
