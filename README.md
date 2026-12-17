@@ -324,17 +324,34 @@ tools/
   check_roster.py   角色库自检（加载校验 + 合理性警告）
   elevated_input.py 常驻提权输入代理（**不属于 wwguide**，应用本身不发输入；
                     只在需要实机验证轴时手动启动，用法见文件开头的说明）
-tests/        单元测试
+tests/        单元、集成和回归测试（含界面、识别和训练）
 ```
 
 ## 改角色数据
 
 直接改 `data/roster/<id>.json`，规范见 `data/roster/SCHEMA.md`。
-改完可运行全量测试。仿真和实时策略训练的测试会导入 PyTorch，请一并安装训练依赖。
+全量测试请在有可用桌面的 Windows 上运行，并使用带 `tkinter` 的 Python。
+部分测试模块在收集时就会导入 `tkinter` 或 PyTorch，缺少相应依赖会导致收集报错。
+工作台测试在缺少 `tkinter` 时会跳过，部分界面用例在无法创建窗口时也会跳过。Windows 启动器用例在其他系统上会跳过。
+
+请保留仓库中的角色数据、`data/templates/` 头像模板和 `tests/assets/elements/` 元素图标。
+`data/frames/` 中缺少截图时，对应的真实帧用例会跳过。视频来源验证会生成合成素材，需要 OpenCV 能读写 MJPG 编码的 AVI。
 
 ```powershell
 python -m pip install -r requirements-dev.txt -r requirements-rl.txt
-python -m pytest tests -q
+python -m pytest tests -q -rs
+```
+
+只跑角色库与规划器测试时，安装开发依赖即可。
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m pytest tests/test_roster.py tests/test_planner.py -q -rs
+```
+
+角色数据也可以单独自检。
+
+```powershell
 python tools/check_roster.py        # 看每个角色的累计时长、伤害权重、延奏时长和警告
 ```
 
