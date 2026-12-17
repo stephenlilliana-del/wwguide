@@ -2,8 +2,10 @@
 
 在 Windows 的 Git 工作区根目录运行。使用提供 Tk 的 Python 和可以创建测试窗口的桌面会话。回归用例会读取仓库内的 `data/frames/` 和 `data/templates/`，检出后须保留这些测试素材。
 
+全量测试在收集强化学习用例时会导入 PyTorch。视频来源验证用例需要 OpenCV 能读写 MJPG 编码的 AVI，以生成并读取合成测试视频。
+
 ```powershell
-python -m pip install -r requirements-dev.txt
+python -m pip install -r requirements-dev.txt -r requirements-rl.txt
 python -m tools.check_quality
 ```
 
