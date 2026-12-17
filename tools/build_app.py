@@ -25,16 +25,42 @@ from pathlib import Path
 
 if __package__:
     from tools.release_gate import (BUILD_INFO, BUILD_SCHEMA, CAPABILITIES, DEPENDENCIES,
-                                    FROZEN_MODULES, RELEASE_DOCS, RELEASE_REPORT, ROOT_DOCS,
+                                    RELEASE_DOCS, RELEASE_REPORT, ROOT_DOCS,
                                     check_source_files, is_linked, payload_files, scan_package, sha256)
 else:  # python tools/build_app.py
     from release_gate import (BUILD_INFO, BUILD_SCHEMA, CAPABILITIES, DEPENDENCIES,
-                              FROZEN_MODULES, RELEASE_DOCS, RELEASE_REPORT, ROOT_DOCS,
+                              RELEASE_DOCS, RELEASE_REPORT, ROOT_DOCS,
                               check_source_files, is_linked, payload_files, scan_package, sha256)
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_NAME = "鸣潮手搓练习辅助"
 ICON = ROOT / "assets" / "wwguide.ico"
+
+# Tcl/Tk 8.6 gallery assets verified against the PyInstaller collection source.
+TK_GALLERY_SHA256 = {
+    "logo100.gif": "72f6b34d3c8f424ff0a290a793fcfbf34fd5630a916cd02e0a5dda0144b5957f",
+    "logo64.gif": "138c240382304f350383b02ed56c69103a9431c0544eb1ec5dcd7dec7a555dd9",
+    "logoLarge.gif": "0f404764d07a6ae2ef9e1e0e8eaac278b7d488d61cf1c084146f2f33b485f2ed",
+    "logoMed.gif": "4d0bd3228ab4cc3e5159f4337be969ec7b7334e265c99b7633e3daf3c3fcfb62",
+    "pwrdLogo100.gif": "bcc0e6458249433e8cba6c58122b7c0efa9557cbc8fb5f9392eed5d2579fc70b",
+    "pwrdLogo150.gif": "5fc25c30aee76477f1c4e922931cc806823df059525583ff5705705d9e913c1c",
+    "pwrdLogo175.gif": "62866e95501c436b329a15432355743c6efd64a37cfb65bcece465ab63ecf240",
+    "pwrdLogo200.gif": "bad9116386343f4a4c394bdb87146e49f674f687d52bb847bd9e8198fda382cc",
+    "pwrdLogo75.gif": "462a8ff8fd051a8100e8c6c086f497e4056ace5b20b44791f4aab964b010a448",
+    "tai-ku.gif": "e538f8f4934ca6e1ce29416d292171f28e67da6c72ed9d236ba42f37445ea41e",
+}
+
+
+def omit_tk_gallery_images(datas: list[tuple[str, str, str]]) -> list[tuple[str, str, str]]:
+    """Drop verified Tk artwork from the input to PyInstaller's COLLECT stage."""
+    kept = []
+    for dest, source, kind in datas:
+        directory, _, name = dest.replace("\\", "/").rpartition("/")
+        expected = TK_GALLERY_SHA256.get(name) if directory == "_tk_data/images" else None
+        if kind == "DATA" and expected and sha256(Path(source)) == expected:
+            continue
+        kept.append((dest, source, kind))
+    return kept
 
 
 def _check_copy_source(path: Path) -> None:
@@ -282,19 +308,9 @@ def build(output_root: Path | None = None, *, include_local_assets: bool = False
         stage_root = work / "out"
         cmd = [
             sys.executable, "-m", "PyInstaller",
-            "--windowed", "--onedir",
-            "--name", APP_NAME,
-            "--icon", str(ICON),
-            "--paths", str(ROOT),
-            "--collect-submodules", "mss",
-            *[arg for name in FROZEN_MODULES for arg in ("--hidden-import", name)],
-            "--exclude-module", "torch",
-            "--exclude-module", "torchvision",
-            "--exclude-module", "torchaudio",
             "--distpath", str(stage_root),
             "--workpath", str(work),
-            "--specpath", str(work),
-            str(ROOT / "wwguide" / "__main__.py"),
+            str(ROOT / "tools" / "windows.spec"),
         ]
         print("打包中…")
         env = {**os.environ, "PYINSTALLER_CONFIG_DIR": str(work / "cache")}

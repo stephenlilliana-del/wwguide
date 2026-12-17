@@ -335,23 +335,30 @@ def _smoke_startup(package: Path, cwd: Path, info: dict, *, audit: list[dict] | 
     if launcher_code != 0:
         return [f"首次使用启动器未通过发布文件预检（退出码 {launcher_code}）。"]
 
+    args = ["--doctor"]
+    if expected_version is not None:
+        args.append("--check-gui")
     code, passed = None, False
     try:
         # The windowed EXE writes its own UTF-8 report, including the running version.
-        code = _probe([str(exe), "--doctor", "--report", str(report)], cwd).returncode
+        code = _probe([str(exe), *args, "--report", str(report)], cwd).returncode
         if code != 0 or not report.is_file():
             details = report.read_text(encoding="utf-8").strip() if report.is_file() else ""
             return [f"独立包首次自检失败或未生成报告（退出码 {code}）。{details}"]
-        if expected_version is not None and expected_version not in report.read_text(encoding="utf-8").splitlines():
-            return ["独立包自检报告中的应用版本或 Python 版本与构建记录不一致。"]
+        if expected_version is not None:
+            lines = report.read_text(encoding="utf-8").splitlines()
+            if expected_version not in lines:
+                return ["独立包自检报告中的应用版本或 Python 版本与构建记录不一致。"]
+            if not any(line.startswith("[正常] Tcl/Tk 窗口运行库 ") for line in lines):
+                return ["独立包自检报告缺少 Tcl/Tk 隐藏窗口初始化结果。"]
         passed = True
-        print("[通过] 独立包首次自检及适用的运行版本核对")
+        print("[通过] 独立包首次自检" + ("、隐藏 Tk 窗口和运行版本核对" if expected_version is not None else ""))
         return []
     except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
         return [f"独立包首次自检无法完成：{exc}"]
     finally:
-        _result(audit, "首次使用自检" if expected_version is None else "首次使用自检及运行版本",
-                [exe.name, "--doctor", "--report", "<临时报告>"], expected=0, code=code, passed=passed)
+        label = "首次使用自检" if expected_version is None else "首次使用自检、隐藏 Tk 窗口和运行版本"
+        _result(audit, label, [exe.name, *args, "--report", "<临时报告>"], expected=0, code=code, passed=passed)
 
 
 def smoke_package(package: Path, *, info: dict, audit: list[dict] | None = None) -> list[str]:
