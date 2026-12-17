@@ -1,11 +1,4 @@
-"""Silver-white brushed-metal visual language for the local workbench.
-
-The surfaces are layered cool silvers: a softly shaded canvas, near-white
-cards, pale steel fields and darker machined borders.  Deep steel blue is the
-only primary action color, while green, amber and red are reserved for state.
-Keeping every token here makes the workbench and the in-game overlay read as
-one product instead of a collection of unrelated Tk defaults.
-"""
+"""Night sea surfaces, champagne highlights and jade status lights."""
 
 from __future__ import annotations
 
@@ -13,35 +6,35 @@ import tkinter as tk
 from tkinter import ttk
 
 
-BG = "#dce3ea"
-BG_DEEP = "#c6d0db"
-SIDEBAR = "#e7edf2"
-NAV_ACTIVE = "#f7f9fb"
-PANEL = "#f5f7fa"
-PANEL_2 = "#e9eef3"
-PANEL_3 = "#d1dbe6"
-FIELD = "#ffffff"
-BORDER = "#a8b5c4"
-BORDER_LIGHT = "#78899c"
-HIGHLIGHT = "#ffffff"
-SHADOW = "#8796a8"
-FG = "#17212d"
-FG_SOFT = "#2f3d4d"
-MUTED = "#526273"
-SUBTLE = "#66778a"
-ACCENT = "#365f86"
-ACCENT_HOVER = "#294e73"
-ACCENT_DARK = "#d6e2ee"
-ACCENT_TEXT = "#ffffff"
-CYAN = "#1f6985"
-GREEN = "#1c6e52"
-ORANGE = "#965026"
-RED = "#ad3333"
-PURPLE = "#5d4a94"
-SUCCESS_BG = "#dcece5"
-WARNING_BG = "#f2e3d7"
-DANGER_BG = "#f3dddd"
-INFO_BG = "#dcebf2"
+BG = "#0b131c"
+BG_DEEP = "#080f17"
+SIDEBAR = "#0e1923"
+NAV_ACTIVE = "#263439"
+PANEL = "#121f2a"
+PANEL_2 = "#192b38"
+PANEL_3 = "#213745"
+FIELD = "#0b1620"
+BORDER = "#263a47"
+BORDER_LIGHT = "#3c5460"
+HIGHLIGHT = "#334b59"
+SHADOW = "#070e15"
+FG = "#f2f5f4"
+FG_SOFT = "#cfdae0"
+MUTED = "#9eb4bf"
+SUBTLE = "#869faa"
+ACCENT = "#efd09b"
+ACCENT_HOVER = "#ffe3b3"
+ACCENT_DARK = "#38342d"
+ACCENT_TEXT = "#151d24"
+CYAN = "#75ded9"
+GREEN = "#7adab3"
+ORANGE = "#ffbd79"
+RED = "#ff9293"
+PURPLE = "#b9b3ed"
+SUCCESS_BG = "#163834"
+WARNING_BG = "#423225"
+DANGER_BG = "#43262e"
+INFO_BG = "#16353e"
 WARN = RED
 
 UI_FONT = "Microsoft YaHei UI"
@@ -49,8 +42,8 @@ MONO_FONT = "Cascadia Mono"
 MOTION_FAST = 120
 MOTION_NORMAL = 180
 MOTION_SLOW = 240
-FOCUS_RING = "#245f92"
-FOCUS_SOFT = "#9ab8d3"
+FOCUS_RING = CYAN
+FOCUS_SOFT = BORDER_LIGHT
 
 
 def font(size: int = 10, weight: str = "normal") -> tuple[str, int, str]:
@@ -104,40 +97,49 @@ def apply_theme(root: tk.Misc) -> None:
     )
     style.configure(
         "Workbench.Treeview.Heading",
-        background="#dde5ed",
-        foreground="#314254",
-        relief="raised",
+        background=PANEL_2,
+        foreground=MUTED,
+        relief="flat",
         borderwidth=1,
         font=font(9, "bold"),
         padding=(8, 6),
     )
     style.map(
         "Workbench.Treeview",
-        background=[("selected", "#c5d8e9")],
-        foreground=[("selected", "#14202c")],
+        background=[("selected", ACCENT_DARK)],
+        foreground=[("selected", ACCENT)],
     )
     style.map(
         "Workbench.Treeview.Heading",
-        background=[("active", "#cbd7e3")],
+        background=[("active", PANEL_3)],
         foreground=[("active", FG)],
     )
     style.configure(
         "Workbench.Vertical.TScrollbar",
-        background="#b7c3d0",
-        troughcolor="#e4eaf0",
-        bordercolor="#e4eaf0",
-        arrowcolor="#3e5063",
-        darkcolor="#9dabb9",
-        lightcolor="#edf1f5",
-        relief="raised",
+        background=BORDER_LIGHT,
+        troughcolor=BG,
+        bordercolor=BG,
+        arrowcolor=MUTED,
+        darkcolor=BORDER_LIGHT,
+        lightcolor=BORDER_LIGHT,
+        relief="flat",
         borderwidth=1,
     )
     style.map(
         "Workbench.Vertical.TScrollbar",
-        background=[("active", "#9fb0c1"), ("pressed", ACCENT)],
+        background=[("active", MUTED), ("pressed", ACCENT)],
     )
     root.option_add("*TCombobox*Listbox.background", FIELD)
     root.option_add("*TCombobox*Listbox.foreground", FG)
-    root.option_add("*TCombobox*Listbox.selectBackground", "#c5d8e9")
-    root.option_add("*TCombobox*Listbox.selectForeground", FG)
+    root.option_add("*TCombobox*Listbox.selectBackground", ACCENT_DARK)
+    root.option_add("*TCombobox*Listbox.selectForeground", ACCENT)
+    root.option_add("*insertBackground", FG)
+    root.option_add("*selectBackground", ACCENT_DARK)
+    root.option_add("*selectForeground", ACCENT)
+    root.option_add("*disabledForeground", SUBTLE)
+    root.option_add("*selectColor", FIELD)
+    root.option_add("*activeBackground", PANEL_3)
+    root.option_add("*activeForeground", FG)
+    root.option_add("*background", PANEL)
+    root.option_add("*foreground", FG)
     root.option_add("*TCombobox*Listbox.font", font(9))

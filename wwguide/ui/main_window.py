@@ -25,6 +25,7 @@ from wwguide.app import App, ROOT, parse_region
 from wwguide.hotkey import (key_from_vk, load_toggle_key, save_toggle_key)
 from wwguide.planner.planner import plan_team
 from wwguide.ui import theme
+from wwguide.ui.art import Panorama, emblem
 from wwguide.ui.overlay import ACCENT, BG, FG, MUTED, WARN
 from wwguide.ui.widgets import (Card, CommandPalette, MetricCard, NavItem,
                                 Pill, ScrollFrame, SkeletonOverlay, Switch,
@@ -238,7 +239,7 @@ class MainWindow:
             value=f"{max(0.0, min(1.0, float(rl_min_confidence))):.2f}")
         self.page_title_var = tk.StringVar(value="总览")
         self.page_subtitle_var = tk.StringVar(
-            value="练习节奏、轴、采集与模型控制，都从这里开始。")
+            value="")
         self.status_var = tk.StringVar(
             value="就绪 · 提示模式不会发送任何输入")
         self.plan_summary_var = tk.StringVar(value="尚未生成排轴")
@@ -327,7 +328,7 @@ class MainWindow:
             return
         self._compact = compact
         try:
-            self.sidebar.configure(width=184 if compact else 224)
+            self.sidebar.configure(width=170 if compact else 194)
         except (AttributeError, tk.TclError):
             pass
 
@@ -350,94 +351,68 @@ class MainWindow:
         shell = tk.Frame(self.root, bg=theme.BG)
         shell.pack(fill="both", expand=True)
 
-        self.sidebar = tk.Frame(shell, bg=theme.SIDEBAR, width=224)
+        self.sidebar = tk.Frame(shell, bg=theme.SIDEBAR, width=194)
         self.sidebar.pack(side="left", fill="y")
         self.sidebar.pack_propagate(False)
-        tk.Frame(shell, bg=theme.BORDER_LIGHT, width=1).pack(side="left", fill="y")
+        tk.Frame(shell, bg=theme.BORDER, width=1).pack(side="left", fill="y")
         self._build_sidebar()
 
         main = tk.Frame(shell, bg=theme.BG)
         main.pack(side="left", fill="both", expand=True)
         self._build_topbar(main)
         self.content = tk.Frame(main, bg=theme.BG)
-        self.content.pack(fill="both", expand=True, padx=24, pady=(0, 10))
+        self.content.pack(fill="both", expand=True, padx=22, pady=(0, 8))
         self._build_pages()
         self._build_statusbar(main)
         self._toast = Toast(self.root)
 
     def _build_sidebar(self) -> None:
-        brand = tk.Frame(self.sidebar, bg=theme.SIDEBAR, padx=18, pady=20)
-        brand.pack(fill="x")
-        mark = tk.Label(
-            brand, text="◈", bg=theme.SIDEBAR, fg=theme.ACCENT,
-            font=theme.font(21, "bold"), width=2)
-        mark.pack(side="left")
+        brand = tk.Frame(self.sidebar, bg=theme.SIDEBAR)
+        brand.pack(fill="x", padx=14, pady=(26, 32))
+        emblem(brand, 40).pack(side="left")
         words = tk.Frame(brand, bg=theme.SIDEBAR)
-        words.pack(side="left", padx=(8, 0))
-        label(words, "鸣潮手搓练习", size=12, weight="bold",
-              bg=theme.SIDEBAR).pack(anchor="w")
-        label(words, "LOCAL WORKBENCH", size=7, fg=theme.SUBTLE,
-              bg=theme.SIDEBAR).pack(anchor="w", pady=(2, 0))
+        words.pack(side="left", padx=(9, 0))
+        label(words, "鸣潮练习", size=12, weight="bold", bg=theme.SIDEBAR).pack(anchor="w")
+        label(words, "W W G U I D E", size=7, fg=theme.ACCENT, bg=theme.SIDEBAR).pack(anchor="w")
 
-        label(self.sidebar, "工作流", size=8, fg=theme.SUBTLE,
-              bg=theme.SIDEBAR).pack(fill="x", padx=22, pady=(14, 8))
-        nav = [
-            ("overview", "◈", "总览", "今天要练什么"),
-            ("team", "♟", "阵容", "头像位与自动识别"),
-            ("axis", "⌁", "轴编排", "导入、检查与时间线"),
-            ("training", "◉", "训练数据", "示范、录制与模型"),
-            ("settings", "⚙", "设置", "画面、热键与风险"),
-        ]
-        for key, icon, text, hint in nav:
-            item = NavItem(self.sidebar, icon=icon, label=text, hint=hint,
+        label(self.sidebar, "工作台", size=8, fg=theme.SUBTLE,
+              bg=theme.SIDEBAR).pack(fill="x", padx=26, pady=(0, 8))
+        for key, text in (("overview", "总览"), ("team", "阵容"), ("axis", "轴编排"),
+                          ("training", "训练数据"), ("settings", "设置")):
+            item = NavItem(self.sidebar, icon=key, label=text,
                            command=lambda k=key: self._show_page(k))
-            item.pack(fill="x", padx=(8, 0), pady=1)
+            item.pack(fill="x", padx=10, pady=3)
             self._nav_items[key] = item
 
-        footer = tk.Frame(self.sidebar, bg=theme.SIDEBAR, padx=18, pady=16)
-        footer.pack(side="bottom", fill="x")
-        tk.Frame(footer, bg=theme.BORDER, height=1).pack(fill="x", pady=(0, 12))
-        label(footer, f"v{__version__} · 独立本地版", size=8, fg=theme.SUBTLE,
+        footer = tk.Frame(self.sidebar, bg=theme.SIDEBAR)
+        footer.pack(side="bottom", fill="x", padx=20, pady=20)
+        label(footer, "Ctrl + 1–5   切换页面", size=8, fg=theme.MUTED,
               bg=theme.SIDEBAR).pack(anchor="w")
-        label(footer, "不依赖 OKWW · 只读优先", size=8, fg=theme.GREEN,
-              bg=theme.SIDEBAR).pack(anchor="w", pady=(3, 0))
-        tk.Frame(footer, bg=theme.BORDER, height=1).pack(fill="x", pady=(10, 8))
-        label(footer, "Ctrl+K 快速跳转", size=8, fg=theme.MUTED,
+        tk.Frame(footer, bg=theme.BORDER, height=1).pack(fill="x", pady=14)
+        label(footer, f"本地版   v{__version__}", size=8, fg=theme.SUBTLE,
               bg=theme.SIDEBAR).pack(anchor="w")
-        label(footer, "Ctrl+1~5 切换页面", size=8, fg=theme.SUBTLE,
-              bg=theme.SIDEBAR).pack(anchor="w", pady=(2, 0))
 
     def _build_topbar(self, parent) -> None:
-        bar = tk.Frame(parent, bg=theme.BG, padx=24, pady=18)
+        bar = tk.Frame(parent, bg=theme.BG, padx=22, pady=14)
         bar.pack(fill="x")
-        title_box = tk.Frame(bar, bg=theme.BG)
-        title_box.pack(side="left", fill="x", expand=True)
-        label(title_box, "", size=22, weight="bold",
-              textvariable=self.page_title_var).pack(anchor="w")
-        label(title_box, "", size=9, fg=theme.MUTED,
-              textvariable=self.page_subtitle_var).pack(anchor="w", pady=(3, 0))
-        actions = tk.Frame(bar, bg=theme.BG)
-        actions.pack(side="right")
-        self.top_status = Pill(actions, "提示模式", fg=theme.GREEN,
-                               bg=theme.SUCCESS_BG)
+        label(bar, "", size=17, weight="bold", textvariable=self.page_title_var).pack(side="left")
+        self.top_status = Pill(bar, "提示模式", fg=theme.GREEN, bg=theme.SUCCESS_BG)
         self.top_status.pack(side="right", padx=(10, 0))
-        jump = button(actions, "快速跳转  Ctrl+K", self._open_palette,
-                      kind="ghost", padx=11, pady=6, font_size=8)
-        jump.pack(side="right", padx=(0, 8))
+        jump = button(bar, "快速跳转    Ctrl + K", self._open_palette,
+                      kind="ghost", padx=11, pady=5, font_size=8)
+        jump.pack(side="right")
         Tooltip(jump, "搜索页面和常用动作（Ctrl+K）")
-        button(actions, "打开训练数据", lambda: self._show_page("training"),
-               kind="ghost", padx=12, pady=6).pack(side="right")
+        label(bar, "", size=9, fg=theme.MUTED,
+              textvariable=self.page_subtitle_var).pack(side="left", padx=18)
 
     def _build_statusbar(self, parent) -> None:
-        bar = tk.Frame(parent, bg=theme.BG_DEEP, padx=24, pady=8,
-                       highlightbackground=theme.BORDER_LIGHT,
-                       highlightthickness=1)
+        bar = tk.Frame(parent, bg=theme.BG_DEEP, padx=22, pady=6)
         bar.pack(fill="x", side="bottom")
-        tk.Label(bar, textvariable=self.status_var, bg=theme.BG_DEEP,
-                 fg=theme.MUTED, font=theme.font(8), anchor="w").pack(side="left")
         self.key_status = Pill(bar, f"热键 {self.toggle_key}", fg=theme.ACCENT,
                                bg=theme.ACCENT_DARK, padx=8, pady=2)
         self.key_status.pack(side="right")
+        tk.Label(bar, textvariable=self.status_var, bg=theme.BG_DEEP,
+                 fg=theme.MUTED, font=theme.font(8), anchor="w").pack(side="left", fill="x", expand=True)
 
     def _build_pages(self) -> None:
         for key, builder in (
@@ -591,7 +566,7 @@ class MainWindow:
         for nav_key, item in self._nav_items.items():
             item.set_active(nav_key == key)
         titles = {
-            "overview": ("总览", "练习节奏、轴、采集与模型控制，都从这里开始。"),
+            "overview": ("总览", "练习准备"),
             "team": ("阵容", "按 HUD 头像位配置队伍，支持自动识别或手动指定。"),
             "axis": ("轴编排", "导入自己的轴，检查每一步的动作、时间窗和可信度。"),
             "training": ("训练数据", "录制真人操作、检查样本分布、训练并加载实时策略。"),
@@ -623,67 +598,71 @@ class MainWindow:
         scroll.pack(fill="both", expand=True)
         self._page_scroll["overview"] = scroll
         body = scroll.inner
-        body.columnconfigure(0, weight=3)
-        body.columnconfigure(1, weight=2)
+        body.columnconfigure(0, weight=3, uniform="columns")
+        body.columnconfigure(1, weight=2, uniform="columns")
 
-        hero = Card(body, title="开始一次练习", subtitle="从右侧选择一条路线",
-                    padding=18, bg=theme.PANEL_2, border=theme.BORDER_LIGHT,
-                    accent=theme.ACCENT)
+        hero = Panorama(body, height=246)
         hero.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 14))
-        hero.body.columnconfigure(0, weight=1)
-        hero.body.columnconfigure(1, weight=0)
-        label(hero.body, "先确定阵容，再选择提示、自动打出或真人示范。",
-              size=13, weight="bold", bg=theme.PANEL_2).grid(
-            row=0, column=0, sticky="w")
-        label(hero.body,
-              "提示模式只显示下一步，不会向游戏发送按键；自动打出需要显式开启；"
-              "真人示范只读记录你本人的操作，适合给模型积累高质量样本。",
-              size=9, fg=theme.MUTED, bg=theme.PANEL_2, wraplength=390).grid(
-            row=1, column=0, sticky="w", pady=(5, 0))
-        hero_buttons = tk.Frame(hero.body, bg=theme.PANEL_2)
-        hero_buttons.grid(row=0, column=1, rowspan=2, sticky="e")
+        ink = hero.INK
+        controls = tk.Frame(hero, bg=ink)
+        controls.columnconfigure(0, weight=1)
+        hero.create_window(26, 0, anchor="w", window=controls, tags="controls")
+        self.start_source_var = tk.StringVar(self.root)
+        self.start_source_detail_var = tk.StringVar(self.root)
+        label(controls, "P R A C T I C E    /    练习", size=8, weight="bold",
+              fg=theme.CYAN, bg=ink).grid(row=0, column=0, sticky="w")
+        self.start_source_label = label(
+            controls, "", name="start_source", textvariable=self.start_source_var,
+            size=15, weight="bold", fg=theme.ACCENT, bg=ink, wraplength=402)
+        self.start_source_label.grid(row=1, column=0, sticky="w", pady=(6, 4))
+        source_detail = label(controls, "", name="start_source_detail", textvariable=self.start_source_detail_var,
+                       size=9, fg=theme.FG_SOFT, bg=ink, wraplength=402)
+        source_detail.grid(row=2, column=0, sticky="w")
+        hero_buttons = tk.Frame(controls, bg=ink)
+        hero_buttons.grid(row=3, column=0, sticky="w", pady=(16, 9))
         self.start_button = button(hero_buttons, "开始提示", self.start_session,
-                                   kind="primary", padx=24, pady=9, font_size=11)
-        self.start_button.pack(side="left", padx=(0, 8))
+                                   kind="primary", padx=24, pady=8, font_size=11)
+        self.start_button.pack(side="left", padx=(0, 10))
         self.overview_team_button = button(
             hero_buttons, "编辑阵容", lambda: self._show_page("team"),
             kind="secondary", padx=14, pady=9)
         self.overview_team_button.pack(side="left")
-        self.start_source_var = tk.StringVar(self.root)
-        self.start_source_detail_var = tk.StringVar(self.root)
-        self.start_source_label = label(
-            hero.body, "", name="start_source", textvariable=self.start_source_var,
-            size=10, weight="bold", fg=theme.ACCENT, bg=theme.PANEL_2, wraplength=625)
-        self.start_source_label.grid(row=2, column=0, columnspan=2, sticky="w", pady=(12, 0))
-        label(hero.body, "", name="start_source_detail", textvariable=self.start_source_detail_var,
-              size=9, fg=theme.MUTED, bg=theme.PANEL_2, wraplength=625).grid(
-                  row=3, column=0, columnspan=2, sticky="w", pady=(3, 0))
         self.overview_template_label = label(
-            hero.body, textvariable=self.template_status_var, size=9,
-            fg=theme.MUTED, bg=theme.PANEL_2, wraplength=620)
-        self.overview_template_label.grid(
-            row=4, column=0, columnspan=2, sticky="w", pady=(8, 0))
+            controls, textvariable=self.template_status_var, size=8,
+            fg=theme.MUTED, bg=ink, wraplength=402)
+        self.overview_template_label.grid(row=4, column=0, sticky="w")
 
+        def fit_controls(event):
+            if event.widget is hero:
+                width = max(330, min(520, int(event.width * .46) - 30))
+                for widget in (self.start_source_label, source_detail, self.overview_template_label):
+                    widget.configure(wraplength=width)
+                hero.coords("controls", 26, event.height // 2)
+            elif event.widget is controls:
+                hero.configure(height=max(246, event.height + 40))
+
+        hero.bind("<Configure>", fit_controls, add="+")
+        controls.bind("<Configure>", fit_controls)
         metrics = tk.Frame(body, bg=theme.BG)
         metrics.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(0, 14))
         for index in range(4):
-            metrics.columnconfigure(index, weight=1)
+            metrics.columnconfigure(index, weight=1, uniform="stat")
         self.team_metric = tk.StringVar(value="自动识别")
         self.steps_metric = tk.StringVar(value="—")
         self.duration_metric = tk.StringVar(value="—")
         self.data_metric = tk.StringVar(value="—")
         self._metric_cards = [
             MetricCard(metrics, "当前阵容", self.team_metric, "按头像位从上到下",
-                       accent=theme.CYAN, icon="♟"),
+                       accent=theme.CYAN, icon="team"),
             MetricCard(metrics, "循环步骤", self.steps_metric, "自动排轴或自定义轴",
-                       accent=theme.ACCENT, icon="⌁"),
+                       accent=theme.ACCENT, icon="axis"),
             MetricCard(metrics, "预计时长", self.duration_metric, "一轮循环的估算",
-                       accent=theme.GREEN, icon="◷"),
+                       accent=theme.GREEN, icon="clock"),
             MetricCard(metrics, "训练样本", self.data_metric, "真实示范与录制",
-                       accent=theme.PURPLE, icon="◉"),
+                       accent=theme.PURPLE, icon="training"),
         ]
         for index, card in enumerate(self._metric_cards):
-            card.grid(row=0, column=index, sticky="ew",
+            card.grid(row=0, column=index, sticky="nsew",
                       padx=((0, 8) if index == 0 else
                             (8, 0) if index == 3 else 4))
 
@@ -699,7 +678,7 @@ class MainWindow:
         self.overview_axis_list.pack(fill="x")
         self.overview_empty_hint = label(
             plan_card.body,
-            "还没有可练习的轴。先在阵容页选定队伍，或到轴编排页导入自定义轴。",
+            "也可以从轴编排页导入已有方案。",
             size=9, fg=theme.MUTED, bg=theme.PANEL, wraplength=390,
         )
         button(plan_card.body, "打开轴编排", lambda: self._show_page("axis"),
@@ -1284,7 +1263,7 @@ class MainWindow:
               "自动打出会向游戏窗口发送模拟按键，可能违反游戏用户协议，存在账号"
               "被警告或封禁的风险，后果自行承担。只在游戏窗口处于前台时发送；"
               "切窗会暂停。非管理员运行时会请求 UAC 提权。",
-              size=8, fg="#6e2222", bg=theme.DANGER_BG, wraplength=430).pack(
+              size=8, fg=theme.RED, bg=theme.DANGER_BG, wraplength=430).pack(
             anchor="w", pady=(4, 0))
 
         diagnostics = Card(body, title="运行诊断", subtitle="状态与快捷操作")
@@ -1434,8 +1413,6 @@ class MainWindow:
         for child in frame.winfo_children():
             child.destroy()
         if plan is None or not getattr(plan, "steps", None):
-            label(frame, "等待阵容或自定义轴。", size=9, fg=theme.MUTED,
-                  bg=theme.PANEL).pack(anchor="w")
             return
         for index, step in enumerate(plan.steps[:5], 1):
             line = tk.Frame(frame, bg=theme.PANEL)
@@ -1818,8 +1795,8 @@ class MainWindow:
             self.key_row.pack(fill="x", pady=(12, 0))
             self.risk_frame.pack(fill="x", pady=(12, 0))
             self.start_button.configure(text="开始自动打出", bg=theme.ORANGE,
-                                        activebackground="#99501f",
-                                        fg="#ffffff", activeforeground="#ffffff")
+                                        activebackground="#ffd09d",
+                                        fg=theme.ACCENT_TEXT, activeforeground=theme.ACCENT_TEXT)
             self.top_status.configure(text="自动打出", fg=theme.ORANGE,
                                       bg=theme.WARNING_BG)
         else:
@@ -1901,8 +1878,8 @@ class MainWindow:
     def _center(self) -> None:
         try:
             self.root.update_idletasks()
-            w = max(1080, self.root.winfo_reqwidth())
-            h = max(720, self.root.winfo_reqheight())
+            w = max(1080, min(1340, self.root.winfo_screenwidth() - 80))
+            h = max(720, min(880, self.root.winfo_screenheight() - 100))
             x = max(10, (self.root.winfo_screenwidth() - w) // 2)
             y = max(10, (self.root.winfo_screenheight() - h - 48) // 2)
             self.root.geometry(f"{w}x{h}+{x}+{y}")
@@ -1952,7 +1929,7 @@ class MainWindow:
                     return
                 # Two soft breaths are enough to notice without distracting.
                 strength = abs(math.sin(t * math.pi * 2))
-                bg = "#e9c5c5" if strength > 0.5 else theme.DANGER_BG
+                bg = "#623345" if strength > 0.5 else theme.DANGER_BG
                 self.top_status.configure(bg=bg)
                 self._status_animation_after_id = self.root.after(40, animate)
             except tk.TclError:

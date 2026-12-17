@@ -14,10 +14,11 @@ from tkinter import ttk
 from typing import Callable
 
 from wwguide.ui import theme
+from wwguide.ui.art import Glyph
 
 
 class Card(tk.Frame):
-    """A layered silver panel with a bright bevel and optional heading."""
+    """Quiet surface with a compact section heading."""
 
     def __init__(
         self,
@@ -34,20 +35,17 @@ class Card(tk.Frame):
         self.bg = bg
         self.surface = tk.Frame(self, bg=bg, bd=0)
         self.surface.pack(fill="both", expand=True, padx=1, pady=1)
-        tk.Frame(self.surface, bg=theme.HIGHLIGHT, height=1).pack(fill="x")
-        content = tk.Frame(self.surface, bg=bg, padx=padding, pady=padding)
+        content = tk.Frame(self.surface, bg=bg, padx=padding, pady=max(6, padding - 2))
         content.pack(fill="both", expand=True)
         self.content = content
         self.body = tk.Frame(content, bg=bg)
         if title:
             head = tk.Frame(content, bg=bg)
-            head.pack(fill="x", pady=(0, 10))
+            head.pack(fill="x", pady=(0, 12))
             if accent:
-                rail = tk.Frame(head, bg=accent, width=3, height=20,
-                                highlightbackground=theme.HIGHLIGHT,
-                                highlightthickness=1)
-                rail.pack(
-                    side="left", padx=(0, 8))
+                self.marker = tk.Canvas(head, width=13, height=14, highlightthickness=0, bg=bg)
+                self.marker.create_polygon(0, 7, 5, 1, 10, 7, 5, 13, fill=accent)
+                self.marker.pack(side="left", padx=(0, 6))
             tk.Label(
                 head,
                 text=title,
@@ -65,8 +63,6 @@ class Card(tk.Frame):
                     font=theme.font(8),
                     anchor="w",
                 ).pack(side="left", padx=(10, 0))
-            tk.Frame(content, bg=theme.BORDER, height=1).pack(
-                fill="x", pady=(0, 10))
         self.body.pack(fill="both", expand=True)
 
 
@@ -111,18 +107,14 @@ class MetricCard(Card):
         accent: str = theme.ACCENT,
         icon: str = "◈",
     ) -> None:
-        super().__init__(parent, padding=14)
+        super().__init__(parent, padding=13)
         self.value_var = value_var
         self.display_var = tk.StringVar(value=value_var.get())
         self._displayed = value_var.get()
         self._metric_after_id = None
         top = tk.Frame(self.body, bg=self.bg)
         top.pack(fill="x")
-        tk.Label(
-            top, text=icon, bg=theme.PANEL_2, fg=accent,
-            font=theme.font(12, "bold"), width=3, pady=2,
-            highlightbackground=theme.BORDER, highlightthickness=1,
-        ).pack(side="left")
+        Glyph(top, icon, fg=accent, bg=self.bg, size=18).pack(side="left")
         tk.Label(
             top, text=label, bg=self.bg, fg=theme.MUTED, font=theme.font(8)
         ).pack(side="left", padx=(6, 0))
@@ -131,7 +123,8 @@ class MetricCard(Card):
             textvariable=self.display_var,
             bg=self.bg,
             fg=theme.FG,
-            font=theme.font(19, "bold"),
+            font=theme.font(12 if icon == "team" else 17, "bold"),
+            wraplength=182 if icon == "team" else 0, justify="left",
             anchor="w",
         ).pack(fill="x", pady=(7, 0))
         if hint:
@@ -362,7 +355,7 @@ class SkeletonOverlay(tk.Frame):
     def _pulse(self) -> None:
         try:
             current = self.cget("bg")
-            self.configure(bg="#e6edf4" if current == self.bg else self.bg)
+            self.configure(bg=theme.PANEL_2 if current == self.bg else self.bg)
             self._after_id = self.after(110, self._pulse)
         except tk.TclError:
             self._after_id = None
@@ -749,18 +742,15 @@ class NavItem(tk.Frame):
         self.active = False
         self.indicator = tk.Frame(self, bg=bg, width=3)
         self.indicator.pack(side="left", fill="y")
-        self.icon = tk.Label(
-            self, text=icon, bg=bg, fg=theme.MUTED, font=theme.font(12),
-            width=3,
-        )
-        self.icon.pack(side="left", padx=(8, 4), pady=8)
+        self.icon = Glyph(self, icon, bg=bg, fg=theme.MUTED, size=22)
+        self.icon.pack(side="left", padx=(14, 13), pady=15)
         text_box = tk.Frame(self, bg=bg)
         text_box.pack(side="left", fill="x", expand=True)
         self.label = tk.Label(
             text_box, text=label, bg=bg, fg=theme.FG_SOFT,
             font=theme.font(10, "bold"), anchor="w",
         )
-        self.label.pack(fill="x", pady=(7, 0))
+        self.label.pack(fill="x", pady=(7, 0) if hint else 0)
         if hint:
             self.hint = tk.Label(
                 text_box, text=hint, bg=bg, fg=theme.SUBTLE,
@@ -835,18 +825,19 @@ class NavItem(tk.Frame):
                         grandchild.configure(bg=bg)
         if hasattr(self, "hint"):
             self.hint.configure(bg=bg)
-        self.icon.configure(fg=fg if bg != theme.PANEL_2 else theme.ACCENT)
+        self.label.configure(fg=fg)
+        self.icon.tint(fg if bg != theme.PANEL_2 else theme.ACCENT)
 
     def set_active(self, active: bool) -> None:
         self.active = active
         if active:
-            self._paint(theme.NAV_ACTIVE, theme.FG)
+            self._paint(theme.NAV_ACTIVE, theme.ACCENT)
             self.indicator.configure(bg=theme.ACCENT)
-            self.icon.configure(fg=theme.ACCENT)
+            self.icon.tint(theme.ACCENT)
         else:
             self._paint(self.bg, theme.FG_SOFT)
             self.indicator.configure(bg=self.bg)
-            self.icon.configure(fg=theme.MUTED)
+            self.icon.tint(theme.MUTED)
 
 
 class Switch(tk.Frame):
@@ -924,14 +915,14 @@ class Switch(tk.Frame):
         on = bool(self.variable.get())
         focused = self.focus_get() is self.canvas
         if self._state == "disabled":
-            track = "#c7d0da"
-            knob = "#eef2f6"
+            track = theme.PANEL_3
+            knob = theme.MUTED
         elif on:
             track = theme.ACCENT
             knob = theme.ACCENT_TEXT
         else:
-            track = "#9aa9b8"
-            knob = "#f8fafc"
+            track = theme.BORDER_LIGHT
+            knob = theme.FG_SOFT
         self.canvas.create_oval(2, 4, 22, 22, fill=theme.SHADOW, outline="")
         self.canvas.create_oval(25, 4, 45, 22, fill=theme.SHADOW, outline="")
         self.canvas.create_rectangle(12, 4, 35, 22, fill=theme.SHADOW, outline="")
@@ -942,7 +933,7 @@ class Switch(tk.Frame):
             self.canvas.create_rectangle(
                 1, 1, 45, 23, outline=theme.FOCUS_RING, width=1)
         x = 12 + 23 * self._knob
-        self.canvas.create_oval(x - 8, 6, x + 6, 20, fill="#778696", outline="")
+        self.canvas.create_oval(x - 8, 6, x + 6, 20, fill=theme.SHADOW, outline="")
         self.canvas.create_oval(x - 7, 5, x + 7, 19, fill=knob, outline="")
 
     def configure(self, **kwargs):
@@ -973,12 +964,12 @@ def button(
     palette = {
         "primary": (theme.ACCENT, theme.ACCENT_TEXT,
                     theme.ACCENT_HOVER, theme.ACCENT_TEXT),
-        "auto": ("#b5652e", "#ffffff", "#99501f", "#ffffff"),
-        "secondary": ("#e2e9f0", theme.FG, "#ccd7e3", theme.FG),
-        "ghost": (theme.PANEL_2, theme.FG_SOFT, "#d4dee8", theme.FG),
-        "danger": ("#f0d6d6", "#8e2222", "#e2bcbc", "#6e1717"),
-        "cyan": ("#d8e9f2", "#185a75", "#c3dce9", "#10465c"),
-        "purple": ("#e2dff0", "#4d3f7e", "#d0cae6", "#3d3168"),
+        "auto": (theme.ORANGE, theme.ACCENT_TEXT, "#ffd09d", theme.ACCENT_TEXT),
+        "secondary": (theme.PANEL_3, theme.FG, theme.BORDER_LIGHT, theme.FG),
+        "ghost": (theme.PANEL_2, theme.FG_SOFT, theme.PANEL_3, theme.FG),
+        "danger": (theme.DANGER_BG, theme.RED, "#612e34", theme.FG),
+        "cyan": (theme.INFO_BG, theme.CYAN, "#214955", theme.FG),
+        "purple": ("#2b2c44", theme.PURPLE, "#41405e", theme.FG),
     }
     bg, fg, active_bg, active_fg = palette.get(kind, palette["secondary"])
     widget = tk.Button(
@@ -1000,17 +991,20 @@ def button(
         cursor="hand2",
         takefocus=1,
     )
-    normal_bg, hover_bg = bg, active_bg
+    normal_bg = bg
 
     def on_enter(_event=None) -> None:
+        nonlocal normal_bg
         try:
-            widget.configure(bg=hover_bg)
+            normal_bg = widget.cget("bg")
+            widget.configure(bg=widget.cget("activebackground"))
         except tk.TclError:
             pass
 
     def on_leave(_event=None) -> None:
         try:
-            widget.configure(bg=normal_bg)
+            if widget.cget("bg") == widget.cget("activebackground"):
+                widget.configure(bg=normal_bg)
         except tk.TclError:
             pass
 
@@ -1058,7 +1052,7 @@ def entry(parent, textvariable, *, width: int = 18) -> tk.Entry:
         bg=theme.FIELD,
         fg=theme.FG,
         insertbackground=theme.FG,
-        relief="sunken",
+        relief="flat",
         bd=1,
         highlightthickness=1,
         highlightbackground=theme.BORDER,
