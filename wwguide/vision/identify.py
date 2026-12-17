@@ -35,7 +35,11 @@ def load_templates(templates_dir: Path) -> list[tuple[str, np.ndarray]]:
         return []
     loaded: list[tuple[str, np.ndarray]] = []
     for path in sorted(templates_dir.glob("char_*.png")):
-        image = read_image(path)
+        try:
+            image = read_image(path)
+        except cv2.error:
+            # The decoder can raise on malformed input, including an empty file.
+            image = None
         if image is None:
             print(f"[模板] 读不到 {path.name}", file=sys.stderr)
             continue

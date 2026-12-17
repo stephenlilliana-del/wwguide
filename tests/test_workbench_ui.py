@@ -30,6 +30,132 @@ def _mapped(widget) -> bool:
     return bool(widget.winfo_manager()) and widget.winfo_ismapped()
 
 
+def _wait_for_template_status(window):
+    deadline = time.monotonic() + 3.0
+    while window._template_poll_after_id is not None and time.monotonic() < deadline:
+        window.root.update()
+        time.sleep(0.01)
+    assert window._template_poll_after_id is None
+
+
+def _write_template(path):
+    import numpy as np
+
+    from wwguide.vision.image_io import write_image
+
+    portrait = np.zeros((16, 16, 3), dtype=np.uint8)
+    portrait[:8, :8] = (230, 140, 50)
+    assert write_image(path, portrait)
+
+
+@pytest.mark.parametrize("scenario, expected", [
+    ("clean", "没有可用的头像模板"),
+    ("invalid", "没有可用的头像模板"),
+    ("partial", "头像模板部分覆盖 · 1/3 类头像可用"),
+    ("ready", "头像模板可用 · 已覆盖角色库 3 类头像"),
+])
+def test_template_guide_uses_current_copy(window, tmp_path, monkeypatch, scenario, expected):
+    import numpy as np
+
+    from wwguide import app
+    from wwguide.roster.loader import Roster
+    from wwguide.vision.image_io import write_image
+
+    app_data = tmp_path / "干净副本" / "data"
+    monkeypatch.setattr(app, "DATA", app_data)
+    chars = [window.roster.get(cid) for cid in ("jinhsi", "sanhua", "rover-aero", "rover-havoc")]
+    window.roster = Roster(chars={char.id: char for char in chars})
+    folder = app_data / "templates"
+    if scenario != "clean":
+        folder.mkdir(parents=True)
+        (folder / "char_sanhua.png").write_bytes(b"")
+        (folder / "char_sanhua_off.png").write_text("not a PNG", encoding="ascii")
+        _write_template(folder / "char_unknown.png")
+        _write_template(folder / "unrelated.png")
+        assert write_image(folder / "char_jinhsi.png", np.zeros((16, 16, 3), dtype=np.uint8))
+    if scenario in ("partial", "ready"):
+        _write_template(folder / "char_jinhsi_off.png")
+    if scenario == "ready":
+        _write_template(folder / "char_sanhua.png")
+        _write_template(folder / "char_rover-aero.png")
+
+    _wait_for_template_status(window)
+    window._show_page("team")
+    window.template_refresh_button.invoke()
+    _wait_for_template_status(window)
+    assert expected in window.template_status_var.get()
+    assert expected in window.team_template_label.cget("text")
+    assert expected in window.overview_template_label.cget("text")
+    assert window.overview_team_button.cget("text") == (
+        "编辑阵容" if scenario == "ready" else "手动选阵容")
+    assert folder.exists() == (scenario != "clean")
+
+
+def test_template_fallback_and_return_preserve_workbench_choices(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    from wwguide import app
+    from wwguide.custom_axis import new_axis
+    from wwguide.ui import main_window as ui
+
+    monkeypatch.setattr(app, "DATA", tmp_path)
+    roster = load_roster(ROOT / "data" / "roster")
+    try:
+        main = MainWindow(roster)
+    except tk.TclError as exc:
+        pytest.skip(f"Tk unavailable: {exc}")
+    try:
+        _wait_for_template_status(main)
+        assert main.mode_var.get() == "auto"
+        assert all(var.get() == ui.EMPTY_CHOICE for var in main.team_vars)
+        assert not main.auto_var.get()
+        main.overview_team_button.invoke()
+        main.root.geometry("1080x720+30+30")
+        main.root.update()
+        assert main._current_page == "team"
+        assert main.mode_var.get() == "manual"
+        assert all(_mapped(combo) and combo.instate(["readonly"])
+                   for combo in main.combos)
+        assert all(var.get() == ui.EMPTY_CHOICE for var in main.team_vars)
+        for widget in [main.team_template_label, main.template_refresh_button,
+                       *main.combos, main.template_guide_label]:
+            canvas = main._page_scroll["team"].canvas
+            right = widget.winfo_rootx() + widget.winfo_width() - canvas.winfo_rootx()
+            assert right <= canvas.winfo_width(), widget
+        assert "F9" in main.template_guide_label.cget("text")
+        assert "切回「自动识别阵容」" in main.template_guide_label.cget("text")
+
+        main.combos[0].set(ui.choice_for(roster.get("jinhsi")))
+        main.combos[0].event_generate("<<ComboboxSelected>>")
+        starts = []
+
+        def fake_app(team_ids, **kwargs):
+            starts.append((team_ids, kwargs))
+            return SimpleNamespace(auto_input_enabled=False)
+
+        monkeypatch.setattr(ui, "App", fake_app)
+        main.start_button.invoke()
+        assert starts[-1][0] == ["jinhsi"]
+        assert starts[-1][1]["auto_input"] is False
+        _write_template(tmp_path / "templates" / "char_jinhsi_off.png")
+        main._on_session_stop()
+        _wait_for_template_status(main)
+        assert "头像模板部分覆盖" in main.template_status_var.get()
+        assert main.mode_var.get() == "manual"
+        assert main.selected_team() == ["jinhsi"]
+
+        axis = new_axis("保留的自定义轴", ["sanhua"], roster=roster)
+        main._apply_axis_to_ui(axis, "existing.json")
+        main.mode_var.set("auto")
+        main._on_mode_change()
+        main.overview_team_button.invoke()
+        assert main.selected_team() == ["jinhsi"]
+        assert main.axis is axis and main.axis_file == "existing.json"
+        assert not main.auto_var.get()
+    finally:
+        main.quit_app()
+
+
 def test_workbench_has_five_pages_and_switches_titles(window):
     assert set(window._pages) == {
         "overview", "team", "axis", "training", "settings"}
