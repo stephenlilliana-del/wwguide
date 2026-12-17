@@ -349,7 +349,8 @@ class App:
                  rl_demo: str | None = None,
                  rl_model: str | None = None,
                  rl_min_confidence: float = 0.65,
-                 axis_file: str | None = None, trial_seconds: int | None = None):
+                 axis_file: str | None = None, trial_seconds: int | None = None,
+                 *, team_slots: list[int] | None = None):
         self.roster = load_roster(DATA / "roster")
         for error in self.roster.errors:
             print(f"[角色库] {error}", file=sys.stderr)
@@ -379,6 +380,7 @@ class App:
             self._custom_axis = validate_playable_axis(axes[0], self.roster)
             team_ids = list(self._custom_axis.team)
         self.team_ids = team_ids
+        self._manual_team_slots = list(team_slots) if team_slots is not None else None
         self.frame_path = frame_path
         self.region = region
         self.capture = None
@@ -695,8 +697,8 @@ class App:
     def _save_templates(self, out_dir: Path | None = None) -> None:
         """把当前画面的头像存成识别模板（F9）。
 
-        新用户没有模板时，先用 --team 手动指定阵容跑起来，再按 F9 存模板，
-        之后 F5 重新识别就能自动认出这支队伍。
+        没有模板时可先按头像位手动指定阵容，进入战斗后按 F9 保存。
+        返回工作台并切换到自动识别，再用保存的模板识别。
         """
         if not self.plan or self._last_frame is None or self._layout is None:
             self.overlay.show_message(
@@ -722,7 +724,6 @@ class App:
             write_image(out_dir / name, patch)
             written.append(name)
         if written:
-            # 头像位是按 --team 的顺序推出来的，写清楚免得存错格子
             mapping = "、".join(
                 f"头像位 {self.plan.slot_of(cid) + 1}={cid}"
                 for cid in self.plan.team if self.plan.slot_of(cid) >= 0)
@@ -795,6 +796,8 @@ class App:
 
     def _start_with_team(self, team_ids: list[str],
                          slots: list[int] | None = None) -> None:
+        if slots is None:
+            slots = getattr(self, "_manual_team_slots", None)
         session = getattr(self, "_combat_session", None)
         self.engine = None
         self.plan = None
@@ -1760,6 +1763,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--team",
                         help="手动指定阵容，逗号分隔，按 HUD 头像位从上到下写"
                              "（角色 id 或中文名）")
+    parser.add_argument("--team-slots", help=argparse.SUPPRESS)
     parser.add_argument("--plan-only", metavar="TEAM",
                         help="只打印轴文本，不启动界面")
     parser.add_argument("--identify", metavar="IMAGE",
@@ -1816,6 +1820,16 @@ def main(argv: list[str] | None = None) -> int:
         return print_plan(resolve_team(args.plan_only, roster), roster)
 
     team = resolve_team(args.team, roster) if args.team is not None else None
+    team_slots = None
+    if args.team_slots is not None:
+        try:
+            team_slots = [int(part) - 1 for part in args.team_slots.split(",")]
+        except ValueError:
+            parser.error("--team-slots 需要以逗号分隔的头像位编号（1 至 3）")
+        if (team is None or len(team_slots) != len(team)
+                or len(set(team_slots)) != len(team_slots)
+                or any(not 0 <= slot < 3 for slot in team_slots)):
+            parser.error("--team-slots 必须与 --team 一一对应，使用互不重复的头像位编号（1 至 3）")
     if _TK_ERROR is not None:
         print(f"开不了界面：{_TK_ERROR}\n{tkinter_hint()}", file=sys.stderr)
         return 1
@@ -1829,7 +1843,8 @@ def main(argv: list[str] | None = None) -> int:
                rl_demo=args.rl_demo,
                rl_model=args.rl_model,
                rl_min_confidence=args.rl_min_confidence,
-               axis_file=args.axis, trial_seconds=args.trial_seconds).run()
+               axis_file=args.axis, trial_seconds=args.trial_seconds,
+               team_slots=team_slots).run()
     return 0
 
 
