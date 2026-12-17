@@ -11,6 +11,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from tests.test_party_identity_session import ORIGINAL, SWAPPED, battle  # noqa: E402
 from wwguide import app as app_module  # noqa: E402
 from wwguide import deps  # noqa: E402
 from wwguide.app import (App, app_root, ensure_streams, parse_region,  # noqa: E402
@@ -151,6 +152,128 @@ def test_rescan_keeps_manual_team(roster):
     fake._rescan()
     assert fake.engine is not None
     assert not fake._failed
+
+
+def test_auto_party_status_offers_manual_selection_before_first_capture(monkeypatch):
+    messages, party = [], []
+    overlay = SimpleNamespace(
+        show_message=lambda *values: messages.append(values),
+        set_party_status=lambda *values: party.append(values), destroy=lambda: None)
+    root = SimpleNamespace(bind_all=lambda *_: None, unbind_all=lambda *_: None,
+                           after=lambda *_: "tick", after_cancel=lambda *_: None)
+    capture = SimpleNamespace(grab=lambda: pytest.fail("启动提示前不应抓帧"), close=lambda: None)
+    templates = iter([[], [("jinhsi", object())], []])
+    monkeypatch.setattr(app_module, "ScreenCapture", lambda **_: capture)
+    monkeypatch.setattr(app_module, "Overlay", lambda *_, **__: overlay)
+    monkeypatch.setattr(App, "_load_templates", lambda _: next(templates))
+
+    with monkeypatch.context() as no_console:
+        no_console.setattr(sys, "stdout", None)
+        no_console.setattr(sys, "stderr", None)
+        app = App(None, root=root)
+
+    try:
+        assert "头像模板" in messages[-1][0] and "返回工作台" in messages[-1][1]
+        assert party[-1] == ("头像位 · 自动识别 · 无可用头像模板 · 按 Esc 返回工作台手动指定",
+                             ("等待确认",) * 3)
+        app._rescan()
+        assert messages[-1][0] == "重新识别阵容中…"
+        assert party[-1] == ("头像位 · 自动识别 · 重新识别中", ("等待确认",) * 3)
+        app._rescan()
+        assert "无可用头像模板" in party[-1][0]
+    finally:
+        app.stop()
+
+
+def test_auto_party_status_clears_partial_results_then_shows_sparse_slots(monkeypatch, roster):
+    from wwguide.vision.state import GameState
+
+    state = GameState(current_index=0)
+    party, steps = [], []
+    templates = [("jinhsi", object())]
+    fake = _fake_app(
+        roster, _templates=templates, _load_templates=lambda: templates,
+        _trace_write=lambda *_, **__: None,
+        _identify_team=lambda *args: (["jinhsi"], [0]))
+    fake.overlay.set_party_status = lambda *values: party.append(values)
+    fake.overlay.set_step = lambda **values: steps.append(values)
+    monkeypatch.setattr(app_module, "read_frame", lambda *_, **__: state)
+    monkeypatch.setattr(app_module, "has_detector", lambda _: False)
+    monkeypatch.setattr(app_module, "unidentified_slot_evidence",
+                        lambda *args: {2: "numeric_plaque"} if args[2] == [0] else {})
+    monkeypatch.setattr(app_module, "refine_occupied_party", lambda *args: None)
+
+    fake._process(None, None)
+    assert fake.engine is None
+    assert party[-1] == ("头像位 · 自动识别 · 身份待确认", ("今汐", "等待确认", "等待确认"))
+    state.hud_visible = False
+    fake._process(None, None)
+    assert party[-1] == ("头像位 · 自动识别 · 等待战斗画面", ("等待确认",) * 3)
+    state.hud_visible = True
+    fake._identify_team = lambda *args: None
+    fake._process(None, None)
+    assert party[-1] == ("头像位 · 自动识别 · 未匹配到头像", ("等待确认",) * 3)
+    fake._identify_team = lambda *args: (["sanhua", "jinhsi"], [2, 0])
+    fake._process(None, None)
+    assert party[-1] == ("头像位 · 自动识别 · 已识别", ("今汐", "等待确认", "散华"))
+    assert fake.engine is not None
+    fake._process(None, None)
+    assert steps[-1]["step_text"] and party[-1][1][2] == "散华"
+    fake._rescan()
+    assert party[-1] == ("头像位 · 自动识别 · 重新识别中", ("等待确认",) * 3)
+
+
+def test_manual_and_custom_axis_party_status_use_declared_slots(roster):
+    from wwguide.custom_axis import AxisStep, CustomAxis
+
+    party = []
+    fake = _fake_app(roster, team_ids=["sanhua", "jinhsi"])
+    fake.overlay.set_party_status = lambda *values: party.append(values)
+    fake._start_with_team(fake.team_ids)
+    assert party[-1] == ("头像位 · 手动指定 · 已指定", ("散华", "今汐", "未配置"))
+
+    axis = CustomAxis("稀疏头像位", ["sanhua", "jinhsi"],
+                      [AxisStep("1", "sanhua", 2, "skill", "e", 0.05)], slots=[2, 0])
+    App._apply_custom_axis(fake, axis)
+    assert party[-1] == ("头像位 · 自定义轴 · 已载入", ("今汐", "未配置", "散华"))
+
+
+@pytest.mark.parametrize("live_policy", [False, True])
+def test_party_status_clears_on_pause_review_and_conflict_then_rebinds(battle, live_policy):
+    app, session, read = battle.app, battle.session, battle.read
+    party = []
+    app.overlay.set_party_status = lambda *values: party.append(values)
+    app._using_live_model = live_policy
+    if live_policy:
+        session.set_external_control(True)
+    first = tuple(app.roster.display_name(ORIGINAL[slot]) if slot in ORIGINAL
+                  else "等待确认" for slot in range(3))
+    waiting = ("等待确认",) * 3
+    app._start_with_team(list(ORIGINAL.values()), list(ORIGINAL))
+    read(ORIGINAL)
+    assert party[-1] == ("头像位 · 自动识别 · 已识别", first)
+
+    app._toggle_auto()
+    assert party[-1] == ("头像位 · 自动识别 · 已暂停", waiting)
+    app._toggle_auto()
+    assert party[-1] == ("头像位 · 自动识别 · 等待战斗画面", waiting)
+    read(ORIGINAL)
+    assert party[-1][1] == first
+    read(SWAPPED)
+    assert party[-1] == ("头像位 · 自动识别 · 复核中", waiting)
+    read(ORIGINAL, advance=0.20)
+    assert party[-1] == ("头像位 · 自动识别 · 已识别", first)
+
+    read(SWAPPED)
+    read(SWAPPED, advance=0.20)
+    assert party[-1] == ("头像位 · 自动识别 · 阵容冲突", waiting)
+    assert app.plan is None and not session.active
+    app._rescan()
+    assert party[-1] == ("头像位 · 自动识别 · 重新识别中", waiting)
+    read(SWAPPED)
+    assert not session.active
+    assert party[-1] == ("头像位 · 自动识别 · 已识别", (first[2], first[1], first[0]))
+    assert all(event == ("release_all",) for event in battle.sender.events)
 
 
 def test_failed_manual_team_skips_visual_work(roster):
