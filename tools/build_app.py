@@ -3,6 +3,7 @@
 用法：
     pip install pyinstaller
     python tools/build_app.py
+    发布验收环境见 docs/RELEASE_INTEGRITY.md。
 
 产物：dist/鸣潮手搓练习辅助/鸣潮手搓练习辅助.exe
       角色库和头像模板放在 exe 旁边的 data/ 里，可以直接改、按 F9 存的新模板也写在这里。
@@ -16,6 +17,7 @@ import importlib.metadata
 import json
 import os
 import platform
+import re
 import shutil
 import stat
 import subprocess
@@ -35,6 +37,8 @@ else:  # python tools/build_app.py
 ROOT = Path(__file__).resolve().parents[1]
 APP_NAME = "鸣潮手搓练习辅助"
 ICON = ROOT / "assets" / "wwguide.ico"
+BUILD_REQUIREMENTS = "requirements-build-windows-x64.txt"
+BUILD_PYTHON = "3.11.18"
 
 # Tcl/Tk 8.6 gallery assets verified against the PyInstaller collection source.
 TK_GALLERY_SHA256 = {
@@ -224,8 +228,8 @@ def git_source(root: Path, *, staging: Path | None = None) -> tuple[str | None, 
             stderr=subprocess.DEVNULL, timeout=15)
         if not changes:
             # Local ignore rules must not hide files the build will read or distribute.
-            inputs = (*ROOT_DOCS, *(f"docs/{name}" for name in RELEASE_DOCS), "assets/wwguide.ico",
-                      "data/roster/SCHEMA.md", "data/templates/README.md", ":(glob)data/roster/*.json",
+            inputs = (*ROOT_DOCS, *(f"docs/{name}" for name in RELEASE_DOCS), BUILD_REQUIREMENTS,
+                      "assets/wwguide.ico", "data/roster/SCHEMA.md", "data/templates/README.md", ":(glob)data/roster/*.json",
                       ":(glob)wwguide/**/*.py")
             changes = subprocess.check_output(
                 [*git, "ls-files", "--others", "--ignored", "--exclude-standard", "--", *inputs, *excluded],
@@ -235,15 +239,56 @@ def git_source(root: Path, *, staging: Path | None = None) -> tuple[str | None, 
     return commit, "dirty" if changes else "clean"
 
 
+def verify_build_environment(root: Path) -> dict[str, str]:
+    """Check the isolated interpreter and the exact set from the wheel lock."""
+    if (sys.platform != "win32" or platform.machine().upper() != "AMD64" or sys.maxsize <= 2**32
+            or platform.python_implementation() != "CPython" or platform.python_version() != BUILD_PYTHON):
+        raise ValueError(f"需要 Windows x64 CPython {BUILD_PYTHON}。")
+    if sys.prefix == sys.base_prefix:
+        raise ValueError("需要独立的构建虚拟环境。")
+
+    pinned = {}
+    for raw in (root / BUILD_REQUIREMENTS).read_text(encoding="utf-8").splitlines():
+        line = raw.partition("#")[0].strip()
+        if not line:
+            continue
+        match = re.fullmatch(r"([a-z0-9-]+)==(\S+)\s+--hash=sha256:[0-9a-f]{64}", line)
+        if not match or match[1] in pinned:
+            raise ValueError(f"依赖锁定文件含无效或重复条目：{line}")
+        pinned[match[1]] = match[2]
+    if not {"pyinstaller", *DEPENDENCIES} <= pinned.keys():
+        raise ValueError("依赖锁定文件缺少构建所需的版本。")
+
+    installed = {}
+    for dist in importlib.metadata.distributions():
+        name = re.sub(r"[-_.]+", "-", dist.metadata.get("Name", "").lower())
+        if not name or name in installed:
+            raise ValueError("构建虚拟环境含无效或重复的依赖元数据。")
+        installed[name] = dist.version
+    mismatches = [f"{name}：需要 {version}，检测到 {installed.get(name, '未安装')}"
+                  for name, version in pinned.items() if installed.get(name) != version]
+    extras = sorted(installed.keys() - pinned.keys())
+    if extras:
+        mismatches.append("锁定列表之外的依赖：" + ", ".join(extras))
+    if mismatches:
+        raise ValueError("\n".join(mismatches))
+    return installed
+
+
 def write_build_info(staged: Path, *, include_local_assets: bool, pyinstaller_version: str,
-                     source_commit: str | None, source_status: str) -> None:
+                     source_commit: str | None, source_status: str,
+                     verified_environment: dict[str, str] | None = None) -> None:
     exe_name = f"{APP_NAME}.exe"
-    dependency_versions = {}
-    for package in DEPENDENCIES:
-        try:
-            dependency_versions[package] = importlib.metadata.version(package)
-        except importlib.metadata.PackageNotFoundError:
-            dependency_versions[package] = "not installed"
+    if verified_environment is None:
+        dependency_versions = {}
+        for package in DEPENDENCIES:
+            try:
+                dependency_versions[package] = importlib.metadata.version(package)
+            except importlib.metadata.PackageNotFoundError:
+                dependency_versions[package] = "not installed"
+    else:
+        dependency_versions = {name: version for name, version in sorted(verified_environment.items())
+                               if name != "pyinstaller"}
     info = {
         "schema": BUILD_SCHEMA,
         "source_commit": source_commit,
@@ -281,11 +326,6 @@ def build(output_root: Path | None = None, *, include_local_assets: bool = False
     if dist.exists() or dist.is_symlink():
         print(f"保留现有程序及用户数据：{dist}。请通过 --output-dir 指定新的输出目录。")
         return 1
-    try:
-        import PyInstaller
-    except ImportError:
-        print("缺少 PyInstaller：pip install pyinstaller")
-        return 1
     if not ICON.exists():
         print(f"找不到图标: {ICON}")
         return 1
@@ -300,6 +340,19 @@ def build(output_root: Path | None = None, *, include_local_assets: bool = False
     if verify and source_status != "clean":
         print(f"构建来源未验证（{source_status}）。请从干净的 Git 工作区运行 --verify。")
         return 1
+    verified_environment = None
+    if verify:
+        try:
+            verified_environment = verify_build_environment(ROOT)
+        except (OSError, ValueError) as exc:
+            print(f"构建环境验收失败：{exc}\n安装步骤见 docs/RELEASE_INTEGRITY.md。")
+            return 1
+    try:
+        import PyInstaller
+    except ImportError:
+        print("缺少 PyInstaller：pip install pyinstaller")
+        return 1
+    python = [sys.executable, "-E", "-s"] if verify else [sys.executable]
     output_root.mkdir(parents=True, exist_ok=True)
     # Build privately on the destination volume before making the complete
     # bundle visible. PyInstaller must never clean an installed application.
@@ -307,7 +360,7 @@ def build(output_root: Path | None = None, *, include_local_assets: bool = False
         work = Path(folder)
         stage_root = work / "out"
         cmd = [
-            sys.executable, "-m", "PyInstaller",
+            *python, "-m", "PyInstaller",
             "--distpath", str(stage_root),
             "--workpath", str(work),
             str(ROOT / "tools" / "windows.spec"),
@@ -335,7 +388,8 @@ def build(output_root: Path | None = None, *, include_local_assets: bool = False
                 return 1
             write_build_info(staged, include_local_assets=include_local_assets,
                              pyinstaller_version=str(getattr(PyInstaller, "__version__", "unknown")),
-                             source_commit=source_commit, source_status=source_status)
+                             source_commit=source_commit, source_status=source_status,
+                             verified_environment=verified_environment)
         except (OSError, ValueError) as exc:
             print(f"无法完成分发文件与构建记录：{exc}")
             return 1
@@ -344,7 +398,7 @@ def build(output_root: Path | None = None, *, include_local_assets: bool = False
         if verify:
             print("发布前离线验收…", flush=True)
             checked = subprocess.run(
-                [sys.executable, "-m", "tools.check_release",
+                [*python, "-m", "tools.check_release",
                  "--report", str(staged / RELEASE_REPORT), "--package", str(staged)],
                 cwd=ROOT)
             if checked.returncode:
@@ -374,7 +428,7 @@ def main(argv: list[str] | None = None) -> int:
     assets.add_argument("--without-local-assets", dest="include_local_assets", action="store_false",
                         help="不复制本机头像截图和可编辑示例轴（默认；保留旧命令兼容性）")
     parser.add_argument("--verify", action="store_true",
-                        help="发布前离线验收干净包；失败则不生成目标目录")
+                        help="使用锁定的 Windows 构建环境并离线验收干净包；失败则不生成目标目录")
     parser.set_defaults(include_local_assets=False)
     args = parser.parse_args(argv)
     return build(args.output_dir, include_local_assets=args.include_local_assets,
