@@ -54,7 +54,8 @@ def elevated_args(team_ids: list[str] | None, monitor: int = 1, region=None,
                   rl_demo: str | None = None,
                   rl_model: str | None = None,
                   rl_min_confidence: float = 0.65,
-                  axis_file: str | None = None, trial_seconds: int | None = None) -> list[str]:
+                  axis_file: str | None = None, trial_seconds: int | None = None,
+                  *, team_slots: list[int] | None = None) -> list[str]:
     """以管理员身份重启时传给新实例的参数。
 
     带 --auto-start：提权后的新窗口直接开始自动打出，不用用户再点一次。
@@ -64,6 +65,8 @@ def elevated_args(team_ids: list[str] | None, monitor: int = 1, region=None,
         args += ["--trial-seconds", str(trial_seconds)]
     if team_ids:
         args += ["--team", ",".join(team_ids)]
+        if team_slots is not None:
+            args += ["--team-slots", ",".join(str(slot + 1) for slot in team_slots)]
     if monitor != 1:
         args += ["--monitor", str(monitor)]
     if region:
@@ -151,7 +154,8 @@ class MainWindow:
                  rl_demo: str | None = None,
                  rl_model: str | None = None,
                  rl_min_confidence: float = 0.65,
-                 axis_file: str | None = None, trial_seconds: int | None = None):
+                 axis_file: str | None = None, trial_seconds: int | None = None,
+                 *, team_slots: list[int] | None = None):
         self.trial_seconds = trial_seconds
         self.roster = roster
         self.frame_path = frame_path
@@ -287,10 +291,11 @@ class MainWindow:
             choice_for(c) for c in sorted(roster.all(), key=lambda c: c.display)]
         self.team_vars = [tk.StringVar(value=EMPTY_CHOICE) for _ in range(3)]
         if team_ids:
-            for var, char_id in zip(self.team_vars, team_ids):
+            slots = range(len(self.team_vars)) if team_slots is None else team_slots
+            for slot, char_id in zip(slots, team_ids):
                 char = roster.get(char_id)
                 if char is not None:
-                    var.set(choice_for(char))
+                    self.team_vars[slot].set(choice_for(char))
 
         self._build()
         if self.axis is not None and getattr(self, "axis_detail", None) is not None:
@@ -792,8 +797,10 @@ class MainWindow:
         guide.grid(row=2, column=0, sticky="ew", pady=(0, 14))
         self.template_guide_label = label(
             guide.body,
-            "按头像位手选队伍，在「总览」点「开始提示」。战斗 HUD 可见后，按 F9 把头像保存到当前程序的 data/templates。\n"
-            "按 Esc 或「退出」返回工作台，切回「自动识别阵容」，再开始提示。可切换在场角色后补存另一种头像。",
+            "按头像位手选队伍，确认自动打出已关闭，再在「总览」点「开始提示」。"
+            "战斗 HUD 可见后，按 F9 把头像保存到当前程序的 data/templates。\n"
+            "按 Esc 或「退出」返回工作台，切回「自动识别阵容」，再开始提示。可切换在场角色后补存另一种头像。\n"
+            "如已选自定义轴，启动仍会沿用轴内阵容。要用画面识别，可先到「轴编排」清除当前轴。",
             size=9, fg=theme.MUTED, bg=theme.PANEL, wraplength=625)
         self.template_guide_label.pack(anchor="w")
 
@@ -1393,7 +1400,7 @@ class MainWindow:
                 from wwguide.custom_axis import axis_to_plan, validate_axis
                 plan = axis_to_plan(validate_axis(self.axis, self.roster), self.roster)
             elif team:
-                plan = plan_team(team, self.roster)
+                plan = plan_team(team, self.roster, self._selected_team_slots())
         except Exception:
             plan = None
         if plan is not None and getattr(plan, "steps", None):
@@ -1458,7 +1465,8 @@ class MainWindow:
             label(frame, text,
                   size=9, fg=theme.MUTED, bg=theme.PANEL).pack(anchor="w")
             return
-        for slot, char_id in enumerate(team):
+        slots = self._selected_team_slots() or range(len(team))
+        for slot, char_id in zip(slots, team):
             char = self.roster.get(char_id)
             if char is None:
                 continue
@@ -1958,6 +1966,12 @@ class MainWindow:
             return None
         return parse_choices([var.get() for var in self.team_vars], self.roster)
 
+    def _selected_team_slots(self) -> list[int] | None:
+        """手选有空槽时传递实际位置，连续的头像位沿用默认排列。"""
+        slots = [slot for slot, var in enumerate(getattr(self, "team_vars", ()))
+                 if var.get() not in ("", EMPTY_CHOICE)]
+        return slots if slots != list(range(len(slots))) else None
+
     def _start_human_demo(self) -> None:
         self.start_session(record_demo=True)
 
@@ -1975,6 +1989,8 @@ class MainWindow:
             if axis is None and getattr(self, "axis_file", None):
                 raise ValueError("未能加载指定的轴，请重新导入、选择单条轴或清除自定义轴。")
             team_ids = list(axis.team) if axis is not None else self.selected_team()
+            team_slots = (MainWindow._selected_team_slots(self)
+                          if axis is None and team_ids is not None else None)
             monitor_text = self.monitor_var.get().strip()
             try:
                 monitor = int(monitor_text)
@@ -1990,7 +2006,8 @@ class MainWindow:
                 checked = validate_playable_axis(axis, self.roster)
                 session_axis_file = str(save_axis_snapshot(checked, DATA / "user" / "axis-snapshots"))
             elif team_ids is not None:
-                plan = plan_team(team_ids, self.roster)
+                plan = (plan_team(team_ids, self.roster, team_slots) if team_slots is not None
+                        else plan_team(team_ids, self.roster))
                 if not plan.steps:
                     raise ValueError("排不了轴：" + "；".join(plan.warnings))
         except (ValueError, OSError, SystemExit) as exc:
@@ -2012,7 +2029,8 @@ class MainWindow:
                     rl_model=getattr(self, "rl_model", None),
                     rl_min_confidence=getattr(self, "rl_min_confidence", 0.65),
                     axis_file=session_axis_file,
-                    trial_seconds=getattr(self, "trial_seconds", None))):
+                    trial_seconds=getattr(self, "trial_seconds", None),
+                    team_slots=team_slots)):
                 self.quit_app()
                 return
             self.set_message(
@@ -2045,7 +2063,8 @@ class MainWindow:
                                rl_min_confidence=getattr(
                                    self, "rl_min_confidence", 0.65),
                                axis_file=session_axis_file,
-                               trial_seconds=getattr(self, "trial_seconds", None))
+                               trial_seconds=getattr(self, "trial_seconds", None),
+                               team_slots=team_slots)
         except SystemExit as exc:
             self.session = None
             self.set_message(str(exc), error=True)
