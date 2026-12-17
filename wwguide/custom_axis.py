@@ -16,15 +16,19 @@ import json
 import os
 import tempfile
 from dataclasses import dataclass, field, replace
+from enum import Enum
 from pathlib import Path
 import re
 import shlex
 import sys
-from typing import Any, Iterable
+from typing import TYPE_CHECKING, Any, Iterable
 
 from wwguide.planner.rotation import (ActionTimeline, PlanStep, StepKind,
                                       TeamPlan)
 from wwguide.roster.loader import KEYS, OPS, UNTIL, Roster, Step
+
+if TYPE_CHECKING:
+    from wwguide.vision.state import GameState
 
 
 SCHEMA_VERSION = 2
@@ -1256,6 +1260,54 @@ def _condition(state, name: str | None) -> bool:
     return False
 
 
+class PassiveWaitOutcome(str, Enum):
+    MATCHED = "matched"
+    TIMEOUT = "timeout"
+
+
+@dataclass
+class PassiveWait:
+    """Evaluate a passive condition against fresh frames for one step."""
+
+    condition: str
+    slot: int
+    deadline: float
+    _forte_peak: float = field(default=0.0, init=False)
+    _empty_frames: int = field(default=0, init=False)
+
+    def reset_streak(self) -> None:
+        self._empty_frames = 0
+
+    def poll(self, now: float, state: GameState | None = None) -> PassiveWaitOutcome | None:
+        if now >= self.deadline:
+            return PassiveWaitOutcome.TIMEOUT
+        if state is None:
+            return None
+        if not state.input_visible or state.current_index != self.slot:
+            self.reset_streak()
+            return None
+        if self.condition in ("forte_full", "forte_empty"):
+            forte = state.forte
+            if (not state.hud_visible or forte is None
+                    or not 0.0 <= forte <= 1.0 or not 0.6 <= state.forte_confidence <= 1.0):
+                self.reset_streak()
+                return None
+            if self.condition == "forte_full":
+                return PassiveWaitOutcome.MATCHED if forte >= 0.98 else None
+            self._forte_peak = max(self._forte_peak, forte)
+            # Some ratio bars leave a small residual reading when empty.
+            empty = forte <= 0.01 or (
+                self._forte_peak >= 0.3 and forte <= self._forte_peak * 0.1)
+            self._empty_frames = self._empty_frames + 1 if empty else 0
+            if self._empty_frames >= 2:
+                return PassiveWaitOutcome.MATCHED
+            return None
+        if (self.condition == "con_full" or state.hud_visible) and _condition(
+                state, self.condition):
+            return PassiveWaitOutcome.MATCHED
+        return None
+
+
 def axis_to_plan(axis: CustomAxis, roster: Roster | None = None) -> TeamPlan:
     """Expand repeated steps, keeping loop boundaries before the first delay."""
     axis = validate_axis(axis, roster)
@@ -1281,8 +1333,9 @@ def axis_to_plan(axis: CustomAxis, roster: Roster | None = None) -> TeamPlan:
                     label=f"动作前等待 {step.delay:g} 秒", duration=step.delay))
             if not step_sends_input(step):
                 plan.steps.append(PlanStep(
-                    kind=StepKind.WAIT, char_id=current, label=label,
-                    note=step.note, duration=step.duration))
+                    kind=StepKind.WAIT, char_id=actor if step.condition else current,
+                    label=label, note=step.note, duration=step.duration,
+                    wait_condition=step.condition))
                 continue
             needs_switch = ((current is not None and current != actor)
                             or (loop_entry and last_actor is not None and last_actor != actor))

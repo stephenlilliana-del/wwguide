@@ -51,6 +51,7 @@ class PlanStep:
     timeline: ActionTimeline | None = None
     hold: bool = False
     cancel: str = "none"
+    wait_condition: str | None = None  # 自定义轴的被动等待
 
     @property
     def display(self) -> str:

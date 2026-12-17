@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
+from wwguide.custom_axis import PassiveWait, PassiveWaitOutcome
 from wwguide.engine.policy import InputPattern, policy_for
 from wwguide.engine.timeline import (RELIABLE_CONFIDENCE,
                                      resolve_action_window, timeline_for)
@@ -91,6 +92,8 @@ class CoachEngine:
     _tail_cancel: bool = False
     _skill_used: set[tuple[str, str]] = field(default_factory=set)
     _runtime: _StepRuntime | None = None
+    _passive_wait: PassiveWait | None = field(default=None, init=False)
+    last_wait_outcome: PassiveWaitOutcome | None = field(default=None, init=False)
     finished: bool = field(default=False, init=False)
 
     def __post_init__(self) -> None:
@@ -140,6 +143,7 @@ class CoachEngine:
             index=self.index, step=step, started_at=started_at,
             attempt_started_at=started_at)
         self._baseline = {}
+        self._passive_wait = None
         self._frozen_since = None
         self._deviation_since = None
         self._hidden_exhausted = False
@@ -201,6 +205,10 @@ class CoachEngine:
             self._progress.hint = f"按 {step.switch_key} 切人"
         else:
             self._progress.hint = step.note or step.display
+            if self.plan.custom_axis and step.kind is StepKind.WAIT and step.wait_condition:
+                self._passive_wait = PassiveWait(
+                    step.wait_condition, self._runtime.owner_slot, started_at + step.duration)
+                self._progress.timeout = step.duration
         self._progress.armed = True
 
     def _skill_cooldown(self, step: PlanStep, skill: str) -> float:
@@ -305,6 +313,7 @@ class CoachEngine:
     def restart(self) -> None:
         self.finished = False
         self._loops = 0
+        self.last_wait_outcome = None
         self._skill_used.clear()
         self._enter(0)
 
@@ -323,6 +332,9 @@ class CoachEngine:
             return
         self._progress.started_at += seconds
         self._progress.attempt_started_at += seconds
+        if self._passive_wait is not None:
+            self._passive_wait.deadline += seconds
+            self._passive_wait.reset_streak()
         if self._frozen_since is not None:
             self._frozen_since += seconds
 
@@ -334,6 +346,17 @@ class CoachEngine:
         if self.finished:
             return progress
         now = time.time()
+
+        if self._passive_wait is not None:
+            progress.elapsed = now - progress.started_at
+            outcome = self._passive_wait.poll(now, state)
+            if outcome is not None:
+                self.last_wait_outcome = outcome
+                progress.status = StepStatus.DONE
+                self.next_step()
+                if outcome is PassiveWaitOutcome.TIMEOUT:
+                    self.current.warn = "上一步条件等待超时，已继续"
+            return self.current
 
         if not state.control_visible:
             # 过场动画只冻结有限时间；特殊界面识别失败不能永久锁死。
