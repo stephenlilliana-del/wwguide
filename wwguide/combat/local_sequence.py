@@ -193,6 +193,15 @@ class LocalSequence:
         # generation change interrupts this wait, but require fresh evidence.
         while self.session.local_generation(self) == generation:
             now = self.session.now()
+            if view is not None:
+                # A focus loss can invalidate snapshots without changing the
+                # input generation or leaving a gap in published revisions.
+                invalidated = self.session.invalidated_through_revision
+                if revision <= invalidated or view.revision != revision + 1:
+                    wait.reset_streak()
+                revision = view.revision
+                if revision <= invalidated:
+                    view = None
             outcome = wait.poll(now, view.state if view is not None else None)
             if outcome is not None:
                 self.session._notify_event(
@@ -203,10 +212,8 @@ class LocalSequence:
             view = self.session.wait_send_ready(
                 require_control=False, after_revision=revision, timeout=wait.deadline - now,
                 expected_generation=generation)
-            if view is None or view.revision != revision + 1:
+            if view is None:
                 wait.reset_streak()
-            if view is not None:
-                revision = view.revision
         wait.reset_streak()
         return False
 

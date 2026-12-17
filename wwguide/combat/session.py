@@ -462,6 +462,12 @@ class ScriptedBattleSession:
         with self._lock:
             return self._revision
 
+    @property
+    def invalidated_through_revision(self) -> int:
+        """Snapshots at or below this revision are no longer usable."""
+        with self._lock:
+            return self._input_after_revision
+
     def latest(self) -> BattleView | None:
         with self._lock:
             return self._latest

@@ -1,13 +1,15 @@
 """The App and real session share a guarded input path with fake I/O only."""
 
 from dataclasses import replace
+from queue import Queue
+from threading import Thread
 from types import SimpleNamespace
 import time
 
 import pytest
 
 from tests.test_combat_app import _roster
-from tests.test_combat_session import FakeClock, FakeGuard, FakeSender
+from tests.test_combat_session import FakeClock, FakeGuard, FakeSender, _wait_until
 from tests.test_party_identity import _frame, _scene
 from wwguide import app as app_module
 from wwguide.app import App
@@ -189,3 +191,96 @@ def test_focus_loss_rejects_old_capture_and_breaks_candidate_streak(battle):
     assert session.active and session.latest() is None
     read(REPLACED, advance=0.20)
     assert not session.active
+
+
+@pytest.mark.parametrize("held", [False, True], ids=["no_held_input", "held_input"])
+def test_axis_empty_wait_requires_two_fresh_frames_after_focus_loss(battle, monkeypatch, held):
+    app, session, sender = battle.app, battle.session, battle.sender
+    monkeypatch.setattr(app_module, "read_character_state", lambda *_: SimpleNamespace(
+        forte=0.0, confidence=1.0))
+    app._apply_custom_axis(CustomAxis(
+        "失焦回归", list(ORIGINAL.values()), [
+            AxisStep("wait", "carlotta", 0, "wait", "none", 1.2, condition="forte_empty"),
+            AxisStep("next", "carlotta", 0, "skill", "e", 0.05),
+        ], slots=list(ORIGINAL), loop_from=None))
+    battle.read(ORIGINAL)
+    runner = session._task_for_current_team()
+    outcomes = []
+
+    def record_event(kind, **data):
+        if kind == "condition_wait":
+            outcomes.append(data["outcome"])
+
+    monkeypatch.setattr(session, "_on_event", record_event)
+    progress = Queue()
+    wait_send_ready = session.wait_send_ready
+
+    def report_wait(**kwargs):
+        if not kwargs.get("require_control", True):
+            progress.put(kwargs["after_revision"])
+        return wait_send_ready(**kwargs)
+
+    def tick():
+        try:
+            runner.tick()
+        finally:
+            progress.put(None)
+
+    monkeypatch.setattr(session, "wait_send_ready", report_wait)
+    workers = []
+
+    def start_tick():
+        worker = Thread(target=tick, daemon=True)
+        workers.append(worker)
+        worker.start()
+        assert progress.get(timeout=2) == session.revision()
+
+    def assert_waiting_for_next_frame():
+        assert progress.get(timeout=2) == session.revision(), (
+            "wait finished before a second fresh frame")
+        assert runner.index == 0 and not outcomes
+
+    def guard_paused():
+        with session._lock:
+            return any(token.startswith("guard:") for token in session._auto_pause_tokens)
+
+    try:
+        start_tick()
+        battle.read(ORIGINAL, advance=0.07)
+        assert_waiting_for_next_frame()
+        if held:
+            assert session.down("q") and sender.pressed == {"q"}
+
+        battle.clock.advance(0.01)
+        old_capture = session.begin_capture()
+        assert old_capture is not None
+        battle.guard.ok = False
+        assert session.begin_capture() is None
+        assert "不在前台" in session.pause_reason
+        if held:
+            assert progress.get(timeout=2) is None
+            workers[-1].join(timeout=2)
+            assert not workers[-1].is_alive() and not sender.pressed
+            assert ("up", "q") in sender.events
+        else:
+            assert _wait_until(guard_paused)
+            frozen_time = session.now()
+            battle.clock.advance(0.2)
+            assert session.now() == frozen_time
+
+        battle.guard.ok = True
+        battle.read(ORIGINAL, advance=0.03, capture=old_capture)
+        assert session.latest() is None and not outcomes
+        if held:
+            start_tick()
+        battle.read(ORIGINAL, advance=0.03)
+        assert_waiting_for_next_frame()
+        battle.read(ORIGINAL, advance=0.03)
+        assert progress.get(timeout=2) is None
+        assert runner.index == 1 and outcomes == ["matched"]
+        assert not sender.pressed and ("down_attempt", "e") not in sender.events
+    finally:
+        session.stop()
+        for worker in workers:
+            worker.join(timeout=2)
+            assert not worker.is_alive()
