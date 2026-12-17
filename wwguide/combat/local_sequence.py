@@ -9,7 +9,7 @@ from collections.abc import Callable
 
 from wwguide.combat.session import LocalInput, LocalKeyReleaseError, ScriptedBattleSession
 from wwguide.custom_axis import (
-    CANCEL_MODES, MAX_DURATION, MAX_REPEAT, _condition, resolve_axis_duration,
+    CANCEL_MODES, MAX_DURATION, MAX_REPEAT, PassiveWait, _condition, resolve_axis_duration,
 )
 from wwguide.planner.rotation import ActionTimeline
 from wwguide.roster.loader import KEYS, OPS, UNTIL
@@ -35,6 +35,7 @@ class LocalStep:
     condition: str | None = None
     timeline: ActionTimeline | None = None
     cancel: str = "none"
+    wait_condition: str | None = None
 
     @property
     def sends_input(self) -> bool:
@@ -52,6 +53,7 @@ class _StepProgress:
     interrupted_hold: bool = False
     wait_phase: str = ""
     wait_left: float = 0.0
+    passive_wait: PassiveWait | None = None
 
 
 class LocalSequence:
@@ -102,11 +104,14 @@ class LocalSequence:
             if (step.op not in (*OPS, "switch") or step.key not in KEYS
                     or step.cancel not in CANCEL_MODES
                     or (step.condition is not None and step.condition not in UNTIL)
+                    or (step.wait_condition is not None and (
+                        step.sends_input or step.wait_condition not in UNTIL))
                     or not all(math.isfinite(value) and 0 <= value <= MAX_DURATION
                                for value in (step.duration, step.delay))
                     or not all(type(value) is int and 1 <= value <= MAX_REPEAT
                                for value in (step.count, step.repeat))
-                    or (step.sends_input and mapping.get(step.char_id) != step.slot)):
+                    or ((step.sends_input or step.wait_condition is not None)
+                        and mapping.get(step.char_id) != step.slot)):
                 raise ValueError(f"战斗计划第 {index} 步的角色、按键或时序无效")
 
     def _next_index(self, step: LocalStep) -> int | None:
@@ -119,6 +124,8 @@ class LocalSequence:
         return self.loop_from
 
     def _duration(self, step: LocalStep, next_index: int | None) -> float:
+        if step.wait_condition is not None:
+            return step.duration
         following = None if next_index is None else self.steps[next_index]
         has_next = following is not None and following.sends_input
         duration = resolve_axis_duration(
@@ -171,6 +178,36 @@ class LocalSequence:
             if view.state.current_index == step.slot and _condition(view.state, step.condition):
                 return True
             revision = view.revision
+        return False
+
+    def _wait_passive_condition(self, step: LocalStep, generation: int, duration: float) -> bool:
+        condition = step.wait_condition
+        assert condition is not None
+        wait = self._progress.passive_wait
+        if wait is None:
+            wait = self._progress.passive_wait = PassiveWait(
+                condition, step.slot, self.session.now() + duration)
+        revision = self.session.revision()
+        view = None
+        # Session time stops during pauses. Keep the same deadline when a
+        # generation change interrupts this wait, but require fresh evidence.
+        while self.session.local_generation(self) == generation:
+            now = self.session.now()
+            outcome = wait.poll(now, view.state if view is not None else None)
+            if outcome is not None:
+                self.session._notify_event(
+                    "condition_wait", source=self.source, condition=condition, outcome=outcome.value,
+                    char_id=step.char_id, slot=step.slot, cycle=self.cycle,
+                    step=self.index + 1, repeat=self.repeat + 1, revision=revision)
+                return True
+            view = self.session.wait_send_ready(
+                require_control=False, after_revision=revision, timeout=wait.deadline - now,
+                expected_generation=generation)
+            if view is None or view.revision != revision + 1:
+                wait.reset_streak()
+            if view is not None:
+                revision = view.revision
+        wait.reset_streak()
         return False
 
     def _wait_progress(
@@ -262,6 +299,8 @@ class LocalSequence:
                 return False
             progress.delay_done = True
         if not step.sends_input:
+            if step.wait_condition is not None:
+                return self._wait_passive_condition(step, generation, duration)
             completed, _ = self._wait_progress(
                 "passive", duration, generation,
                 conditional_step=step if step.condition else None,

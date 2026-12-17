@@ -1591,10 +1591,12 @@ def axis_from_plan(plan: TeamPlan, *, name: str = "自动排轴") -> CustomAxis:
                 hold=item.hold, cancel=item.cancel))
         elif item.kind is StepKind.WAIT:
             char_id = item.char_id or plan.team[0]
+            condition = item.wait_condition if plan.custom_axis else None
             steps.append(AxisStep(
                 id=f"s{len(steps) + 1}", char_id=char_id,
                 slot=slots.get(char_id, 0), op="wait", key="none",
-                duration=max(0.05, item.duration), label=item.display,
+                duration=item.duration if condition else max(0.05, item.duration),
+                label=item.display, condition=condition,
                 confidence="medium"))
     return validate_axis(CustomAxis(
         name=name, team=list(plan.team), slots=list(plan.slots or []),

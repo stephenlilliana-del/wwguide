@@ -16,15 +16,18 @@ class LocalAxisRunner(LocalSequence):
 
     def __init__(self, session: ScriptedBattleSession, axis: CustomAxis, *,
                  monotonic: Callable[[], float] | None = None) -> None:
-        steps = tuple(
-            LocalStep(
+        steps = []
+        for step in axis.steps:
+            sends_input = step_sends_input(step)
+            steps.append(LocalStep(
                 char_id=step.char_id, slot=step.slot, op=step.op,
-                key=step.key if step_sends_input(step) else "none",
+                key=step.key if sends_input else "none",
                 label=f"{axis.name} · {step.label or ACTION_NAMES[step.op]}",
                 duration=step.duration, delay=step.delay, repeat=step.repeat,
-                hold=step.hold or step.op == "heavy", condition=step.condition,
+                hold=step.hold or step.op == "heavy",
+                condition=step.condition if sends_input else None,
+                wait_condition=step.condition if not sends_input else None,
                 cancel=step.cancel, timeline=(
-                    ActionTimeline(**step.timeline.to_dict()) if step.timeline else None))
-            for step in axis.steps)
-        super().__init__(session, axis.team, axis.slots, steps,
+                    ActionTimeline(**step.timeline.to_dict()) if step.timeline else None)))
+        super().__init__(session, axis.team, axis.slots, tuple(steps),
                          axis.loop_from, axis.loop_count, monotonic=monotonic)
