@@ -35,6 +35,13 @@ class BattleView:
     published_at: float = 0.0
 
 
+@dataclass(frozen=True)
+class CaptureContext:
+    generation: int
+    focus_generation: int
+    wall_at: float
+
+
 @dataclass
 class BattleStatus:
     action: str = "待命"
@@ -91,6 +98,11 @@ class ScriptedBattleSession:
         self._rl_policy_active = False
         self._input_after_revision = 0
         self._published_wall = 0.0
+        self._last_capture_wall = float("-inf")
+        self._capture_focused = False
+        self._focus_generation = 0
+        self._capture_focus_reason = ""
+        self._team_conflict = ""
         self._status_notify_lock = threading.RLock()
         self._thread: threading.Thread | None = None
         self._running = False
@@ -144,7 +156,7 @@ class ScriptedBattleSession:
     @property
     def pause_reason(self) -> str:
         with self._lock:
-            return self._pause_reason
+            return self._team_conflict or self._pause_reason
 
     @pause_reason.setter
     def pause_reason(self, value: str) -> None:
@@ -178,7 +190,7 @@ class ScriptedBattleSession:
     def set_active(self, active: bool) -> None:
         next_active = bool(active)
         with self._lock:
-            if next_active == self._active:
+            if (next_active and self._team_conflict) or next_active == self._active:
                 return
             wall_now = self._monotonic()
             self._active = next_active
@@ -190,9 +202,8 @@ class ScriptedBattleSession:
             self._release_all()
 
     def toggle_active(self) -> bool:
-        active = not self.active
-        self.set_active(active)
-        return active
+        self.set_active(not self.active)
+        return self.active
 
     def start(self) -> None:
         with self._lock:
@@ -303,6 +314,24 @@ class ScriptedBattleSession:
         """截帧失败时释放按键并等待新画面，保留当前步骤。"""
         self._change_context(discard_task=False)
 
+    def block_team(self, reason: str, *, capture: CaptureContext) -> bool:
+        """Discard the old mapping and latch inactive until an explicit rescan."""
+        with self._context_lock, self._input_lock:
+            with self._lock:
+                if self._team_conflict or not self._capture_current_locked(capture):
+                    return False
+                self._team_conflict = reason
+                self._active = False
+                self._reset_locked(discard_task=True)
+                self._bind_team_locked([], [])
+            self._release_all_locked()
+        return True
+
+    def clear_team_conflict(self) -> None:
+        """A rescan may replace the mapping. Starting still requires its own toggle."""
+        with self._lock:
+            self._team_conflict = ""
+
     def set_external_control(self, enabled: bool) -> None:
         self._change_context(external=bool(enabled))
 
@@ -332,6 +361,45 @@ class ScriptedBattleSession:
     def clear_team(self) -> None:
         self.set_team([])
 
+    def begin_capture(self) -> CaptureContext | None:
+        with self._lock:
+            if self._stop.is_set():
+                return None
+            generation = self._generation
+        if not self._check_capture_focus():
+            return None
+        with self._lock:
+            return CaptureContext(generation, self._focus_generation, time.monotonic())
+
+    def _check_capture_focus(self) -> bool:
+        focused, reason = self._check_guard()
+        with self._lock:
+            lost = self._capture_focused and not focused
+            if focused:
+                self._capture_focused = True
+                if self._pause_reason == self._capture_focus_reason:
+                    self._pause_reason = ""
+                self._capture_focus_reason = ""
+            else:
+                self._guard_lost_locked(reason)
+                self._capture_focus_reason = reason
+        if lost:
+            self._release_all()
+        return focused
+
+    def _capture_current_locked(self, capture: CaptureContext) -> bool:
+        return (not self._stop.is_set() and not self._transitioning
+                and capture.generation == self._generation
+                and capture.focus_generation == self._focus_generation
+                and self._capture_focused and capture.wall_at > self._last_capture_wall
+                and 0.0 <= time.monotonic() - capture.wall_at <= MAX_FRAME_AGE)
+
+    def capture_is_current(self, capture: CaptureContext) -> bool:
+        if not self._check_capture_focus():
+            return False
+        with self._lock:
+            return self._capture_current_locked(capture)
+
     def update_snapshot(
         self,
         state: GameState,
@@ -340,8 +408,15 @@ class ScriptedBattleSession:
         layout=None,
         at: float | None = None,
         captured_at: float | None = None,
-    ) -> BattleView:
+        capture: CaptureContext | None = None,
+    ) -> BattleView | None:
         with self._lock:
+            if self._team_conflict:
+                return None
+            if capture is not None:
+                if not self._capture_current_locked(capture):
+                    return None
+                self._last_capture_wall = capture.wall_at
             battle_now = (
                 self._battle_time_locked() if at is None else float(at)
             )
@@ -591,6 +666,10 @@ class ScriptedBattleSession:
         return view
 
     def _guard_lost_locked(self, reason: str) -> None:
+        if self._capture_focused:
+            self._capture_focused = False
+            self._focus_generation += 1
+            self._latest = None
         self._pause_reason = reason
         if self._task is not None or self._external_control:
             self._input_after_revision = self._revision
@@ -1081,8 +1160,8 @@ class ScriptedBattleSession:
 
     def current_char_id(self) -> str | None:
         with self._lock:
-            view = self._latest
-            if view is None or view.state.current_index < 0:
+            view = self._usable_view_locked(require_control=True)
+            if view is None:
                 return None
             slot = view.state.current_index
             for index, char_slot in enumerate(self._slots):

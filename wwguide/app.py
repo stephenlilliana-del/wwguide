@@ -39,6 +39,7 @@ from wwguide.vision.identify import (identify_team, load_templates,  # noqa: E40
                                      refine_occupied_party, unidentified_slot_evidence)
 from wwguide.vision.image_io import read_image, write_image  # noqa: E402
 from wwguide.vision.layout import Layout  # noqa: E402
+from wwguide.vision.party_identity import PartyIdentityMonitor  # noqa: E402
 from wwguide.vision.state import read_frame  # noqa: E402
 
 # 界面相关：只有开界面才需要 tkinter，--list / --plan-only 这些不该因为缺它而跑不了
@@ -419,6 +420,10 @@ class App:
         self._black_shown = False
         self._templates = self._load_templates()
         self._rover_elements = rover_elements(self.roster)
+        self._party_identity = PartyIdentityMonitor()
+        self._party_focus_generation = None
+        self._party_conflict_hint = ""
+        self._party_rescanning = False
 
         # 自动打出：默认关闭；只有主窗口显式勾选后才会创建并发送模拟按键
         self.auto_input_enabled = bool(auto_input)
@@ -588,6 +593,12 @@ class App:
         """切换键：开始自动打出 / 暂停；恢复时把暂停时长补回步骤计时。"""
         if self._auto_player is None:
             return
+        if getattr(self, "_party_conflict_hint", ""):
+            self.overlay.show_message("阵容变化，自动打出已停止", self._party_conflict_hint)
+            return
+        if getattr(self, "_party_rescanning", False):
+            return
+        App._interrupt_party_check(self)
         scripted = self._auto_player is getattr(self, "_combat_session", None)
         active = self._auto_player.toggle_active()
         if active:
@@ -657,6 +668,7 @@ class App:
             self._paused_overlay_dirty = True
         session = getattr(self, "_combat_session", None)
         if session is not None and self.plan is not None:
+            App._interrupt_party_check(self)
             App._load_session_plan(self, session)
 
     def _load_session_plan(self, session):
@@ -674,6 +686,7 @@ class App:
         self._last_frame = None
         self._paused_display_state = None
         self._auto_refine_pending = None
+        App._interrupt_party_check(self)
         session = getattr(self, "_combat_session", None)
         invalidate = getattr(session, "invalidate_snapshot", None)
         if callable(invalidate):
@@ -720,6 +733,10 @@ class App:
 
     def _rescan(self) -> None:
         """重新识别阵容（F5）。手动指定过阵容就重新排一遍，不退回自动识别。"""
+        recovering = bool(getattr(self, "_party_conflict_hint", ""))
+        if recovering and self.team_ids:
+            self.overlay.show_message("阵容变化，自动打出已停止", self._party_conflict_hint)
+            return
         # Retain a display-only reading for the same paused manual team.
         # Recording, template capture and input must wait for a fresh frame.
         display_state = None
@@ -735,6 +752,8 @@ class App:
         session = getattr(self, "_combat_session", None)
         if session is not None:
             session.clear_team()
+            if recovering:
+                session.clear_team_conflict()
         elif self._auto_player is not None:
             clear = getattr(self._auto_player, "clear_context", None)
             if clear is not None:
@@ -746,12 +765,17 @@ class App:
         self._warned_no_template = False
         self._last_unidentified_slots = ()
         self._auto_refine_pending = None
+        if recovering:
+            self._party_conflict_hint = ""
+            self._party_rescanning = True
         if getattr(self, "_custom_axis", None) is not None:
             self._apply_custom_axis(self._custom_axis)
         elif self.team_ids:
             self._start_with_team(self.team_ids)
         else:
-            self.overlay.show_message("重新识别阵容中…", "保持战斗画面可见")
+            hint = (f"切回游戏，识别完成后按 {self.toggle_key} 开始"
+                    if getattr(self, "_party_rescanning", False) else "保持战斗画面可见")
+            self.overlay.show_message("重新识别阵容中…", hint)
         if self.engine is not None:
             self._paused_display_state = display_state
 
@@ -794,6 +818,8 @@ class App:
             print(f"[排轴] {warning}")
         self.engine = CoachEngine(plan=self.plan, roster=self.roster,
                                   follow_user=getattr(self, "_follow_user", True))
+        self._party_identity = PartyIdentityMonitor()
+        self._party_rescanning = False
         if session is not None:
             App._load_session_plan(self, session)
         self._preview_cache_key = None
@@ -826,6 +852,7 @@ class App:
         self.engine = CoachEngine(
             plan=plan, roster=self.roster,
             follow_user=getattr(self, "_follow_user", True))
+        self._party_identity = PartyIdentityMonitor()
         if session is not None:
             session.load_axis(checked)
         rl_bridge = getattr(self, "_rl_bridge", None)
@@ -1038,6 +1065,17 @@ class App:
                 captured_at = now
                 if combat_session is not None and getattr(self, "engine", None) is not None:
                     captured_at = combat_session.now()
+                begin_capture = getattr(combat_session, "begin_capture", None)
+                capture = begin_capture() if begin_capture is not None else None
+                if begin_capture is not None and capture is None:
+                    App._interrupt_party_check(self)
+                    self._auto_refine_pending = None
+                    state = self._last_state
+                    self._last_frame = self._last_state = self._paused_display_state = None
+                    if state is not None and self.engine is not None:
+                        self._show_script_overlay(state, paused=not combat_session.active)
+                    self._next_visual_at = frame_started + self._visual_interval_ms() / 1000.0
+                    return
                 capture_started = time.perf_counter()
                 frame = self._grab_frame()
                 if perf is not None:
@@ -1076,7 +1114,7 @@ class App:
                                     self.overlay.show_message(
                                         "识别阵容中…", "进入战斗画面，稍等片刻")
                         if self._seen_frame:
-                            self._process(frame, layout, captured_at=captured_at)
+                            self._process(frame, layout, captured_at=captured_at, capture=capture)
                         else:
                             App._invalidate_frame(self)
                 interval_ms = self._visual_interval_ms()
@@ -1223,20 +1261,81 @@ class App:
         return None
 
 
-    def _process(self, frame, layout, *, captured_at=None) -> None:
+    def _interrupt_party_check(self) -> None:
+        monitor = getattr(self, "_party_identity", None)
+        if monitor is not None:
+            monitor.interrupt()
+
+    def _check_bound_party(self, frame, layout, state, session, capture) -> bool:
+        monitor = self._party_identity
+        expected = dict(zip(App._current_slots(self), self.plan.team))
+        was_pending = monitor.pending
+        conflicts = monitor.observe(
+            frame, layout, state, captured_at=capture.wall_at, expected=expected,
+            templates=self._templates, rover_elements=self._rover_elements)
+        if conflicts:
+            names = self.roster.display_name
+            changes = "、".join(
+                f"{slot + 1}（{names(expected[slot]) if slot in expected else '计划未使用'}"
+                f" → {names(char_id)}）" for slot, char_id in sorted(conflicts.items()))
+            reason = f"头像位 {changes} 的身份与计划冲突"
+            if not session.block_team(reason, capture=capture):
+                monitor.interrupt()
+                return False
+            if self._custom_axis is not None:
+                recovery = "按 Esc 返回工作台，确认自定义轴的角色和头像位后重新开始"
+            elif self.team_ids:
+                recovery = "按 Esc 返回工作台，按游戏头像位顺序重新手动指定阵容"
+            else:
+                recovery = f"按 F5 后切回游戏重新识别阵容，确认后按 {self.toggle_key} 开始"
+            self._party_conflict_hint = f"{reason}。{recovery}"
+            self.plan = self.engine = None
+            self._failed = True
+            self._last_frame = self._last_state = self._paused_display_state = None
+            self._trace_write("party_conflict", expected=expected, observed=conflicts)
+            self.overlay.show_message("阵容变化，自动打出已停止", self._party_conflict_hint)
+            return False
+        if monitor.pending:
+            if session.latest() is not None:
+                session.invalidate_snapshot()
+            self._last_frame = self._last_state = self._paused_display_state = None
+            if not was_pending:
+                self.overlay.show_message("正在复核阵容", "已暂停按键，请保持队伍头像可见")
+            return False
+        return True
+
+    def _process(self, frame, layout, *, captured_at=None, capture=None) -> None:
+        if getattr(self, "_party_conflict_hint", ""):
+            return
         if self.engine is None and (self._failed or self.team_ids):
             if self._auto_player is not None:
                 clear = getattr(self._auto_player, "clear_context", None)
                 if clear is not None:
                     clear()
             return
-        self._last_frame = frame
+        session = getattr(self, "_combat_session", None)
+        if capture is not None:
+            if self._party_focus_generation != capture.focus_generation:
+                App._interrupt_party_check(self)
+                self._auto_refine_pending = None
+                self._party_focus_generation = capture.focus_generation
+            if not session.capture_is_current(capture):
+                App._interrupt_party_check(self)
+                self._auto_refine_pending = None
+                return
         perf = getattr(self, "_perf", None)
         vision_started = time.perf_counter()
         state = read_frame(frame, layout, frame_time=time.time(),
                            elements=self._team_elements())
         if perf is not None:
             perf.add("vision", (time.perf_counter() - vision_started) * 1000.0)
+        if capture is not None and self.engine is not None:
+            party_started = time.perf_counter()
+            ready = App._check_bound_party(self, frame, layout, state, session, capture)
+            if perf is not None:
+                perf.add("party", (time.perf_counter() - party_started) * 1000.0)
+            if not ready:
+                return
         if state.hud_visible and self.plan is not None:
             char_id = self._char_at_slot(state.current_index)
             if has_detector(char_id):
@@ -1248,16 +1347,19 @@ class App:
                         (time.perf_counter() - char_started) * 1000.0)
                 state.forte = reading.forte
                 state.forte_confidence = reading.confidence
-        self._last_state = state
-        self._paused_display_state = None
-        session = getattr(self, "_combat_session", None)
         if session is not None and self.engine is not None:
-            session.update_snapshot(
+            view = session.update_snapshot(
                 state, frame=frame, layout=layout,
-                captured_at=captured_at)
+                captured_at=captured_at, capture=capture)
+            if capture is not None and view is None:
+                App._interrupt_party_check(self)
+                return
             trace_state = getattr(self, "_trace_combat_state", None)
             if callable(trace_state) and session.active:
                 trace_state(state, session)
+        self._last_frame = frame
+        self._last_state = state
+        self._paused_display_state = None
 
         if self.engine is None:
             if self._auto_player is not None and session is None:
@@ -1312,6 +1414,8 @@ class App:
                     perf.add("party", (time.perf_counter() - party_started) * 1000.0)
                     self._trace_write("party", team=team, slots=slots, refined=list(unresolved))
                 print(f"[识别] 阵容: {names}")
+                if capture is not None and not session.capture_is_current(capture):
+                    return
                 self._start_with_team(team, slots)
                 if (session is not None and self.plan is not None
                         and self.engine is not None):

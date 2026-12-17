@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from functools import lru_cache
 import sys
 from pathlib import Path
@@ -67,23 +68,27 @@ def _template_vector(raw: bytes, shape: tuple[int, ...], dtype: str,
     return _portrait_vector(template)
 
 
-def match_slot(patch: np.ndarray,
-               templates: list[tuple[str, np.ndarray]]) -> tuple[str, float]:
-    """Same-size correlation needs one dot product, not a sliding search."""
-    best_name, best_score = "", 0.0
+def _slot_scores(patch: np.ndarray,
+                 templates: list[tuple[str, np.ndarray]]) -> Iterator[tuple[str, float]]:
     if not templates or not patch.size:
-        return best_name, best_score
+        return
     vector = _portrait_vector(patch)
     for name, template in templates:
         if not template.size or template.shape[2:] != patch.shape[2:]:
             continue
         prepared = _template_vector(template.tobytes(), template.shape,
                                     template.dtype.str, *patch.shape[:2])
-        if vector is None or prepared is None:
-            continue
-        score = float(np.dot(vector, prepared))
+        if vector is not None and prepared is not None:
+            yield name, float(np.dot(vector, prepared))
+
+
+def match_slot(patch: np.ndarray,
+               templates: list[tuple[str, np.ndarray]]) -> tuple[str, float]:
+    """Same-size correlation needs one dot product, not a sliding search."""
+    best_name, best_score = "", 0.0
+    for name, score in _slot_scores(patch, templates):
         if score > best_score:
-            best_score, best_name = min(1.0, score), name
+            best_name, best_score = name, min(1.0, score)
     return best_name, best_score
 
 

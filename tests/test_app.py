@@ -345,13 +345,19 @@ def test_tick_stamps_capture_before_grabbing_frame(monkeypatch):
     seen = []
     frame = SimpleNamespace(shape=(1080, 1920, 3))
     layout = SimpleNamespace(is_narrow=False)
+    capture_context = SimpleNamespace(wall_at=10.0)
+
+    def begin_capture():
+        assert clock["mono"] == capture_context.wall_at
+        return capture_context
 
     def grab():
         clock["mono"] += 0.040
         clock["perf"] += 0.040
         return frame
 
-    def process(frame_arg, layout_arg, *, captured_at=None):
+    def process(frame_arg, layout_arg, *, captured_at=None, capture=None):
+        assert capture is capture_context
         seen.append((frame_arg, layout_arg, captured_at, clock["mono"]))
 
     fake = SimpleNamespace(
@@ -359,7 +365,7 @@ def test_tick_stamps_capture_before_grabbing_frame(monkeypatch):
         _after_id="old",
         _auto_player=None,
         _hotkey=None,
-        _combat_session=SimpleNamespace(now=lambda: clock["mono"]),
+        _combat_session=SimpleNamespace(now=lambda: clock["mono"], begin_capture=begin_capture),
         _should_skip_visual=lambda _now: False,
         _grab_frame=grab,
         _layout_for=lambda _w, _h: layout,
