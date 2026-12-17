@@ -98,6 +98,8 @@ def test_batch_entrypoint_preserves_status_from_another_directory(tmp_path, argu
 @pytest.mark.parametrize("source_changes", [False, True])
 def test_failed_prepublication_verification_does_not_promote(tmp_path, monkeypatch, source_changes):
     monkeypatch.setattr(builder, "check_source_files", lambda _root: [])
+    monkeypatch.setattr(builder, "verify_build_environment",
+                        lambda _root: {"packaging": "26.4", "pyinstaller": "6.22.3"})
     src, out = tmp_path / "source", tmp_path / "out"
     for name in ("roster", "templates", "user"):
         (src / "data" / name).mkdir(parents=True)
@@ -114,13 +116,15 @@ def test_failed_prepublication_verification_does_not_promote(tmp_path, monkeypat
 
     def invoke(cmd, **kw):
         calls.append(cmd)
-        if cmd[2] == "PyInstaller":
+        assert cmd[:4] == [sys.executable, "-E", "-s", "-m"]
+        if cmd[4] == "PyInstaller":
             payload = Path(cmd[cmd.index("--distpath") + 1]) / builder.APP_NAME
             payload.mkdir(parents=True)
             (payload / (builder.APP_NAME + ".exe")).write_bytes(b"fake exe")
             return SimpleNamespace(returncode=0)
-        assert cmd[2] == "tools.check_release"
-        assert (Path(cmd[-1]) / "BUILD_INFO.json").is_file()
+        assert cmd[4] == "tools.check_release"
+        info = json.loads((Path(cmd[-1]) / "BUILD_INFO.json").read_text(encoding="utf-8"))
+        assert info["dependency_versions"] == {"packaging": "26.4"}
         return SimpleNamespace(returncode=19)
 
     monkeypatch.setattr(builder.subprocess, "run", invoke)
@@ -175,3 +179,41 @@ def test_verify_blocks_unverified_source_before_build(tmp_path, monkeypatch, cap
     assert status in capsys.readouterr().out
     assert not list(tmp_path.iterdir())
     invoke.assert_not_called()
+
+
+@pytest.mark.parametrize(("change", "problem"), [
+    (None, None),
+    ("python", "CPython 3.11.18"),
+    ("architecture", "Windows x64"),
+    ("venv", "虚拟环境"),
+    ("version", "pefile：需要"),
+    ("missing", "pefile：需要"),
+    ("extra", "pytest"),
+])
+def test_verified_build_requires_locked_windows_environment(monkeypatch, change, problem):
+    monkeypatch.setattr(builder, "sys", SimpleNamespace(
+        platform="win32", maxsize=2**63 - 1, base_prefix="system",
+        prefix="system" if change == "venv" else "build"))
+    monkeypatch.setattr(builder.platform, "machine", lambda: "ARM64" if change == "architecture" else "AMD64")
+    monkeypatch.setattr(builder.platform, "python_implementation", lambda: "CPython")
+    monkeypatch.setattr(builder.platform, "python_version", lambda: "3.11.17" if change == "python" else "3.11.18")
+    versions = {}
+    for line in (builder.ROOT / builder.BUILD_REQUIREMENTS).read_text(encoding="utf-8").splitlines():
+        if line and not line.startswith("#"):
+            name, version = line.split()[0].split("==")
+            versions[name] = version
+    assert {"altgraph", "packaging", "pefile", "pywin32-ctypes", "setuptools"} <= versions.keys()
+    if change == "missing":
+        del versions["pefile"]
+    elif change == "version":
+        versions["pefile"] = "1.2.3"
+    elif change == "extra":
+        versions["pytest"] = "9.2.0"
+    installed = [SimpleNamespace(metadata={"Name": name.replace("-", "_")}, version=version)
+                 for name, version in versions.items()]
+    monkeypatch.setattr(builder.importlib.metadata, "distributions", lambda: installed)
+    if problem is None:
+        assert builder.verify_build_environment(builder.ROOT) == versions
+    else:
+        with pytest.raises(ValueError, match=problem):
+            builder.verify_build_environment(builder.ROOT)
