@@ -62,6 +62,11 @@ def test_template_guide_uses_current_copy(window, tmp_path, monkeypatch, scenari
     from wwguide.vision.image_io import write_image
 
     app_data = tmp_path / "干净副本" / "data"
+    if scenario == "clean":
+        with monkeypatch.context() as frozen:
+            frozen.setattr(app.sys, "frozen", True, raising=False)
+            frozen.setattr(app.sys, "executable", str(app_data.parent / "WWGuide.exe"))
+            assert app.app_root() / "data" == app_data
     monkeypatch.setattr(app, "DATA", app_data)
     chars = [window.roster.get(cid) for cid in ("jinhsi", "sanhua", "rover-aero", "rover-havoc")]
     window.roster = Roster(chars={char.id: char for char in chars})
@@ -144,16 +149,56 @@ def test_template_fallback_and_return_preserve_workbench_choices(tmp_path, monke
         assert main.mode_var.get() == "manual"
         assert main.selected_team() == ["jinhsi"]
 
-        axis = new_axis("保留的自定义轴", ["sanhua"], roster=roster)
-        main._apply_axis_to_ui(axis, "existing.json")
         main.mode_var.set("auto")
         main._on_mode_change()
+        main.start_button.invoke()
+        assert starts[-1][0] is None
+        assert starts[-1][1]["auto_input"] is False
+        main._on_session_stop()
+        _wait_for_template_status(main)
+
+        axis = new_axis("保留的自定义轴", ["sanhua"], roster=roster)
+        main._apply_axis_to_ui(axis, "existing.json")
         main.overview_team_button.invoke()
         assert main.selected_team() == ["jinhsi"]
         assert main.axis is axis and main.axis_file == "existing.json"
         assert not main.auto_var.get()
     finally:
         main.quit_app()
+
+
+def test_template_scan_keeps_tk_responsive_and_does_not_repeat_on_view_updates(
+        window, tmp_path, monkeypatch):
+    import threading
+
+    from wwguide import app
+    from wwguide.ui import template_status
+
+    _wait_for_template_status(window)
+    monkeypatch.setattr(app, "DATA", tmp_path)
+    release = threading.Event()
+    calls = []
+    ui_thread = threading.get_ident()
+
+    def slow_scan(folder, roster_ids):
+        calls.append((folder, threading.get_ident()))
+        release.wait(3)
+        return template_status.TemplateCoverage(0, len(roster_ids))
+
+    monkeypatch.setattr(template_status, "check_template_coverage", slow_scan)
+    try:
+        window.template_refresh_button.invoke()
+        window._show_page("team")
+        window._refresh_overview()
+        window.root.update()
+        assert window.template_refresh_button.cget("state") == "disabled"
+        assert window._current_page == "team"
+    finally:
+        release.set()
+    _wait_for_template_status(window)
+    assert len(calls) == 1
+    assert calls[0][0] == tmp_path / "templates"
+    assert calls[0][1] != ui_thread
 
 
 def test_workbench_has_five_pages_and_switches_titles(window):
