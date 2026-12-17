@@ -108,8 +108,10 @@ def _key_plaque_structure(patch: np.ndarray) -> bool:
     edge = max(2, round(width * 0.22))
     body = white[:, edge:width - edge]
     ink = 1.0 - body.mean(axis=1)
-    side_white = ((white[:, :edge].mean(axis=1) >= 0.8)
-                  & (white[:, -edge:].mean(axis=1) >= 0.8))
+    # Rounded layout coordinates can include an antialiased outer column.
+    # Measure the same-width side bands one pixel inside the plaque.
+    side_white = ((white[:, 1:edge + 1].mean(axis=1) >= 0.8)
+                  & (white[:, -edge - 1:-1].mean(axis=1) >= 0.8))
     glyph_row = side_white & (ink >= 0.12) & (ink <= 0.68)
     row_white = white.mean(axis=1)
     solid = row_white >= 0.83
