@@ -107,7 +107,7 @@ python -m wwguide.app --team jinhsi,changli,sanhua
 
 ## 打包成独立程序（可选）
 
-在 Windows 构建机上使用带 Tcl/Tk（`tkinter`）的 Python。在仓库根目录用同一个 `python` 安装依赖并打包。
+**本地试用**可以在 Windows 上使用带 Tcl/Tk（`tkinter`）的 Python。在仓库根目录用同一个 `python` 安装依赖并打包。
 
 ```powershell
 python -m pip install -r requirements.txt pyinstaller
@@ -126,7 +126,7 @@ PyTorch 训练请在源码环境中运行。
 
 默认构建不带本机 F9 头像截图或可编辑示例轴；其他用户轴、录制和缓存也不会复制。可用手动阵容验证。这个默认值不清理源目录，且不会替换已安装的程序。
 
-- 在干净的 Git 工作区运行 `python tools/build_app.py --output-dir dist/new-build --verify`。构建前后须保持同一提交，离线验收通过后才会生成可交付目录。旧参数 `--without-local-assets` 仍然有效。
+- **发布验收**请先按[隔离构建步骤](docs/RELEASE_INTEGRITY.md)准备 Windows x64 CPython 3.11.18 和独立虚拟环境，使用 `requirements-build-windows-x64.txt` 校验安装包哈希。不要在这个环境中加装测试或训练依赖。用文档中的 `$buildPython` 执行 `--verify`，构建前后须保持同一干净提交。通过离线验收后才生成可交付目录。
 - 仅自己使用、需要带上本机头像和示例轴时：`python tools/build_app.py --output-dir dist/personal-build --include-local-assets`。不要未经检查分享这个个人包。
 - 离线检查源代码：`.\run.bat --version` 或 `.\run.bat --plan-only jinhsi,changli,sanhua`。带参数运行时不暂停，失败返回非零退出码。
 
@@ -151,11 +151,11 @@ PyTorch 训练请在源码环境中运行。
 
 排练退出码：0 为完成或达到步数上限，2 参数错误，3 模拟阻断，130 模拟取消。轴预检退出码：0 可用，1 待校对，2 有阻断或参数错误；比较返回 1 表示有差异或编辑警告，不代表程序崩溃。
 
-候选包离线验收（仅运行自己构建或信任的 EXE）：
+候选包离线验收（使用上述隔离环境的 PowerShell 变量和输出目录，仅运行自己构建或信任的 EXE）：
 
 ```powershell
-python -m tools.check_release
-python -m tools.check_release --package "dist/new-build/鸣潮手搓练习辅助"
+& $buildPython -E -s -m tools.check_release
+& $buildPython -E -s -m tools.check_release --package "dist/candidate/鸣潮手搓练习辅助"
 ```
 
 第一条检查源码依赖、角色库和必需模块，不截屏，也无需安装 PyInstaller。
