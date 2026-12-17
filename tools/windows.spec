@@ -1,12 +1,13 @@
 from PyInstaller.utils.hooks import collect_submodules
 
 from tools.build_app import APP_NAME, ICON, ROOT, omit_tk_gallery_images
-from tools.release_gate import FORBIDDEN_MODULES, FROZEN_MODULES
+from tools.release_gate import FORBIDDEN_MODULES, FROZEN_MODULES, UI_ART
 
 
 analysis = Analysis(
     [str(ROOT / "wwguide" / "__main__.py")],
     pathex=[str(ROOT)],
+    datas=[(str(ROOT / "assets" / name), "art") for name in UI_ART],
     hiddenimports=[*FROZEN_MODULES, *collect_submodules("mss")],
     excludes=sorted(FORBIDDEN_MODULES),
 )

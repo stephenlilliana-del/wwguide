@@ -36,6 +36,21 @@ def test_frozen_version_is_read_from_real_archive_without_running_code(tmp_path)
     assert any("9.8.7" in issue for issue in gate.check_frozen_modules(archive, expected_version="9.8.6"))
 
 
+def test_interface_art_requires_both_known_path_and_content(tmp_path):
+    art = tmp_path / "_internal" / "art"
+    art.mkdir(parents=True)
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    for doc in gate.RELEASE_DOCS:
+        (docs / doc).touch()
+    for name in gate.UI_ART:
+        (art / name).write_bytes((Path(__file__).parents[1] / "assets" / name).read_bytes())
+    assert not gate.check_public_files(gate.scan_package(tmp_path), "app.exe")
+    (art / "other.png").write_bytes((art / "tide.png").read_bytes())
+    (art / "tide.png").write_bytes(b"other image")
+    assert len(gate.check_public_files(gate.scan_package(tmp_path), "app.exe")) == 2
+
+
 def test_private_payload_detected_even_outside_data_dir(tmp_path):
     docs = tmp_path / "docs"
     docs.mkdir()

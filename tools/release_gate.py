@@ -53,6 +53,12 @@ PRIVATE_SUFFIXES = frozenset({
     ".wav", ".mp3", ".m4a", ".flac", ".ogg",
     ".jsonl", ".pt", ".ckpt", ".safetensors", ".npz",
 })
+# Only the original workbench artwork is shipped inside the frozen app.
+# Both location and content must match. User screenshots remain excluded.
+UI_ART = {
+    "tide.png": "1725d0bbdd3aff4aa952f60fd89c3d63296e9d9b77ef9499477785f52ad5d6f2",
+    "wwguide.png": "747842b1112da9986b0fd43a18fa76945d5c6f4cede9a10c70e0959c6aea992f",
+}
 PORTABLE_ENTRIES = frozenset({
     "_internal", "assets", "data", "docs", *LAUNCHERS, *ROOT_DOCS, *INVENTORY_EXCLUSIONS,
 })
@@ -132,6 +138,9 @@ def check_public_files(contents: PackageContents, exe_name: str, *, legacy: bool
         elif name in contents.directories and entry.name.lower() in FORBIDDEN_MODULES:
             issues.append(f"干净包意外包含重依赖目录：{name}")
         elif name in contents.files and entry.suffix.lower() in PRIVATE_SUFFIXES:
+            if (name == f"_internal/art/{entry.name}" and entry.name in UI_ART
+                    and sha256(contents.files[name]) == UI_ART[entry.name]):
+                continue
             issues.append(f"干净包包含不应分发的图片、录像、录制或模型：{name}")
         elif name.startswith("docs/") and name not in docs:
             issues.append(f"干净包包含不在白名单的说明：{name}")
