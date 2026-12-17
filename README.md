@@ -126,7 +126,7 @@ PyTorch 训练请在源码环境中运行。
 
 默认构建不带本机 F9 头像截图或可编辑示例轴；其他用户轴、录制和缓存也不会复制。可用手动阵容验证。这个默认值不清理源目录，且不会替换已安装的程序。
 
-- 独立测试包：`python tools/build_app.py --output-dir dist/new-build --verify`。离线验收通过后才生成可交付目录。旧参数 `--without-local-assets` 仍然有效。
+- 在干净的 Git 工作区运行 `python tools/build_app.py --output-dir dist/new-build --verify`。构建前后须保持同一提交，离线验收通过后才会生成可交付目录。旧参数 `--without-local-assets` 仍然有效。
 - 仅自己使用、需要带上本机头像和示例轴时：`python tools/build_app.py --output-dir dist/personal-build --include-local-assets`。不要未经检查分享这个个人包。
 - 离线检查源代码：`.\run.bat --version` 或 `.\run.bat --plan-only jinhsi,changli,sanhua`。带参数运行时不暂停，失败返回非零退出码。
 
@@ -151,7 +151,10 @@ python -m tools.check_release
 python -m tools.check_release --package "dist/new-build/鸣潮手搓练习辅助"
 ```
 
-第一条检查源码依赖、角色库和必须打入的新模块源文件，不截屏。不装 PyInstaller 也能运行源码。第二条检查新构建目录、默认隐私策略及 EXE SHA-256，再跑版本、角色列表、阵容预览和无效参数退出码，不进游戏。只检查发布文件时加 `--static-only`。个人包或使用过、已写入个人资料的包不通过干净包检查。构建记录 `BUILD_INFO.json` 记下 Python、PyInstaller、关键运行时依赖的版本和 EXE 校验和，便于复核同一产物；重新打包不承诺字节完全一致。新候选的 `--verify` 还会检查常用个人图片、视频、录制和模型未被打入，确认头像完善、真人示范和训练页的懒加载代码在冻结归档内可读取，并在包外临时目录、仅 Windows 系统 PATH 下执行只读命令。它不会打开主界面、游戏或录制，也不证明真机第三格识别已经通过。通过的版本、SHA-256、命令及实际退出码在 `RELEASE_CHECK.json`；重新复核可在上面第二条命令加 `--report "新的验收.json"`，不覆盖旧报告。
+第一条检查源码依赖、角色库和必需模块，不截屏，也无需安装 PyInstaller。
+第二条需要与构建端兼容的 Python 和 PyInstaller。它核对干净包的文件清单、SHA-256、冻结模块、应用版本和隐私要求，再从包外临时目录运行离线命令。只做静态检查时加 `--static-only`。个人包和已写入个人资料的包不能用于干净包验收。
+
+`BUILD_INFO.json` 记录源码提交、构建依赖和分发文件哈希。`RELEASE_CHECK.json` 记录验收结果及构建清单哈希。复验可加 `--report "新的验收.json"`，不会覆盖旧报告。复核旧格式包的限制见[发布产物追溯与完整性](docs/RELEASE_INTEGRITY.md)。离线检查不会打开主界面、游戏或录制，实机识别仍需单独验收。
 
 ## 使用界面
 
@@ -198,6 +201,8 @@ python -m tools.check_release --package "dist/new-build/鸣潮手搓练习辅助
 
 - 这个切换键是**全局热键**：游戏在前台也能用，且按键会被系统截获、不会传给游戏
 - 若按键被其他程序占用导致注册失败，主窗口会提示换一个键
+- 自动打出时，若高置信度的头像识别结果与当前计划冲突，程序会暂停输入并复核。第二帧确认同一冲突后，旧计划失效。
+  自动识别的阵容需按 F5 重扫，核对后再按启动热键。手选阵容或自定义轴需返回工作台重新确认。没有模板或读数不可靠时，程序无法确认身份变化。
 - 自动模式由独立线程运行本地战斗计划或本地轴，主线程只负责按 30ms 目标节拍抓帧与
   发布最新 `GameState`；本地执行器不会抢截屏，也不会并发发键
 - 自定义轴和自动排轴优先走 `wwguide.combat.local_axis` / `local_plan` 的本地链路，
@@ -349,6 +354,8 @@ tests/        单元、集成和回归测试（含界面、识别和训练）
 python -m pip install -r requirements-dev.txt -r requirements-rl.txt
 python -m pytest tests -q -rs
 ```
+
+需要保存验收记录时，在源码 Git 工作区运行 `python -m tools.check_quality`。它会执行源码预检和全量测试，将提交、运行环境与结果写入本地 JSON。跳过或缺少必要用例会阻止检查通过，详见源码中的 `docs/QUALITY_CHECK.md`。
 
 只跑角色库与规划器测试时，安装开发依赖即可。
 
