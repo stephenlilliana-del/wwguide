@@ -62,9 +62,12 @@ OKWW；默认只提示或只读采集，实时策略必须显式加 `--auto --rl
 需要 **Python 3.9 以上**（Windows，只在 3.15 上实测过）和 tkinter（Python 自带；
 Microsoft Store 版可能没装，装 python.org 的安装包就有）。
 
+在项目根目录（`run.bat` 和 `requirements.txt` 所在目录）打开 PowerShell。
+安装依赖和启动要用同一个 Python 解释器。如果使用虚拟环境，先在当前 PowerShell 激活，再安装和启动。
+
 ```powershell
 # 1. 装依赖
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 
 # 2. 检查环境（Python 版本 / 角色库 / 头像模板 / 截屏后端）
 python -m wwguide.app --selftest
@@ -82,13 +85,15 @@ python -m wwguide.app
 python -m wwguide.app --team jinhsi,changli,sanhua
 ```
 
-不想敲命令的话，装完依赖直接双击 `run.bat`（参数照样能带：`run.bat --team 今汐,长离,散华`）。
+装好依赖后也可以双击 `run.bat`，前提是资源管理器的 `PATH` 能找到已装依赖的 `python.exe`。
+如果依赖装在虚拟环境里，请从已激活该环境的 PowerShell 启动。脚本会先切到自身所在目录，
+相对路径以项目根目录为准。带参数时在 PowerShell 运行，例如 `.\run.bat --team 今汐,长离,散华`。
 
 `--team` / `--plan-only` 写角色 id 或中文名都行（`python -m wwguide.app --list` 能看全部）。
 `--team` 只是预填主窗口里「手动指定阵容」的三个下拉框，点「开始提示」才开始。
 **顺序按 HUD 头像位从上到下写**——切人按哪个数字键、识别模板存到哪个格子，都是按这个顺序推出来的。
-源码启动脚本也支持离线入口。运行 `run.bat --rehearsal --max-steps 4` 可排练内置示例。
-`--axis-tool`、`--party-check` 和 `--sample-check` 均可直接搭配 `--help` 查看用法。
+离线工具的入口选项紧跟在 `.\run.bat` 后面，工具参数随后。例如 `.\run.bat --rehearsal --max-steps 4` 可排练内置示例。
+`--axis-tool`、`--party-check` 和 `--sample-check` 后面加 `--help` 可查看用法，例如 `.\run.bat --axis-tool --help`。
 
 游戏不在主显示器上时用 `--monitor 2`（从 1 开始数）。
 调试用的两个：`--identify 截图.png` 只识别阵容并打印结果、不开界面；
@@ -112,7 +117,7 @@ python tools/build_app.py
 `data/` 就在 exe 旁边：改角色数据、加头像模板（F9 存的新模板也写这里）都直接改这个目录。
 程序只在启动时读 `data/`，换机器必须拷走整个文件夹，不能只复制 EXE。
 
-首次使用或启动异常：在完整解压、可写的程序文件夹中双击 `Start-Check.cmd`。它不需要另装 Python，会先检查 EXE 与运行库是否齐全，再给出窗口初始化、角色库和写权限的结果。不打开主程序或游戏、不截图。干净包没有头像模板是正常的，请先在主界面手动选阵容；需要自动识别时，再按 `data/templates/README.md` 说明在本机准备，独立包优先用主程序的 F9 方法。源码同等检查：`run.bat --doctor --check-gui`。
+首次使用或启动异常：在完整解压、可写的程序文件夹中双击 `Start-Check.cmd`。它不需要另装 Python，会先检查 EXE 与运行库是否齐全，再给出窗口初始化、角色库和写权限的结果。不打开主程序或游戏、不截图。干净包没有头像模板是正常的，请先在主界面手动选阵容；需要自动识别时，再按 `data/templates/README.md` 说明在本机准备，独立包优先用主程序的 F9 方法。源码同等检查：`.\run.bat --doctor --check-gui`。
 
 在实机里只想核对三人识别或手动提示时，见 [实机只读验收与停机](docs/LIVE_CHECK.md)。
 先确认你测的是源码还是干净包，再核对每个实际头像位；只有手选或看到提示，不算自动识别通过。
@@ -121,7 +126,7 @@ python tools/build_app.py
 
 - 独立测试包：`python tools/build_app.py --output-dir dist/new-build --verify`。离线验收通过后才生成可交付目录。旧参数 `--without-local-assets` 仍然有效。
 - 仅自己使用、需要带上本机头像和示例轴时：`python tools/build_app.py --output-dir dist/personal-build --include-local-assets`。不要未经检查分享这个个人包。
-- 离线检查源代码：`run.bat --version` 或 `run.bat --plan-only jinhsi,changli,sanhua`。带参数运行时不暂停；失败返回非零错误码。
+- 离线检查源代码：`.\run.bat --version` 或 `.\run.bat --plan-only jinhsi,changli,sanhua`。带参数运行时不暂停，失败返回非零退出码。
 
 独立包的离线工具（PowerShell，在程序文件夹运行，无需另装 Python）：
 
@@ -362,8 +367,8 @@ python tools/check_roster.py        # 看每个角色的累计时长、伤害权
 
 **启动就报错？**
 
-- `'python' 不是内部或外部命令`：Python 没装好或没进 PATH，重装时勾上 Add python.exe to PATH。
-- `缺少运行依赖`：照提示 `pip install -r requirements.txt`。
+- `找不到 Python` 或 `'python' 不是内部或外部命令`：确认已安装 Python，并将 `python.exe` 加入 `PATH`。用虚拟环境时先在当前 PowerShell 激活。
+- `缺少运行依赖`：在项目根目录用启动时的 Python 执行 `python -m pip install -r requirements.txt`。
 - `No module named 'tkinter'` / `开不了界面`：换 python.org 的安装包重装 Python（Microsoft Store 版不带 tkinter）；
   `--list` / `--plan-only` / `--identify` / `--selftest` 这些不开界面的命令不受影响。
 - 提示"画面比 16:9 窄"：HUD 坐标按 16:9 算的，用 `--region x,y,w,h` 框出 16:9 的游戏画面，或改成全屏。
