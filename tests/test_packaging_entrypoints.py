@@ -1,4 +1,5 @@
 """The default distributable must be clean; the batch CLI must preserve status."""
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -43,6 +44,7 @@ def test_default_python_build_omits_private_material(tmp_path, monkeypatch):
     monkeypatch.setattr(builder, "ROOT", src)
     monkeypatch.setattr(builder, "ICON", icon)
     monkeypatch.setitem(sys.modules, "PyInstaller", SimpleNamespace())
+    monkeypatch.setattr(builder, "git_source", lambda *_args, **_kwargs: (None, "unavailable"))
 
     def stage(cmd, **kw):
         payload = Path(cmd[cmd.index("--distpath") + 1]) / builder.APP_NAME
@@ -54,6 +56,9 @@ def test_default_python_build_omits_private_material(tmp_path, monkeypatch):
     assert builder.build(out) == 0
     data = out / builder.APP_NAME / "data"
     assert {p.relative_to(data).as_posix() for p in data.rglob("*") if p.is_file()} == {"roster/hero.json"}
+    manifest = json.loads((data.parent / "BUILD_INFO.json").read_text(encoding="utf-8"))
+    assert manifest["source_status"] == "unavailable" and manifest["source_commit"] is None
+    assert not (data.parent / "RELEASE_CHECK.json").exists()
 
 
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows launcher")
@@ -72,7 +77,8 @@ def test_batch_entrypoint_preserves_status_from_another_directory(tmp_path, argu
 
 
 
-def test_failed_prepublication_verification_does_not_promote(tmp_path, monkeypatch):
+@pytest.mark.parametrize("source_changes", [False, True])
+def test_failed_prepublication_verification_does_not_promote(tmp_path, monkeypatch, source_changes):
     monkeypatch.setattr(builder, "check_source_files", lambda _root: [])
     src, out = tmp_path / "source", tmp_path / "out"
     for name in ("roster", "templates", "user"):
@@ -82,6 +88,10 @@ def test_failed_prepublication_verification_does_not_promote(tmp_path, monkeypat
     monkeypatch.setattr(builder, "ROOT", src)
     monkeypatch.setattr(builder, "ICON", icon)
     monkeypatch.setitem(sys.modules, "PyInstaller", SimpleNamespace())
+    def source_revision(_root, *, staging=None):
+        return ("2" if source_changes and staging else "1") * 40, "clean"
+
+    monkeypatch.setattr(builder, "git_source", source_revision)
     calls = []
 
     def invoke(cmd, **kw):
@@ -96,8 +106,8 @@ def test_failed_prepublication_verification_does_not_promote(tmp_path, monkeypat
         return SimpleNamespace(returncode=19)
 
     monkeypatch.setattr(builder.subprocess, "run", invoke)
-    assert builder.build(out, verify=True) == 19
-    assert len(calls) == 2
+    assert builder.build(out, verify=True) == (1 if source_changes else 19)
+    assert len(calls) == (1 if source_changes else 2)
     assert not list(out.iterdir())
 
 
@@ -105,4 +115,45 @@ def test_personal_package_cannot_claim_clean_verification(tmp_path, monkeypatch)
     invoke = Mock()
     monkeypatch.setattr(builder.subprocess, "run", invoke)
     assert builder.build(tmp_path, include_local_assets=True, verify=True) == 1
+    invoke.assert_not_called()
+
+
+def test_git_provenance_requires_checkout_root_and_ignores_own_stage(tmp_path):
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(tmp_path), *args], stderr=subprocess.DEVNULL)
+
+    if builder.shutil.which("git") is None:
+        pytest.skip("Git is required for the checkout fixture")
+    git("init", "--quiet")
+    (tmp_path / "source.txt").write_text("source", encoding="utf-8")
+    git("add", "source.txt")
+    git("-c", "user.name=Test", "-c", "user.email=test@example.invalid", "commit", "-qm", "fixture")
+    commit = git("rev-parse", "HEAD").decode("ascii").strip()
+    stage = tmp_path / "out" / ".wwguide-stage"
+    stage.mkdir(parents=True)
+    (stage / "build.exe").write_bytes(b"fixture")
+    assert builder.git_source(stage) == (None, "unavailable")
+    assert builder.git_source(tmp_path) == (commit, "dirty")
+    assert builder.git_source(tmp_path, staging=stage) == (commit, "clean")
+    local_roster = tmp_path / "data/roster/personal.json"
+    local_roster.parent.mkdir(parents=True)
+    (tmp_path / ".git/info/exclude").write_text("personal.json\n", encoding="utf-8")
+    local_roster.write_text("{}", encoding="utf-8")
+    assert git("status", "--short", "--", "data") == b""
+    assert builder.git_source(tmp_path, staging=stage) == (commit, "dirty")
+    local_roster.unlink()
+    (tmp_path / "source.txt").write_text("local edits", encoding="utf-8")
+    assert builder.git_source(tmp_path, staging=stage) == (commit, "dirty")
+
+
+@pytest.mark.parametrize("status", ["dirty", "unavailable"])
+def test_verify_blocks_unverified_source_before_build(tmp_path, monkeypatch, capsys, status):
+    monkeypatch.setattr(builder, "check_source_files", lambda _: [])
+    monkeypatch.setattr(builder, "git_source", lambda _: (None, status))
+    monkeypatch.setitem(sys.modules, "PyInstaller", SimpleNamespace())
+    invoke = Mock()
+    monkeypatch.setattr(builder.subprocess, "run", invoke)
+    assert builder.build(tmp_path, verify=True) == 1
+    assert status in capsys.readouterr().out
+    assert not list(tmp_path.iterdir())
     invoke.assert_not_called()

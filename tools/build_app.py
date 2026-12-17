@@ -12,25 +12,38 @@ from __future__ import annotations
 
 import argparse
 import ast
-import hashlib
 import importlib.metadata
 import json
 import os
 import platform
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
 from pathlib import Path
 
 if __package__:
-    from tools.release_gate import FROZEN_MODULES, RELEASE_DOCS, check_source_files
+    from tools.release_gate import (BUILD_INFO, BUILD_SCHEMA, CAPABILITIES, DEPENDENCIES,
+                                    FROZEN_MODULES, RELEASE_DOCS, RELEASE_REPORT, ROOT_DOCS,
+                                    check_source_files, is_linked, payload_files, scan_package, sha256)
 else:  # python tools/build_app.py
-    from release_gate import FROZEN_MODULES, RELEASE_DOCS, check_source_files
+    from release_gate import (BUILD_INFO, BUILD_SCHEMA, CAPABILITIES, DEPENDENCIES,
+                              FROZEN_MODULES, RELEASE_DOCS, RELEASE_REPORT, ROOT_DOCS,
+                              check_source_files, is_linked, payload_files, scan_package, sha256)
 
 ROOT = Path(__file__).resolve().parents[1]
 APP_NAME = "鸣潮手搓练习辅助"
 ICON = ROOT / "assets" / "wwguide.ico"
+
+
+def _check_copy_source(path: Path) -> None:
+    current = ROOT
+    for part in path.relative_to(ROOT).parts:
+        current /= part
+        meta = current.lstat()
+        if is_linked(meta) or not (stat.S_ISREG(meta.st_mode) or stat.S_ISDIR(meta.st_mode)):
+            raise ValueError(f"分发来源不是常规文件或目录：{current.relative_to(ROOT).as_posix()}")
 
 
 def copy_data(dist: Path, *, include_local_assets: bool) -> None:
@@ -40,30 +53,41 @@ def copy_data(dist: Path, *, include_local_assets: bool) -> None:
     templates_out = data_out / "templates"
     for target in (roster_out, templates_out):
         target.mkdir(parents=True, exist_ok=False)
-    for path in sorted((ROOT / "data" / "roster").iterdir()):
+
+    def copy(source: Path, target: Path) -> None:
+        if not include_local_assets:
+            _check_copy_source(source)
+        shutil.copy2(source, target)
+
+    roster = ROOT / "data" / "roster"
+    templates = ROOT / "data" / "templates"
+    if not include_local_assets:
+        _check_copy_source(roster)
+        _check_copy_source(templates)
+    for path in sorted(roster.iterdir()):
         if path.suffix == ".json" or path.name == "SCHEMA.md":
-            shutil.copy2(path, roster_out / path.name)
-    for path in sorted((ROOT / "data" / "templates").iterdir()):
+            copy(path, roster_out / path.name)
+    for path in sorted(templates.iterdir()):
         if (include_local_assets and path.suffix == ".png") or path.name == "README.md":
-            shutil.copy2(path, templates_out / path.name)
+            copy(path, templates_out / path.name)
     user_out = data_out / "user"
     user_out.mkdir(parents=True, exist_ok=True)
     sample_axis = ROOT / "data" / "user" / "sample-axis.txt"
     if include_local_assets and sample_axis.exists():
-        shutil.copy2(sample_axis, user_out / sample_axis.name)
+        copy(sample_axis, user_out / sample_axis.name)
     docs_out = dist / "docs"
     docs_out.mkdir(parents=True, exist_ok=True)
     for name in RELEASE_DOCS:
         source = ROOT / "docs" / name
         if source.exists():
-            shutil.copy2(source, docs_out / name)
-    for name in ("LICENSE", "THIRD_PARTY_NOTICES.md", "README.md"):
+            copy(source, docs_out / name)
+    for name in ROOT_DOCS:
         src = ROOT / name
         if src.exists():
-            shutil.copy2(src, dist / name)
+            copy(src, dist / name)
     icon_out = dist / "assets"
     icon_out.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(ICON, icon_out / ICON.name)
+    copy(ICON, icon_out / ICON.name)
     write_start_check(dist)
     write_offline_launchers(dist)
 
@@ -156,19 +180,48 @@ def _app_version() -> str:
     return "unknown"
 
 
-def write_build_info(staged: Path, *, include_local_assets: bool, pyinstaller_version: str) -> None:
-    digest = hashlib.sha256()
-    with (staged / f"{APP_NAME}.exe").open("rb") as f:
-        for block in iter(lambda: f.read(1024 * 1024), b""):
-            digest.update(block)
+def git_source(root: Path, *, staging: Path | None = None) -> tuple[str | None, str]:
+    """Identify this checkout without writing Git metadata or recording host paths."""
+    git = ["git", "--no-optional-locks", "-C", str(root)]
+    try:
+        revision = subprocess.check_output(
+            [*git, "rev-parse", "--show-prefix", "--verify", "HEAD^{commit}"],
+            stderr=subprocess.DEVNULL, timeout=15).splitlines()
+        if len(revision) != 2 or revision[0]:
+            return None, "unavailable"
+        commit = revision[1].decode("ascii")
+        excluded = []
+        if staging is not None and staging.is_relative_to(root):
+            excluded.append(f":(exclude,top,literal){staging.relative_to(root).as_posix()}")
+        changes = subprocess.check_output(
+            [*git, "status", "--porcelain=v1", "--untracked-files=all", "--", ".", *excluded],
+            stderr=subprocess.DEVNULL, timeout=15)
+        if not changes:
+            # Local ignore rules must not hide files the build will read or distribute.
+            inputs = (*ROOT_DOCS, *(f"docs/{name}" for name in RELEASE_DOCS), "assets/wwguide.ico",
+                      "data/roster/SCHEMA.md", "data/templates/README.md", ":(glob)data/roster/*.json",
+                      ":(glob)wwguide/**/*.py")
+            changes = subprocess.check_output(
+                [*git, "ls-files", "--others", "--ignored", "--exclude-standard", "--", *inputs, *excluded],
+                stderr=subprocess.DEVNULL, timeout=15)
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        return None, "unavailable"
+    return commit, "dirty" if changes else "clean"
+
+
+def write_build_info(staged: Path, *, include_local_assets: bool, pyinstaller_version: str,
+                     source_commit: str | None, source_status: str) -> None:
+    exe_name = f"{APP_NAME}.exe"
     dependency_versions = {}
-    for package in ("mss", "numpy", "opencv-python", "pyinstaller-hooks-contrib"):
+    for package in DEPENDENCIES:
         try:
             dependency_versions[package] = importlib.metadata.version(package)
         except importlib.metadata.PackageNotFoundError:
             dependency_versions[package] = "not installed"
     info = {
-        "schema": 1,
+        "schema": BUILD_SCHEMA,
+        "source_commit": source_commit,
+        "source_status": source_status,
         "app_version": _app_version(),
         "build_python": platform.python_version(),
         "build_platform": sys.platform,
@@ -176,17 +229,20 @@ def write_build_info(staged: Path, *, include_local_assets: bool, pyinstaller_ve
         "pyinstaller": pyinstaller_version,
         "dependency_versions": dependency_versions,
         "local_assets": include_local_assets,
-        "first_run_check": 1,
-        "offline_tools": 1,
-        "party_check": 1,
-        "sample_check": 1,
-        "video_doctor": 1,
-        "demo_doctor": 1,
-        "release_gate": 1,
-        "exe_sha256": digest.hexdigest(),
+        **dict.fromkeys(CAPABILITIES, 1),
     }
-    (staged / "BUILD_INFO.json").write_text(
-        json.dumps(info, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if include_local_assets:
+        info["exe_sha256"] = sha256(staged / exe_name)
+    else:
+        contents = scan_package(staged)
+        if contents.issues:
+            raise ValueError("\n".join(contents.issues))
+        files = {name: sha256(path) for name, path in sorted(payload_files(contents).items())}
+        info["files"] = files
+        info["exe_sha256"] = files[exe_name]
+    with (staged / BUILD_INFO).open("x", encoding="utf-8", newline="\n") as handle:
+        json.dump(info, handle, indent=2, ensure_ascii=False)
+        handle.write("\n")
 
 
 def build(output_root: Path | None = None, *, include_local_assets: bool = False,
@@ -214,6 +270,10 @@ def build(output_root: Path | None = None, *, include_local_assets: bool = False
             for problem in missing:
                 print(problem)
             return 1
+    source_commit, source_status = git_source(ROOT)
+    if verify and source_status != "clean":
+        print(f"构建来源未验证（{source_status}）。请从干净的 Git 工作区运行 --verify。")
+        return 1
     output_root.mkdir(parents=True, exist_ok=True)
     # Build privately on the destination volume before making the complete
     # bundle visible. PyInstaller must never clean an installed application.
@@ -247,14 +307,29 @@ def build(output_root: Path | None = None, *, include_local_assets: bool = False
         if not (staged / f"{APP_NAME}.exe").is_file():
             print("构建未生成预期的可执行文件")
             return 1
-        copy_data(staged, include_local_assets=include_local_assets)
-        write_build_info(staged, include_local_assets=include_local_assets,
-                         pyinstaller_version=str(getattr(PyInstaller, "__version__", "unknown")))
+        try:
+            copy_data(staged, include_local_assets=include_local_assets)
+            final_commit, final_status = git_source(ROOT, staging=work)
+            if final_commit != source_commit:
+                source_status = "changed" if source_commit and final_commit else "unavailable"
+            elif source_status == "clean":
+                source_status = final_status
+            if verify and source_status != "clean":
+                print(f"构建期间无法确认源 Git 提交与工作区状态（{source_status}）；未生成可交付目录。")
+                return 1
+            write_build_info(staged, include_local_assets=include_local_assets,
+                             pyinstaller_version=str(getattr(PyInstaller, "__version__", "unknown")),
+                             source_commit=source_commit, source_status=source_status)
+        except (OSError, ValueError) as exc:
+            print(f"无法完成分发文件与构建记录：{exc}")
+            return 1
+        if source_status != "clean":
+            print(f"构建来源未验证（{source_status}）；此产物仅供本地使用。")
         if verify:
             print("发布前离线验收…", flush=True)
             checked = subprocess.run(
                 [sys.executable, "-m", "tools.check_release",
-                 "--report", str(staged / "RELEASE_CHECK.json"), "--package", str(staged)],
+                 "--report", str(staged / RELEASE_REPORT), "--package", str(staged)],
                 cwd=ROOT)
             if checked.returncode:
                 print("离线验收失败，未生成可交付目录。")

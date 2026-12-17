@@ -3,6 +3,8 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from tools import release_gate as gate, check_release as check
 
 
@@ -19,6 +21,21 @@ def test_missing_lazy_modules_and_torch_fail_static_archive_check(monkeypatch, t
     assert any("torch" in item for item in issues)
 
 
+def test_frozen_version_is_read_from_real_archive_without_running_code(tmp_path):
+    writers = pytest.importorskip("PyInstaller.archive.writers")
+    pyz = tmp_path / "PYZ.pyz"
+    archive = tmp_path / "fixture.exe"
+    sources = {"wwguide": "__init__.py", **{name: "module.py" for name in gate.FROZEN_MODULES}}
+    code = {name: compile("raise RuntimeError('must not execute')", filename, "exec")
+            for name, filename in sources.items()}
+    code["wwguide"] = compile("__version__ = '9.8.7'\nraise RuntimeError('must not execute')", "__init__.py", "exec")
+    entries = [(name, filename, "PYMODULE") for name, filename in sources.items()]
+    writers.ZlibArchiveWriter(str(pyz), entries, code_dict=code)
+    writers.CArchiveWriter(str(archive), [(pyz.name, str(pyz), False, "z")], "python.dll")
+    assert gate.check_frozen_modules(archive, expected_version="9.8.7") == []
+    assert any("9.8.7" in issue for issue in gate.check_frozen_modules(archive, expected_version="9.8.6"))
+
+
 def test_private_payload_detected_even_outside_data_dir(tmp_path):
     docs = tmp_path / "docs"
     docs.mkdir()
@@ -30,7 +47,7 @@ def test_private_payload_detected_even_outside_data_dir(tmp_path):
         (resource / name).touch()
     (docs / "private-notes.txt").touch()
     (tmp_path / "private-material").mkdir()
-    assert len(gate.check_public_files(tmp_path, "app.exe")) == 6
+    assert len(gate.check_public_files(gate.scan_package(tmp_path), "app.exe")) == 6
 
 
 def test_preflight_notices_missing_source_for_required_lazy_module(tmp_path):
