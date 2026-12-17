@@ -59,8 +59,8 @@ OKWW；默认只提示或只读采集，实时策略必须显式加 `--auto --rl
 
 ## 快速开始
 
-需要 **Python 3.9 以上**（Windows，只在 3.15 上实测过）和 tkinter（Python 自带；
-Microsoft Store 版可能没装，装 python.org 的安装包就有）。
+源码启动检查的最低版本是 **Python 3.9**，Windows 实测记录使用 **Python 3.15**。GUI 需要可用的 `tkinter` 和 Tcl/Tk。
+日常运行安装 `requirements.txt`（截屏和图像处理）。`requirements-dev.txt` 在此基础上增加 pytest，`requirements-rl.txt` 增加 PyTorch。跑全量测试需要同时安装这两组依赖。
 
 在项目根目录（`run.bat` 和 `requirements.txt` 所在目录）打开 PowerShell。
 安装依赖和启动要用同一个 Python 解释器。如果使用虚拟环境，先在当前 PowerShell 激活，再安装和启动。
@@ -369,8 +369,8 @@ python tools/check_roster.py        # 看每个角色的累计时长、伤害权
 
 - `找不到 Python` 或 `'python' 不是内部或外部命令`：确认已安装 Python，并将 `python.exe` 加入 `PATH`。用虚拟环境时先在当前 PowerShell 激活。
 - `缺少运行依赖`：在项目根目录用启动时的 Python 执行 `python -m pip install -r requirements.txt`。
-- `No module named 'tkinter'` / `开不了界面`：换 python.org 的安装包重装 Python（Microsoft Store 版不带 tkinter）；
-  `--list` / `--plan-only` / `--identify` / `--selftest` 这些不开界面的命令不受影响。
+- `No module named 'tkinter'` / `开不了界面`：用 `python -m tkinter` 验证当前 Python 能否创建 Tk 窗口，失败时检查该环境的 Tcl/Tk 组件。
+  `--list` / `--plan-only` / `--identify` / `--selftest` 无需打开 Tk 窗口。
 - 提示"画面比 16:9 窄"：HUD 坐标按 16:9 算的，用 `--region x,y,w,h` 框出 16:9 的游戏画面，或改成全屏。
 
 **识别不到阵容？**
