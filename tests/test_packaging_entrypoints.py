@@ -61,6 +61,24 @@ def test_default_python_build_omits_private_material(tmp_path, monkeypatch):
     assert not (data.parent / "RELEASE_CHECK.json").exists()
 
 
+def test_tk_gallery_filter_requires_exact_destination_and_content(tmp_path, monkeypatch):
+    gallery = tmp_path / "stock.gif"
+    gallery.write_bytes(b"verified GIF fixture")
+    disguised = tmp_path / "private.gif"
+    disguised.write_bytes(b"different GIF fixture")
+    monkeypatch.setattr(builder, "TK_GALLERY_SHA256", {"logo64.gif": builder.sha256(gallery)})
+    removed = (r"_tk_data\images\logo64.gif", str(gallery), "DATA")
+    retained = [
+        ("_tk_data/images/logo64.gif", str(disguised), "DATA"),
+        ("_tk_data/images/other.gif", str(gallery), "DATA"),
+        ("_tk_data/images/subdir/logo64.gif", str(gallery), "DATA"),
+        ("other/images/logo64.gif", str(gallery), "DATA"),
+        ("_tk_data/images/logo64.gif", str(gallery), "BINARY"),
+        ("_tk_data/tk.tcl", "tk.tcl", "DATA"),
+    ]
+    assert builder.omit_tk_gallery_images([removed, *retained]) == retained
+
+
 @pytest.mark.skipif(sys.platform != "win32", reason="Windows launcher")
 @pytest.mark.parametrize(("argument", "code"), [("--version", 0), ("--invalid-test-argument", 2)])
 def test_batch_entrypoint_preserves_status_from_another_directory(tmp_path, argument, code):

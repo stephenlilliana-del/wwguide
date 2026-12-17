@@ -112,6 +112,17 @@ def test_changes_to_payload_block_verification(current_candidate, relative, chan
     assert any(problem in issue and relative in issue for issue in check.check_package(current_candidate))
 
 
+@pytest.mark.parametrize("name", ["logo64.gif", "another.gif", "other.PNG"])
+def test_private_images_in_tk_gallery_are_rejected_even_if_listed(current_candidate, name):
+    relative = f"_internal/_tk_data/images/{name}"
+    path = current_candidate / relative
+    path.parent.mkdir(parents=True)
+    path.write_bytes(b"private image fixture")
+    files = gate.read_build_info((current_candidate / gate.BUILD_INFO).read_bytes())["files"]
+    change_info(current_candidate, files={**files, relative: gate.sha256(path)})
+    assert any("不应分发" in issue and relative in issue for issue in check.check_package(current_candidate))
+
+
 @pytest.mark.parametrize("field", gate.CAPABILITIES)
 def test_missing_capability_cannot_downgrade_verification(current_candidate, field):
     manifest = current_candidate / gate.BUILD_INFO
@@ -139,13 +150,14 @@ def test_build_info_rejects_duplicate_fields(current_candidate):
     assert any("重复 JSON 字段" in issue for issue in check.check_package(current_candidate, allow_legacy=True))
 
 
-@pytest.mark.parametrize(("version_line", "passed"), [
-    (f"版本 {VERSION} · 独立 EXE · Python 3.11.1", True),
-    ("版本 9.8.6 · 独立 EXE · Python 3.11.1", False),
-    (f"版本 {VERSION} · 独立 EXE · Python 3.11.0", False),
-    (None, False),
+@pytest.mark.parametrize(("version_line", "gui_ok", "passed"), [
+    (f"版本 {VERSION} · 独立 EXE · Python 3.11.1", True, True),
+    (f"版本 {VERSION} · 独立 EXE · Python 3.11.1", False, False),
+    ("版本 9.8.6 · 独立 EXE · Python 3.11.1", True, False),
+    (f"版本 {VERSION} · 独立 EXE · Python 3.11.0", True, False),
+    (None, True, False),
 ])
-def test_runtime_version_uses_report_with_no_exe_stdout(current_candidate, monkeypatch, version_line, passed):
+def test_runtime_startup_uses_report_with_no_exe_stdout(current_candidate, monkeypatch, version_line, gui_ok, passed):
     info = gate.read_build_info((current_candidate / gate.BUILD_INFO).read_bytes())
     calls = []
     audit = []
@@ -154,13 +166,15 @@ def test_runtime_version_uses_report_with_no_exe_stdout(current_candidate, monke
         calls.append(command)
         assert not capture
         if "--doctor" in command and version_line is not None:
-            Path(command[-1]).write_text(f"首次使用检查\n{version_line}\n", encoding="utf-8")
+            detail = "Tcl/Tk 窗口运行库" if gui_ok else "Tcl 运行库（不创建窗口）"
+            Path(command[-1]).write_text(f"首次使用检查\n{version_line}\n[正常] {detail} 8.6.15。\n",
+                                         encoding="utf-8")
         return SimpleNamespace(returncode=0, stdout=None)
 
     monkeypatch.setattr(check, "_probe", probe)
     issues = check._smoke_startup(current_candidate, current_candidate.parent, info, audit=audit)
     assert (not issues) == passed
-    assert calls[0][-1] == "--check-files" and calls[1][1:3] == ["--doctor", "--report"]
+    assert calls[0][-1] == "--check-files" and calls[1][1:4] == ["--doctor", "--check-gui", "--report"]
     assert audit[-1]["actual_exit"] == 0 and audit[-1]["ok"] == passed
 
 

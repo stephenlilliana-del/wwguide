@@ -1,0 +1,16 @@
+from PyInstaller.utils.hooks import collect_submodules
+
+from tools.build_app import APP_NAME, ICON, ROOT, omit_tk_gallery_images
+from tools.release_gate import FORBIDDEN_MODULES, FROZEN_MODULES
+
+
+analysis = Analysis(
+    [str(ROOT / "wwguide" / "__main__.py")],
+    pathex=[str(ROOT)],
+    hiddenimports=[*FROZEN_MODULES, *collect_submodules("mss")],
+    excludes=sorted(FORBIDDEN_MODULES),
+)
+pyz = PYZ(analysis.pure)
+exe = EXE(pyz, analysis.scripts, exclude_binaries=True, name=APP_NAME,
+          console=False, icon=str(ICON))
+COLLECT(exe, analysis.binaries, omit_tk_gallery_images(analysis.datas), name=APP_NAME)
