@@ -1,5 +1,6 @@
 """Offline startup diagnostics and distributable verification."""
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -48,6 +49,7 @@ def test_malformed_build_manifest_fails_clearly(tmp_path):
 
 @pytest.fixture
 def current_candidate(tmp_path, monkeypatch):
+    tmp_path = tmp_path / "candidate"
     for name in ("_internal", "data/user", "data/roster", "data/templates", "docs", "assets"):
         (tmp_path / name).mkdir(parents=True)
     for name in (*gate.LAUNCHERS, *gate.ROOT_DOCS, f"{check.APP_NAME}.exe", "_internal/python311.dll",
@@ -137,6 +139,44 @@ def test_build_info_rejects_duplicate_fields(current_candidate):
     assert any("重复 JSON 字段" in issue for issue in check.check_package(current_candidate, allow_legacy=True))
 
 
+@pytest.mark.parametrize(("version_line", "passed"), [
+    (f"版本 {VERSION} · 独立 EXE · Python 3.11.1", True),
+    ("版本 9.8.6 · 独立 EXE · Python 3.11.1", False),
+    (f"版本 {VERSION} · 独立 EXE · Python 3.11.0", False),
+    (None, False),
+])
+def test_runtime_version_uses_report_with_no_exe_stdout(current_candidate, monkeypatch, version_line, passed):
+    info = gate.read_build_info((current_candidate / gate.BUILD_INFO).read_bytes())
+    calls = []
+    audit = []
+
+    def probe(command, cwd, *, timeout=30, capture=False):
+        calls.append(command)
+        assert not capture
+        if "--doctor" in command and version_line is not None:
+            Path(command[-1]).write_text(f"首次使用检查\n{version_line}\n", encoding="utf-8")
+        return SimpleNamespace(returncode=0, stdout=None)
+
+    monkeypatch.setattr(check, "_probe", probe)
+    issues = check._smoke_startup(current_candidate, current_candidate.parent, info, audit=audit)
+    assert (not issues) == passed
+    assert calls[0][-1] == "--check-files" and calls[1][1:3] == ["--doctor", "--report"]
+    assert audit[-1]["actual_exit"] == 0 and audit[-1]["ok"] == passed
+
+
+def test_candidate_is_rechecked_after_runtime(current_candidate, monkeypatch):
+    def successful_smoke(package, *, info, audit):
+        assert info["schema"] == gate.BUILD_SCHEMA
+        (package / "README.md").write_text("changed during smoke", encoding="utf-8")
+        return []
+
+    report = current_candidate.parent / "report.json"
+    monkeypatch.setattr(check, "smoke_package", successful_smoke)
+    assert check.main(["--package", str(current_candidate), "--report", str(report)]) == 1
+    result = json.loads(report.read_text(encoding="utf-8"))
+    assert not result["ok"] and not result["checks"][-1]["ok"]
+
+
 def test_package_smoke_runs_only_safe_cases_from_unrelated_directory(tmp_path, monkeypatch):
     package = tmp_path / "build"
     exe = make_package(package)
@@ -150,7 +190,7 @@ def test_package_smoke_runs_only_safe_cases_from_unrelated_directory(tmp_path, m
         return SimpleNamespace(returncode=2 if "invalid" in command[1] else 0)
 
     monkeypatch.setattr(check.subprocess, "run", fake_run)
-    assert check.smoke_package(package) == []
+    assert check.smoke_package(package, info={"schema": 1}) == []
     external = received[0][1]
     assert external != package and external.name.startswith("wwguide-package-runtime-")
     assert not external.exists()

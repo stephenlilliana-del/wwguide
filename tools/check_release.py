@@ -19,11 +19,13 @@ from tools.release_gate import (BUILD_INFO, BUILD_SCHEMA, RELEASE_REPORT, Packag
 
 PREVIEW_TEAM = "jinhsi,changli,sanhua"
 SMOKE_CASES = (
-    ("版本", ("--version",), 0),
+    ("版本命令", ("--version",), 0),
     ("角色列表", ("--list",), 0),
     ("排轴预览", ("--plan-only", PREVIEW_TEAM), 0),
     ("拒绝无效参数", ("--wwguide-invalid-check",), 2),
 )
+
+
 def check_source(root: Path) -> list[str]:
     from wwguide.deps import MIN_PYTHON, tkinter_hint
 
@@ -314,11 +316,50 @@ def _result(audit: list[dict] | None, label: str, command: list[str], *,
                       "actual_exit": code, "ok": passed})
 
 
-def smoke_package(package: Path, *, audit: list[dict] | None = None) -> list[str]:
+def _smoke_startup(package: Path, cwd: Path, info: dict, *, audit: list[dict] | None) -> list[str]:
+    helper = package / "Start-Check.cmd"
+    exe = package / f"{APP_NAME}.exe"
+    report = cwd / "startup-report.txt"
+    expected_version = None
+    if info.get("schema") == BUILD_SCHEMA:
+        expected_version = f"版本 {info['app_version']} · 独立 EXE · Python {info['build_python']}"
+    launcher_code = None
+    try:
+        launcher_code = _probe([str(_cmd()), "/d", "/c", "call", str(helper), "--check-files"],
+                               cwd, timeout=10).returncode
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return [f"首次使用启动器无法预检：{exc}"]
+    finally:
+        _result(audit, "启动文件预检", [helper.name, "--check-files"], expected=0,
+                code=launcher_code, passed=launcher_code == 0)
+    if launcher_code != 0:
+        return [f"首次使用启动器未通过发布文件预检（退出码 {launcher_code}）。"]
+
+    code, passed = None, False
+    try:
+        # The windowed EXE writes its own UTF-8 report, including the running version.
+        code = _probe([str(exe), "--doctor", "--report", str(report)], cwd).returncode
+        if code != 0 or not report.is_file():
+            details = report.read_text(encoding="utf-8").strip() if report.is_file() else ""
+            return [f"独立包首次自检失败或未生成报告（退出码 {code}）。{details}"]
+        if expected_version is not None and expected_version not in report.read_text(encoding="utf-8").splitlines():
+            return ["独立包自检报告中的应用版本或 Python 版本与构建记录不一致。"]
+        passed = True
+        print("[通过] 独立包首次自检及适用的运行版本核对")
+        return []
+    except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
+        return [f"独立包首次自检无法完成：{exc}"]
+    finally:
+        _result(audit, "首次使用自检" if expected_version is None else "首次使用自检及运行版本",
+                [exe.name, "--doctor", "--report", "<临时报告>"], expected=0, code=code, passed=passed)
+
+
+def smoke_package(package: Path, *, info: dict, audit: list[dict] | None = None) -> list[str]:
     if sys.platform != "win32":
         return ["需在 Windows 上执行 EXE 离线验证；可用 --static-only 仅检查文件。"]
     issues = []
     exe = package / f"{APP_NAME}.exe"
+    current = info.get("schema") == BUILD_SCHEMA
     with tempfile.TemporaryDirectory(prefix="wwguide-package-runtime-") as folder:
         cwd = Path(folder)
         for label, args, expected in SMOKE_CASES:
@@ -337,51 +378,30 @@ def smoke_package(package: Path, *, audit: list[dict] | None = None) -> list[str
             _result(audit, label, [exe.name, *args], expected=expected, code=code, passed=code == expected)
 
         helper = package / "Start-Check.cmd"
-        if not issues and helper.is_file():
-            report = cwd / "startup-report.txt"
-            code = None
-            passed = False
-            try:
-                launcher = _probe([str(_cmd()), "/d", "/c", "call", str(helper), "--check-files"], cwd, timeout=10)
-                _result(audit, "启动文件预检", [helper.name, "--check-files"], expected=0,
-                        code=launcher.returncode, passed=launcher.returncode == 0)
-                if launcher.returncode:
-                    return [f"首次使用启动器误判发布文件（退出码 {launcher.returncode}）。"]
-                # The stock CMD adds --check-gui; here run the report-only EXE command.
-                code = _probe([str(exe), "--doctor", "--report", str(report)], cwd).returncode
-                passed = code == 0 and report.is_file()
-                if passed:
-                    print("[通过] 独立包首次自检；无需启动主程序")
-                else:
-                    details = report.read_text(encoding="utf-8").strip() if report.is_file() else ""
-                    issues.append(f"独立包首次自检失败（退出码 {code}）。{details}")
-            except (OSError, subprocess.TimeoutExpired) as exc:
-                issues.append(f"独立包首次自检无法完成：{exc}")
-            _result(audit, "首次使用自检", [exe.name, "--doctor", "--report", "<临时报告>"],
-                    expected=0, code=code, passed=passed)
+        if not issues and (current or helper.is_file()):
+            issues.extend(_smoke_startup(package, cwd, info, audit=audit))
 
-        info = {}
-        if not issues:
+        if not issues and (current or info.get("video_doctor") == 1):
+            report = cwd / "video-report.txt"
+            output = cwd / "video-output"
+            args = ["--video", "--video-output", str(output), "--report", str(report)]
+            code, passed = None, False
             try:
-                info = json.loads((package / "BUILD_INFO.json").read_text(encoding="utf-8"))
-                if info.get("video_doctor") == 1:
-                    report = cwd / "video-report.txt"
-                    output = cwd / "video-output"
-                    args = ["--video", "--video-output", str(output), "--report", str(report)]
-                    code = _probe([str(_cmd()), "/d", "/c", "call", str(helper), *args], cwd).returncode
-                    details = report.read_text(encoding="utf-8") if report.is_file() else ""
-                    expected_text = ("[正常] NumPy", "[正常] OpenCV", "不包含 Torch/PPO",
-                                     "纯环境检查不需要任何素材")
-                    passed = code == 0 and not output.exists() and all(t in details for t in expected_text)
-                    _result(audit, "便携包视频环境", [helper.name, "--video", "--video-output", "<临时输出>",
-                            "--report", "<临时报告>"], expected=0, code=code, passed=passed)
-                    if passed:
-                        print("[通过] 便携包视频环境、视觉入口和输出上级；未打开录像")
-                    else:
-                        issues.append(f"视频环境自检失败（退出码 {code}）。{details[:2000]}")
+                code = _probe([str(_cmd()), "/d", "/c", "call", str(helper), *args], cwd).returncode
+                details = report.read_text(encoding="utf-8") if report.is_file() else ""
+                expected_text = ("[正常] NumPy", "[正常] OpenCV", "不包含 Torch/PPO",
+                                 "纯环境检查不需要任何素材")
+                passed = code == 0 and not output.exists() and all(t in details for t in expected_text)
+                if passed:
+                    print("[通过] 便携包视频环境、视觉入口和输出上级；未打开录像")
+                else:
+                    issues.append(f"视频环境自检失败（退出码 {code}）。{details[:2000]}")
             except (OSError, ValueError, subprocess.TimeoutExpired) as exc:
                 issues.append(f"视频环境离线验收无法完成：{exc}")
-        if not issues and info.get("demo_doctor") == 1:
+            finally:
+                _result(audit, "便携包视频环境", [helper.name, "--video", "--video-output", "<临时输出>",
+                        "--report", "<临时报告>"], expected=0, code=code, passed=passed)
+        if not issues and (current or info.get("demo_doctor") == 1):
             demo_report = cwd / "demo-report.txt"
             demo_output = cwd / "new-demo-output" / "sessions"
             demo_args = ["--demo", "--demo-output", str(demo_output), "--report", str(demo_report)]
@@ -401,17 +421,17 @@ def smoke_package(package: Path, *, audit: list[dict] | None = None) -> list[str
             finally:
                 _result(audit, "便携包真人示范预检", [helper.name, "--demo", "--demo-output", "<临时输出>",
                         "--report", "<临时报告>"], expected=0, code=code, passed=passed)
-    if not issues and all((package / name).is_file() for name in ("Offline-Rehearsal.cmd", "Axis-Tool.cmd")):
+    if not issues and (current or all((package / name).is_file() for name in ("Offline-Rehearsal.cmd", "Axis-Tool.cmd"))):
         try:
             issues.extend(_smoke_offline_tools(package, audit=audit))
         except (OSError, ValueError) as exc:
             issues.append(f"离线诊断验收无法创建测试夹：{exc}")
-    if not issues and (package / "Party-Check.cmd").is_file():
+    if not issues and (current or (package / "Party-Check.cmd").is_file()):
         try:
             issues.extend(_smoke_party_check(package, audit=audit))
         except OSError as exc:
             issues.append(f"已存截图体检验收无法创建合成输入：{exc}")
-    if not issues and (package / "Sample-Check.cmd").is_file():
+    if not issues and (current or (package / "Sample-Check.cmd").is_file()):
         try:
             issues.extend(_smoke_sample_check(package, audit=audit))
         except OSError as exc:
@@ -464,7 +484,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.report is not None:
             report = args.report.resolve()
             root = package.resolve()
-            if report.is_relative_to(root) and report != root / RELEASE_REPORT:
+            if report.is_relative_to(root) and (report.parent != root or report.name != RELEASE_REPORT):
                 parser.error(f"包内验收报告必须为根目录下的 {RELEASE_REPORT}；也可以在包外保存报告。")
         try:
             issues, info, manifest_hash = _inspect_package(package, allow_legacy=args.allow_legacy)
@@ -477,7 +497,15 @@ def main(argv: list[str] | None = None) -> int:
             print("[通过] 旧格式包复查，校验范围以旧记录为准。" if legacy else
                   "[通过] 干净包来源记录、分发文件 SHA-256、冻结模块及版本。")
             if not args.static_only:
-                issues = smoke_package(package, audit=audit)
+                issues = smoke_package(package, info=info, audit=audit)
+                if not issues and not legacy:
+                    try:
+                        issues, _, final_hash = _inspect_package(package, allow_legacy=False)
+                        if final_hash != manifest_hash:
+                            issues.append("构建记录在离线验收期间发生变化。")
+                    except (OSError, ValueError) as exc:
+                        issues = [f"无法复核离线验收后的发布文件：{exc}"]
+                    audit.append({"check": "离线验收后的分发文件及构建记录复核", "ok": not issues})
         if args.report is not None:
             try:
                 write_report(args.report, mode="static_only" if args.static_only else "runtime",
