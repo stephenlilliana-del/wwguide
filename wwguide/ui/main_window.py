@@ -823,8 +823,8 @@ class MainWindow:
         def scan() -> None:
             try:
                 result = check_template_coverage(folder, roster_ids)
-            except Exception:
-                result = None
+            except Exception as exc:
+                result = exc
             results.put(result)
 
         def poll() -> None:
@@ -840,7 +840,7 @@ class MainWindow:
                 return
             self.template_refresh_button.configure(state="normal")
             button_text, button_action = "手动选阵容", self._open_manual_team
-            if result is None:
+            if isinstance(result, Exception):
                 text = "无法检查头像模板 · 可刷新，或手动选阵容"
                 color = theme.ORANGE
             elif not result.covered:
@@ -857,6 +857,8 @@ class MainWindow:
             self.overview_template_label.configure(fg=color)
             self.team_template_label.configure(fg=color)
             self.overview_team_button.configure(text=button_text, command=button_action)
+            if isinstance(result, Exception) and not isinstance(result, OSError):
+                self.root.report_callback_exception(type(result), result, result.__traceback__)
 
         threading.Thread(target=scan, daemon=True, name="template-coverage").start()
         self._template_poll_after_id = self.root.after(40, poll)
