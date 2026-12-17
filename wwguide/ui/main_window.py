@@ -188,6 +188,8 @@ class MainWindow:
         self._axis_sort_reverse = False
         self._bound_shortcuts: list[str] = []
         self._compact = False
+        self._template_poll_after_id = None
+        self._template_refresh_pending = False
 
         self.root = tk.Tk()
         self.root.title(f"鸣潮手搓练习辅助 · 本地工作台 {__version__}")
@@ -200,6 +202,7 @@ class MainWindow:
         self._style_ttk()
 
         self.mode_var = tk.StringVar(value="manual" if team_ids else "auto")
+        self.template_status_var = tk.StringVar(value="正在检查本机头像模板…")
         self.monitor_var = tk.StringVar(value=str(monitor))
         self.region_var = tk.StringVar(value=(
             ",".join(str(v) for v in region) if region else ""))
@@ -305,6 +308,7 @@ class MainWindow:
         self._bind_shortcuts()
         self.root.protocol("WM_DELETE_WINDOW", self.quit_app)
         self._center()
+        self._refresh_template_status()
         if self._auto_start:
             # 提权重启后的实例：窗口画出来就直接开始，不用再点一次
             self._auto_start_after_id = self.root.after(
@@ -636,8 +640,10 @@ class MainWindow:
         self.start_button = button(hero_buttons, "开始提示", self.start_session,
                                    kind="primary", padx=24, pady=9, font_size=11)
         self.start_button.pack(side="left", padx=(0, 8))
-        button(hero_buttons, "编辑阵容", lambda: self._show_page("team"),
-               kind="secondary", padx=14, pady=9).pack(side="left")
+        self.overview_team_button = button(
+            hero_buttons, "编辑阵容", lambda: self._show_page("team"),
+            kind="secondary", padx=14, pady=9)
+        self.overview_team_button.pack(side="left")
         self.start_source_var = tk.StringVar(self.root)
         self.start_source_detail_var = tk.StringVar(self.root)
         self.start_source_label = label(
@@ -647,6 +653,11 @@ class MainWindow:
         label(hero.body, "", name="start_source_detail", textvariable=self.start_source_detail_var,
               size=9, fg=theme.MUTED, bg=theme.PANEL_2, wraplength=625).grid(
                   row=3, column=0, columnspan=2, sticky="w", pady=(3, 0))
+        self.overview_template_label = label(
+            hero.body, textvariable=self.template_status_var, size=9,
+            fg=theme.MUTED, bg=theme.PANEL_2, wraplength=620)
+        self.overview_template_label.grid(
+            row=4, column=0, columnspan=2, sticky="w", pady=(8, 0))
 
         metrics = tk.Frame(body, bg=theme.BG)
         metrics.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(0, 14))
@@ -733,24 +744,36 @@ class MainWindow:
         body = scroll.inner
         body.columnconfigure(0, weight=1)
 
-        mode_card = Card(body, title="识别方式", subtitle="手动阵容更适合固定队伍",
-                         accent=theme.CYAN)
+        mode_card = Card(body, title="识别方式", accent=theme.CYAN)
         mode_card.grid(row=0, column=0, sticky="ew", pady=(0, 14))
+        modes = tk.Frame(mode_card.body, bg=theme.PANEL)
+        modes.pack(fill="x")
         for text, value in (("自动识别阵容（看右侧头像）", "auto"),
                             ("手动指定阵容", "manual")):
             tk.Radiobutton(
-                mode_card.body, text=text, variable=self.mode_var, value=value,
+                modes, text=text, variable=self.mode_var, value=value,
                 command=self._on_mode_change, bg=theme.PANEL, fg=theme.FG,
                 selectcolor=theme.FIELD, activebackground=theme.PANEL,
                 activeforeground=theme.FG, highlightthickness=0,
                 font=theme.font(9), anchor="w").pack(side="left", padx=(0, 24))
-        label(mode_card.body,
-              "自动识别需要对应头像模板；没有模板或只想固定一队时，用手动指定。",
-              size=8, fg=theme.MUTED, bg=theme.PANEL).pack(anchor="w", pady=(8, 0))
+
+        coverage = tk.Frame(mode_card.body, bg=theme.PANEL)
+        coverage.pack(fill="x", pady=(7, 0))
+        self.team_template_label = label(
+            coverage, textvariable=self.template_status_var,
+            size=9, fg=theme.MUTED, bg=theme.PANEL, wraplength=500)
+        self.team_template_label.pack(side="left")
+        self.template_refresh_button = button(
+            coverage, "刷新模板", self._refresh_template_status,
+            kind="ghost", padx=8, pady=3)
+        self.template_refresh_button.pack(side="right")
 
         slots_card = Card(body, title="头像位", subtitle="按 HUD 从上到下 1 / 2 / 3",
                           accent=theme.ACCENT)
         slots_card.grid(row=1, column=0, sticky="ew", pady=(0, 14))
+        label(slots_card.body, "只选游戏内实际出场的角色，未占用的头像位留空。",
+              size=9, fg=theme.MUTED, bg=theme.PANEL, wraplength=570).pack(
+                  anchor="w", pady=(0, 8))
         slots = tk.Frame(slots_card.body, bg=theme.PANEL)
         slots.pack(fill="x")
         self.combos = []
@@ -765,11 +788,78 @@ class MainWindow:
             slots.columnconfigure(col, weight=1)
             self.combos.append(combo)
 
+        guide = Card(body, title="保存头像模板", accent=theme.CYAN)
+        guide.grid(row=2, column=0, sticky="ew", pady=(0, 14))
+        self.template_guide_label = label(
+            guide.body,
+            "按头像位手选队伍，在「总览」点「开始提示」。战斗 HUD 可见后，按 F9 把头像保存到当前程序的 data/templates。\n"
+            "按 Esc 或「退出」返回工作台，切回「自动识别阵容」，再开始提示。可切换在场角色后补存另一种头像。",
+            size=9, fg=theme.MUTED, bg=theme.PANEL, wraplength=625)
+        self.template_guide_label.pack(anchor="w")
+
         info = Card(body, title="阵容数据", subtitle="角色库中的属性、定位和轴可信度")
-        info.grid(row=2, column=0, sticky="ew")
+        info.grid(row=3, column=0, sticky="ew")
         self.team_info = tk.Frame(info.body, bg=theme.PANEL)
         self.team_info.pack(fill="x")
         self._refresh_team_info()
+
+    def _open_manual_team(self) -> None:
+        self.mode_var.set("manual")
+        self._on_mode_change()
+        self._show_page("team")
+
+    def _refresh_template_status(self) -> None:
+        if self._template_poll_after_id is not None:
+            self._template_refresh_pending = True
+            return
+        from wwguide.app import DATA
+        from wwguide.ui.template_status import check_template_coverage
+
+        folder = DATA / "templates"
+        roster_ids = frozenset(char.id for char in self.roster.all())
+        results = queue.SimpleQueue()
+        self.template_refresh_button.configure(state="disabled")
+
+        def scan() -> None:
+            try:
+                result = check_template_coverage(folder, roster_ids)
+            except Exception:
+                result = None
+            results.put(result)
+
+        def poll() -> None:
+            try:
+                result = results.get_nowait()
+            except queue.Empty:
+                self._template_poll_after_id = self.root.after(40, poll)
+                return
+            self._template_poll_after_id = None
+            if self._template_refresh_pending:
+                self._template_refresh_pending = False
+                self._refresh_template_status()
+                return
+            self.template_refresh_button.configure(state="normal")
+            button_text, button_action = "手动选阵容", self._open_manual_team
+            if result is None:
+                text = "无法检查头像模板 · 可刷新，或手动选阵容"
+                color = theme.ORANGE
+            elif not result.covered:
+                text = "没有可用的头像模板 · 可先手动选阵容"
+                color = theme.ORANGE
+            elif result.covered < result.total:
+                text = f"头像模板部分覆盖 · {result.covered}/{result.total} 类头像可用"
+                color = theme.ORANGE
+            else:
+                text = f"头像模板可用 · 已覆盖角色库 {result.total} 类头像"
+                color = theme.GREEN
+                button_text, button_action = "编辑阵容", lambda: self._show_page("team")
+            self.template_status_var.set(text)
+            self.overview_template_label.configure(fg=color)
+            self.team_template_label.configure(fg=color)
+            self.overview_team_button.configure(text=button_text, command=button_action)
+
+        threading.Thread(target=scan, daemon=True, name="template-coverage").start()
+        self._template_poll_after_id = self.root.after(40, poll)
 
     # ---- 页面：轴编排 ----
 
@@ -1292,7 +1382,7 @@ class MainWindow:
         except Exception:
             team = None
         if team is None:
-            self.team_metric.set("自动识别")
+            self.team_metric.set("手选待确认" if self.mode_var.get() == "manual" else "自动识别")
         else:
             self.team_metric.set(" / ".join(self.roster.display_name(c) for c in team))
         plan = None
@@ -1360,7 +1450,10 @@ class MainWindow:
         except Exception:
             team = None
         if not team:
-            label(frame, "自动识别模式：进入战斗后读取头像栏识别队伍。",
+            text = ("在上方选择角色，每个头像位对应游戏中的数字键。"
+                    if self.mode_var.get() == "manual"
+                    else "进入战斗后读取头像栏识别队伍。")
+            label(frame, text,
                   size=9, fg=theme.MUTED, bg=theme.PANEL).pack(anchor="w")
             return
         for slot, char_id in enumerate(team):
@@ -3189,6 +3282,8 @@ class MainWindow:
             self.root.focus_force()
         except tk.TclError:
             pass
+        if hasattr(self, "template_refresh_button") and not self._demo_quitting:
+            self._refresh_template_status()
         if getattr(self, "_demo_output", None) is not None:
             view = self._finish_demo_status()
             if self._demo_output is not None:
@@ -3211,7 +3306,8 @@ class MainWindow:
             self._video_job_after_id = None
         self._page_animation_generation += 1
         self._status_animation_generation += 1
-        for attr in ("_page_animation_after_id", "_status_animation_after_id"):
+        for attr in ("_page_animation_after_id", "_status_animation_after_id",
+                     "_template_poll_after_id"):
             after_id = getattr(self, attr, None)
             if after_id is not None:
                 try:
