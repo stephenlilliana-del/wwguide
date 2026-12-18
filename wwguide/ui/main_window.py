@@ -40,6 +40,10 @@ BORDER = theme.BORDER
 ACCENT_ACTIVE = theme.ACCENT_HOVER
 EMPTY_CHOICE = "（空）"
 UI_FONT = theme.UI_FONT
+ELEMENT_LABELS = {"spectro": "衍射", "electric": "导电", "fire": "热熔",
+                  "ice": "冷凝", "wind": "气动", "havoc": "湮灭"}
+ROLE_LABELS = {"main_dps": "主输出", "sub_dps": "副输出", "support": "辅助", "healer": "治疗"}
+CONFIDENCE_LABELS = {"high": "高", "medium": "中", "low": "低"}
 
 
 def _wrap_to_width(widget: tk.Label, padding: int = 4) -> None:
@@ -1663,12 +1667,15 @@ class MainWindow:
             Pill(row, f"头像位 {slot + 1}").pack(side="left", anchor="n", padx=(0, 9))
             details = tk.Frame(row, bg=theme.PANEL_2)
             details.pack(side="left", fill="x", expand=True)
-            name = label(details, f"{char.display}  ·  {char.element} / {char.role}",
+            element = ELEMENT_LABELS.get(char.element, char.element)
+            role = ROLE_LABELS.get(char.role, char.role)
+            confidence = CONFIDENCE_LABELS.get(char.confidence, char.confidence)
+            name = label(details, f"{char.display}  ·  {element} / {role}",
                          size=9, weight="bold", bg=theme.PANEL_2, wraplength=290)
             name.pack(fill="x")
             _wrap_to_width(name)
-            stats = label(details, f"站场 {char.field_time:.1f}s · {len(char.rotation)} 步 · "
-                                   f"可信度 {char.confidence}", size=8, fg=theme.MUTED,
+            stats = label(details, f"站场 {char.field_time:.1f} 秒 · {len(char.rotation)} 步 · "
+                                   f"可信度 {confidence}", size=8, fg=theme.MUTED,
                           bg=theme.PANEL_2, wraplength=290)
             stats.pack(fill="x")
             _wrap_to_width(stats)
