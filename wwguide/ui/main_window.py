@@ -25,7 +25,7 @@ from wwguide.app import App, ROOT, parse_region
 from wwguide.hotkey import (key_from_vk, load_toggle_key, save_toggle_key)
 from wwguide.planner.planner import plan_team
 from wwguide.ui import theme
-from wwguide.ui.art import Panorama, emblem
+from wwguide.ui.art import Glyph, Panorama, emblem
 from wwguide.ui.overlay import ACCENT, BG, FG, MUTED, WARN
 from wwguide.ui.widgets import (Card, CommandPalette, MetricCard, NavItem,
                                 Pill, ScrollFrame, SkeletonOverlay, Switch,
@@ -299,13 +299,6 @@ class MainWindow:
                     self.team_vars[slot].set(choice_for(char))
 
         self._build()
-        if self.axis is not None and getattr(self, "axis_detail", None) is not None:
-            try:
-                self.axis_detail.configure(state="normal")
-                self.axis_detail.insert("1.0", "已加载自定义轴，详见下方时间线。")
-                self.axis_detail.configure(state="disabled")
-            except tk.TclError:
-                pass
         self._on_mode_change()
         if self.auto_var.get():
             self._on_auto_toggle()
@@ -857,78 +850,95 @@ class MainWindow:
         self._page_scroll["axis"] = scroll
         body = scroll.inner
         body.columnconfigure(0, weight=1)
-        body.rowconfigure(2, weight=1)
-        toolbar = tk.Frame(body, bg=theme.BG)
-        toolbar.grid(row=0, column=0, sticky="ew", pady=(0, 12))
-        heading = tk.Frame(toolbar, bg=theme.BG)
+
+        toolbar = Card(body, padding=12)
+        toolbar.grid(row=0, column=0, sticky="ew", pady=(0, 10))
+        heading = tk.Frame(toolbar.body, bg=theme.PANEL)
         heading.pack(fill="x")
-        label(heading, "当前轴", size=13, weight="bold").pack(side="left")
-        label(heading, "", size=9, fg=theme.MUTED,
-              textvariable=self.axis_summary_var).pack(side="left", padx=(12, 0))
-        actions = tk.Frame(toolbar, bg=theme.BG)
-        actions.pack(fill="x", pady=(8, 0))
+        Glyph(heading, "axis", size=24, bg=theme.PANEL, fg=theme.ACCENT).pack(
+            side="left", anchor="n", padx=(1, 9), pady=3)
+        self.axis_overview = tk.Frame(heading, bg=theme.PANEL)
+        self.axis_overview.pack(side="left", fill="x", expand=True)
+        self.axis_title = label(self.axis_overview, size=13, weight="bold", bg=theme.PANEL)
+        self.axis_title.pack(fill="x")
+        self.axis_overview_note = label(
+            self.axis_overview, size=9, fg=theme.MUTED, bg=theme.PANEL)
+        self.axis_overview_note.pack(fill="x", pady=(2, 0))
+
+        actions = tk.Frame(toolbar.body, bg=theme.PANEL)
+        actions.pack(fill="x", pady=(10, 0))
         self.axis_edit_button = button(
-            actions, "编辑轴", self._open_axis_editor, kind="secondary",
+            actions, "编辑轴", self._open_axis_editor, kind="primary",
             padx=10, pady=5)
         self.axis_edit_button.pack(side="left", padx=(0, 6))
-        button(actions, "导入自定义轴", self._import_axis, kind="primary",
-               padx=12, pady=5).pack(side="left", padx=(0, 6))
-        button(actions, "导出 JSON", lambda: self._export_axis(False),
-               kind="secondary", padx=10, pady=5).pack(side="left", padx=(0, 6))
-        button(actions, "导出文本", lambda: self._export_axis(True),
-               kind="secondary", padx=10, pady=5).pack(side="left", padx=(0, 6))
-        self.axis_batch_button = button(
-            actions, "导出合集", self._export_axis_batch,
-            kind="secondary", padx=10, pady=5)
-        self.axis_batch_button.pack(side="left", padx=(0, 6))
+        button(actions, "导入自定义轴", self._import_axis,
+               padx=10, pady=5).pack(side="left", padx=(0, 6))
         self.axis_collection_button = button(
-            actions, "切换合集", self._switch_axis_member, kind="secondary", padx=8, pady=5)
+            actions, "切换合集", self._switch_axis_member, kind="ghost", padx=8, pady=5)
         self.axis_collection_button.pack(side="left", padx=(0, 6))
+        exchange = tk.Frame(actions, bg=theme.PANEL)
+        exchange.pack(side="right")
+        button(exchange, "导出 JSON", lambda: self._export_axis(False),
+               kind="ghost", padx=8, pady=5).pack(side="left", padx=(0, 5))
+        button(exchange, "导出文本", lambda: self._export_axis(True),
+               kind="ghost", padx=8, pady=5).pack(side="left", padx=(0, 5))
+        self.axis_batch_button = button(
+            exchange, "导出合集", self._export_axis_batch, kind="ghost", padx=8, pady=5)
+        self.axis_batch_button.pack(side="left", padx=(0, 8))
         self._sync_axis_batch_button()
-        button(actions, "清除", self._clear_axis, kind="danger",
-               padx=10, pady=5).pack(side="left")
+        button(exchange, "清除", self._clear_axis, kind="danger",
+               padx=8, pady=5).pack(side="left")
 
-        top = Card(body, title="轴概览", subtitle="自动排轴或导入的本地轴",
-                   accent=theme.ACCENT)
-        top.grid(row=1, column=0, sticky="ew", pady=(0, 12))
-        self.axis_overview = tk.Frame(top.body, bg=theme.PANEL)
-        self.axis_overview.pack(fill="x")
-
-        table_card = Card(body, title="步骤时间线", subtitle="动作、按键、时长与条件",
-                          padding=10)
-        table_card.grid(row=2, column=0, sticky="nsew")
-        controls = tk.Frame(table_card.body, bg=theme.PANEL)
-        controls.pack(fill="x", pady=(0, 8))
-        label(controls, "筛选", size=8, fg=theme.MUTED,
-              bg=theme.PANEL).pack(side="left")
-        self.axis_filter_var.trace_add("write", lambda *_a: self._apply_axis_view())
-        self.axis_filter_entry = entry(controls, self.axis_filter_var, width=28)
-        self.axis_filter_entry.pack(side="left", padx=(8, 0))
-        self.axis_filter_entry.bind(
-            "<Escape>", lambda _e: (self.axis_filter_var.set(""), "break")[1])
-        label(controls, "搜索角色、动作、按键或条件", size=8, fg=theme.SUBTLE,
-              bg=theme.PANEL).pack(side="left", padx=(8, 0))
-        self.axis_count_label = label(
-            controls, "", size=8, fg=theme.ACCENT, bg=theme.PANEL,
-            textvariable=self.axis_count_var,
+        workspace = tk.Frame(body, bg=theme.BG)
+        workspace.grid(row=1, column=0, sticky="nsew")
+        workspace.columnconfigure(0, weight=1)
+        workspace.columnconfigure(1, minsize=246)
+        workspace.rowconfigure(0, weight=1)
+        table_card = Card(workspace, padding=10)
+        table_card.grid(row=0, column=0, sticky="nsew", padx=(0, 10))
+        table_head = tk.Frame(table_card.body, bg=theme.PANEL)
+        table_head.pack(fill="x", pady=(0, 8))
+        label(table_head, "步骤时间线", size=11, weight="bold", bg=theme.PANEL).pack(side="left")
+        self.axis_count_label = Pill(
+            table_head, textvariable=self.axis_count_var, fg=theme.CYAN, bg=theme.INFO_BG,
+            padx=7, pady=2,
         )
         self.axis_count_label.pack(side="right")
+
+        controls = tk.Frame(table_card.body, bg=theme.PANEL)
+        controls.pack(fill="x", pady=(0, 8))
+        Glyph(controls, "search", size=15, bg=theme.PANEL, fg=theme.MUTED).pack(side="left")
+        label(controls, "筛选步骤", size=8, fg=theme.MUTED, bg=theme.PANEL).pack(
+            side="left", padx=(4, 8))
+        self.axis_filter_var.trace_add("write", lambda *_a: self._apply_axis_view())
+        self.axis_filter_entry = entry(controls, self.axis_filter_var, width=16)
+        self.axis_filter_entry.pack(side="left", fill="x", expand=True)
+        self.axis_filter_entry.bind(
+            "<Escape>", lambda _e: (self.axis_filter_var.set(""), "break")[1])
+        Tooltip(self.axis_filter_entry, "搜索角色、动作、按键、条件或备注（Esc 清空）")
+        button(controls, "清空筛选", lambda: self.axis_filter_var.set(""),
+               kind="ghost", padx=7, pady=3, font_size=8).pack(side="right", padx=(6, 0))
+
         self.axis_table_body = tk.Frame(table_card.body, bg=theme.PANEL)
         self.axis_table_body.pack(fill="both", expand=True)
-        columns = ("step", "char", "action", "key", "duration", "condition", "confidence")
-        self.axis_tree = ttk.Treeview(self.axis_table_body, columns=columns,
-                                      show="headings", style="Workbench.Treeview",
-                                      height=12)
-        headings = ("#", "角色", "动作", "按键", "时长", "条件", "可信度")
-        widths = (40, 88, 170, 62, 64, 92, 70)
-        for column, heading, width in zip(columns, headings, widths):
+        headings = {"step": "步", "char": "角色", "action": "动作", "key": "按键",
+                    "duration": "时长", "condition": "条件", "confidence": "可信度"}
+        self._axis_headings = headings
+        self.axis_tree = ttk.Treeview(
+            self.axis_table_body, columns=tuple(headings), show="headings",
+            style="Workbench.Treeview", height=11)
+        widths = (45, 76, 118, 54, 56, 72, 69)
+        minwidths = (38, 62, 86, 44, 48, 52, 59)
+        for (column, heading), width, minimum in zip(headings.items(), widths, minwidths):
             self.axis_tree.heading(
                 column, text=heading,
+                anchor="w" if column in ("char", "action") else "center",
                 command=lambda col=column: self._sort_axis_by(col),
             )
-            self.axis_tree.column(column, width=width, minwidth=width,
-                                  stretch=True,
+            self.axis_tree.column(column, width=width, minwidth=minimum, stretch=True,
                                   anchor="w" if column in ("char", "action") else "center")
+        self.axis_tree.tag_configure("alternate", background=theme.BG)
+        self.axis_tree.tag_configure("switch", foreground=theme.CYAN)
         scrollbar = ttk.Scrollbar(self.axis_table_body, orient="vertical",
                                   command=self.axis_tree.yview,
                                   style="Workbench.Vertical.TScrollbar")
@@ -938,17 +948,48 @@ class MainWindow:
         self.axis_table_body.rowconfigure(0, weight=1)
         self.axis_tree.grid(row=0, column=0, sticky="nsew")
         scrollbar.grid(row=0, column=1, sticky="ns")
-        self.axis_detail = tk.Text(
-            self.axis_table_body, height=4, bg=theme.FIELD, fg=theme.FG_SOFT,
-            insertbackground=theme.FG, relief="flat", highlightthickness=1,
-            highlightbackground=theme.BORDER, font=theme.font(9), padx=10, pady=8,
-            wrap="word", state="disabled")
-        self.axis_detail.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(8, 0))
         self.axis_empty_hint = label(
-            self.axis_table_body,
-            "当前没有轴步骤。请在阵容页选择角色，或点击「导入自定义轴」。",
-            size=9, fg=theme.MUTED, bg=theme.FIELD,
+            self.axis_table_body, size=9, fg=theme.MUTED, bg=theme.FIELD,
+            anchor="center", wraplength=320,
         )
+
+        inspector = Card(workspace, padding=10)
+        inspector.grid(row=0, column=1, sticky="nsew")
+        inspector_head = tk.Frame(inspector.body, bg=theme.PANEL)
+        inspector_head.pack(fill="x", pady=(0, 8))
+        label(inspector_head, "步骤详情", size=11, weight="bold", bg=theme.PANEL).pack(side="left")
+        self.axis_detail_step = Pill(inspector_head, fg=theme.CYAN, bg=theme.INFO_BG, padx=7, pady=2)
+        self.axis_detail_step.pack(side="right")
+        detail_box = tk.Frame(inspector.body, bg=theme.PANEL)
+        detail_box.pack(fill="both", expand=True)
+        self.axis_detail = tk.Text(
+            detail_box, width=22, height=7, bg=theme.FIELD, fg=theme.FG_SOFT,
+            relief="flat", highlightthickness=1, highlightbackground=theme.BORDER,
+            highlightcolor=theme.CYAN, font=theme.font(9), padx=10, pady=8,
+            wrap="word", state="disabled", takefocus=1, spacing1=2, spacing3=4,
+        )
+        detail_scroll = ttk.Scrollbar(detail_box, orient="vertical", command=self.axis_detail.yview,
+                                      style="Workbench.Vertical.TScrollbar")
+        detail_scroll.pack(side="right", fill="y")
+        self.axis_detail.pack(side="left", fill="both", expand=True)
+        self.axis_detail.configure(yscrollcommand=detail_scroll.set)
+        self.axis_detail.tag_configure("title", font=theme.font(11, "bold"),
+                                       foreground=theme.ACCENT, spacing3=7)
+        self.axis_detail.tag_configure("heading", font=theme.font(9, "bold"),
+                                       foreground=theme.CYAN, spacing1=7)
+        self.axis_detail.tag_configure("warning", foreground=theme.ORANGE)
+        self.axis_usage_note = label(
+            inspector.body, "提示模式和自动打出都会使用此轴；不确定的时间窗按低可信度执行。",
+            size=8, fg=theme.ORANGE, bg=theme.WARNING_BG, wraplength=198, padx=7, pady=6,
+        )
+
+        def fit_workspace(_event) -> None:
+            body.rowconfigure(1, minsize=max(0, scroll.canvas.winfo_height() - toolbar.winfo_reqheight() - 11))
+
+        scroll.canvas.bind("<Configure>", fit_workspace, add="+")
+        toolbar.bind("<Configure>", fit_workspace)
+        self.axis_overview.bind("<Configure>", lambda event: self.axis_title.configure(
+            wraplength=max(1, min(700, event.width - 2))))
 
     # ---- 页面：训练数据 ----
 
@@ -1298,38 +1339,55 @@ class MainWindow:
         return team
 
     def _on_axis_select(self, _event=None) -> None:
-        selection = getattr(self, "axis_tree", None)
+        tree = getattr(self, "axis_tree", None)
         detail = getattr(self, "axis_detail", None)
-        if selection is None or detail is None:
+        if tree is None or detail is None:
             return
-        selected = selection.selection()
-        if not selected:
-            return
-        item_id = selected[0]
-        values = selection.item(item_id, "values")
-        meta = getattr(self, "_axis_meta", {}).get(item_id, {})
-        lines = ["  |  ".join(str(item) for item in values)]
-        if meta:
+        selected = tree.selection()
+        axis = getattr(self, "axis", None)
+        self.axis_detail_step.configure(text="未选中")
+        lines = []
+        if selected:
+            item_id = selected[0]
+            number, actor, action, key, duration, condition, confidence = tree.item(item_id, "values")
+            meta = self._axis_meta[item_id]
+            self.axis_detail_step.configure(text=f"第 {number} 步")
+            lines.extend(((str(action), "title"), (str(actor), ""),
+                          (f"按键 {key} · 时长 {duration}", ""),
+                          (f"条件 {condition} · 可信度 {confidence}", "")))
             if meta.get("kind") == "switch":
-                lines.append(
-                    f"切换：{meta.get('char_id') or '—'} → "
-                    f"{meta.get('to_char_id') or '—'} · 按键 "
-                    f"{meta.get('switch_key') or '—'}")
+                lines.append((f"切换：{meta.get('char_id') or '—'} → "
+                              f"{meta.get('to_char_id') or '—'}", ""))
             elif meta.get("op"):
-                lines.append(
-                    f"动作：{meta.get('op')} · 按键 {meta.get('key') or '—'} · "
-                    f"基础时长 {float(meta.get('duration') or 0):g}s · "
-                    f"延迟 {float(meta.get('delay') or 0):g}s · "
-                    f"重复 {meta.get('repeat', 1)} 次")
+                lines.append((f"动作：{meta['op']} · 延迟 {meta['delay']:g}s · "
+                              f"重复 {meta['repeat']} 次", ""))
+            timeline = meta.get("timeline")
+            if timeline is not None:
+                windows = [(caption, getattr(timeline, name)) for name, caption in (
+                    ("hit_start", "命中开始"), ("hit_end", "命中结束"),
+                    ("cancel_start", "可取消"), ("lock_end", "锁定结束"),
+                    ("recovery_end", "后摇结束"),
+                ) if getattr(timeline, name) is not None]
+                if windows:
+                    lines.append(("动作时间窗", "heading"))
+                    lines.extend((f"{caption}  {value:g}s", "") for caption, value in windows)
             if meta.get("note"):
-                lines.append(f"备注：{meta['note']}")
-        try:
-            detail.configure(state="normal")
-            detail.delete("1.0", "end")
-            detail.insert("1.0", "\n".join(lines))
-            detail.configure(state="disabled")
-        except tk.TclError:
-            pass
+                lines.extend((("备注", "heading"), (meta["note"], "")))
+        else:
+            lines.append(("从时间线选择一步，查看动作、时间窗和备注。", ""))
+            if axis is not None:
+                lines.extend((("轴阵容", "heading"),
+                              (" / ".join(self.roster.display_name(cid) for cid in axis.team), "")))
+        if axis is not None and axis.warnings:
+            lines.append(("轴提示", "heading"))
+            lines.extend((warning, "warning") for warning in axis.warnings[:3])
+
+        detail.configure(state="normal")
+        detail.delete("1.0", "end")
+        for value, tag in lines:
+            detail.insert("end", value + "\n", tag)
+        detail.configure(state="disabled")
+        detail.yview_moveto(0)
 
     def _refresh_start_source(self) -> None:
         headline_var = getattr(self, "start_source_var", None)
@@ -1467,23 +1525,19 @@ class MainWindow:
             tree.delete(item)
         self._axis_rows = []
         self._axis_meta = {}
-        overview = getattr(self, "axis_overview", None)
-        if overview is not None:
-            for child in overview.winfo_children():
-                child.destroy()
+        overview = getattr(self, "axis_title", None)
         if getattr(self, "axis", None) is not None:
             axis = self.axis
             self.axis_summary_var.set(
                 f"{axis.name} · {len(axis.steps)} 步 · {axis.total_duration:.1f}s")
             if overview is not None:
-                label(overview, f"{axis.name}", size=14, weight="bold",
-                      bg=theme.PANEL).pack(anchor="w")
+                overview.configure(text=axis.name)
                 loop_text = ("不循环" if axis.loop_from is None else
                              f"第 {axis.loop_from + 1} 步起循环 · "
                              + ("无限轮" if axis.loop_count is None else f"共 {axis.loop_count} 轮"))
-                label(overview, f"自定义轴 · {len(axis.steps)} 步 · 预计 "
-                                f"{axis.total_duration:.1f}s · {loop_text}",
-                      size=9, fg=theme.MUTED, bg=theme.PANEL).pack(anchor="w", pady=(4, 0))
+                self.axis_overview_note.configure(
+                    text=f"自定义轴 · 首轮预计 {axis.total_duration:.1f}s · {loop_text}")
+                self.axis_usage_note.pack(fill="x", pady=(8, 0))
             for index, step in enumerate(axis.steps, 1):
                 char = self.roster.get(step.char_id)
                 self._axis_rows.append({
@@ -1504,21 +1558,19 @@ class MainWindow:
                         "duration": step.duration, "delay": step.delay,
                         "repeat": step.repeat, "condition": step.condition,
                         "note": step.note, "confidence": step.confidence,
-                        "label": step.label, "slot": step.slot,
+                        "label": step.label, "slot": step.slot, "timeline": step.timeline,
                     },
                 })
         else:
             self.axis_summary_var.set("当前使用自动排轴 · 也可以导入自己的轴")
             if overview is not None:
-                label(overview, "自动排轴", size=14, weight="bold",
-                      bg=theme.PANEL).pack(anchor="w")
+                overview.configure(text="自动排轴")
+                self.axis_usage_note.pack_forget()
                 if plan is not None and getattr(plan, "steps", None):
-                    label(overview, f"预计循环 {plan.cycle_time:.1f}s · "
-                                    f"评分 {plan.score:.1f} · 建议先按提示练习",
-                          size=9, fg=theme.MUTED, bg=theme.PANEL).pack(anchor="w", pady=(4, 0))
+                    self.axis_overview_note.configure(text=f"预计循环 {plan.cycle_time:.1f}s · "
+                                                           f"评分 {plan.score:.1f} · 建议先按提示练习")
                 else:
-                    label(overview, "在阵容页选择角色后，这里会显示完整时间线。",
-                          size=9, fg=theme.MUTED, bg=theme.PANEL).pack(anchor="w", pady=(4, 0))
+                    self.axis_overview_note.configure(text="在阵容页选择角色后，这里会显示完整时间线。")
             if plan is not None and getattr(plan, "steps", None):
                 for index, step in enumerate(plan.steps, 1):
                     char = self.roster.get(step.char_id) if step.char_id else None
@@ -1556,7 +1608,7 @@ class MainWindow:
                             "op": (step.action.op if step.action is not None
                                    else getattr(step.kind, "value", "")),
                             "delay": 0.0, "repeat": 1,
-                            "note": step.note, "confidence": confidence,
+                            "note": step.note, "confidence": confidence, "timeline": timeline,
                         },
                     })
         self._apply_axis_view()
@@ -1584,18 +1636,33 @@ class MainWindow:
             ]
         column = getattr(self, "_axis_sort_column", "step")
         reverse = bool(getattr(self, "_axis_sort_reverse", False))
+        for name, heading in self._axis_headings.items():
+            direction = (" ↓" if reverse else " ↑") if name == column else ""
+            tree.heading(name, text=heading + direction)
         rows.sort(
             key=lambda row: row["sort"].get(
                 column, "" if column in ("char", "action", "key", "condition")
                 else 0),
             reverse=reverse,
         )
+        selected = tree.selection()
         for item in tree.get_children():
             tree.delete(item)
         self._axis_meta = {}
-        for row in rows:
-            item_id = tree.insert("", "end", values=row["values"])
+        for index, row in enumerate(rows):
+            tags = []
+            if index % 2:
+                tags.append("alternate")
+            if row["meta"].get("kind") == "switch" or row["meta"].get("op") == "switch":
+                tags.append("switch")
+            item_id = tree.insert("", "end", iid=str(row["sort"]["step"]),
+                                  values=row["values"], tags=tags)
             self._axis_meta[item_id] = row["meta"]
+        if selected and tree.exists(selected[0]):
+            tree.selection_set(selected[0])
+            tree.focus(selected[0])
+            tree.see(selected[0])
+        self._on_axis_select()
         total = len(getattr(self, "_axis_rows", []))
         if hasattr(self, "axis_count_var"):
             if needle:
@@ -1607,6 +1674,8 @@ class MainWindow:
             if rows:
                 empty_hint.grid_remove()
             else:
+                empty_hint.configure(text=("没有符合筛选条件的步骤。"
+                                           if needle else "请在阵容页选择角色，或导入自定义轴。"))
                 empty_hint.grid(
                     row=0, column=0, columnspan=2, sticky="nsew", pady=40)
 
@@ -2222,23 +2291,6 @@ class MainWindow:
         self.axis_name_var.set(text)
         if hasattr(self, "axis_summary_var"):
             self.axis_summary_var.set(text)
-        if getattr(self, "axis_detail", None) is not None:
-            try:
-                self.axis_detail.configure(state="normal")
-                self.axis_detail.delete("1.0", "end")
-                loop_text = ("不循环，只执行一轮" if axis.loop_from is None else
-                             f"循环从第 {axis.loop_from + 1} 步开始，"
-                             f"总轮数：{'无限' if axis.loop_count is None else axis.loop_count}")
-                notes = [f"轴：{axis.name}",
-                         f"角色：{' / '.join(self.roster.display_name(c) for c in axis.team)}",
-                         loop_text]
-                if axis.warnings:
-                    notes.append("提示：" + "；".join(axis.warnings[:3]))
-                notes.append("提示模式和自动打出都会使用这条轴；不确定的时间窗会按低可信度执行。")
-                self.axis_detail.insert("1.0", "\n".join(notes))
-                self.axis_detail.configure(state="disabled")
-            except tk.TclError:
-                pass
         self._refresh_overview()
         self._sync_axis_batch_button()
 
@@ -2562,15 +2614,8 @@ class MainWindow:
         self.axis_name_var.set("当前使用自动排轴（可选导入自己的轴）")
         if hasattr(self, "axis_summary_var"):
             self.axis_summary_var.set("当前使用自动排轴 · 也可以导入自己的轴")
-        if getattr(self, "axis_detail", None) is not None:
-            try:
-                self.axis_detail.configure(state="normal")
-                self.axis_detail.delete("1.0", "end")
-                self.axis_detail.insert("1.0", "已清除自定义轴，当前回到自动排轴。")
-                self.axis_detail.configure(state="disabled")
-            except tk.TclError:
-                pass
         self._refresh_overview()
+        self.set_message("已清除自定义轴，当前回到自动排轴。")
 
     def _clear_rl_model(self) -> None:
         if self.session is not None or not self.rl_model:

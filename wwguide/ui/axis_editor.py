@@ -13,7 +13,8 @@ from wwguide.custom_axis import (
 )
 from wwguide.roster.loader import KEYS, UNTIL
 from wwguide.ui import theme
-from wwguide.ui.widgets import button
+from wwguide.ui.art import Glyph
+from wwguide.ui.widgets import Card, Pill, button, label
 
 
 _TIMING = ("hit_start", "hit_end", "cancel_start", "lock_end", "recovery_end")
@@ -38,6 +39,46 @@ class _EditState:
 def _push(stack: list[_EditState], snapshot: _EditState) -> None:
     stack.append(snapshot)
     del stack[:-_HISTORY_LIMIT]
+
+
+def _compact_styles(parent) -> None:
+    style = ttk.Style(parent)
+    style.configure("Axis.Workbench.TCombobox", padding=(5, 3))
+    style.configure(
+        "Axis.Horizontal.TScrollbar", background=theme.BORDER_LIGHT, troughcolor=theme.BG,
+        bordercolor=theme.BG, arrowcolor=theme.MUTED, darkcolor=theme.BORDER_LIGHT,
+        lightcolor=theme.BORDER_LIGHT, relief="flat", borderwidth=1,
+    )
+    style.map("Axis.Horizontal.TScrollbar", background=[("pressed", theme.ACCENT), ("active", theme.MUTED)])
+
+
+def _field(parent, name, variable, *, width):
+    return tk.Entry(
+        parent, name=name, textvariable=variable, width=width, font=theme.font(9),
+        bg=theme.FIELD, fg=theme.FG, insertbackground=theme.FG, relief="flat", bd=2,
+        highlightthickness=1, highlightbackground=theme.BORDER, highlightcolor=theme.CYAN,
+    )
+
+
+def _axis_list(parent, *, name, height, width=20):
+    parent.columnconfigure(0, weight=1)
+    parent.rowconfigure(0, weight=1)
+    rows = tk.Listbox(
+        parent, name=name, height=height, width=width, font=theme.font(9),
+        bg=theme.FIELD, fg=theme.FG_SOFT, selectbackground=theme.ACCENT_DARK,
+        selectforeground=theme.ACCENT, exportselection=False, activestyle="dotbox",
+        relief="flat", bd=0, highlightthickness=1,
+        highlightbackground=theme.BORDER, highlightcolor=theme.CYAN,
+    )
+    vertical = ttk.Scrollbar(parent, orient="vertical", command=rows.yview,
+                             style="Workbench.Vertical.TScrollbar")
+    horizontal = ttk.Scrollbar(parent, orient="horizontal", command=rows.xview,
+                               style="Axis.Horizontal.TScrollbar")
+    rows.configure(yscrollcommand=vertical.set, xscrollcommand=horizontal.set)
+    rows.grid(row=0, column=0, sticky="nsew")
+    vertical.grid(row=0, column=1, sticky="ns")
+    horizontal.grid(row=1, column=0, sticky="ew")
+    return rows
 
 
 def open_axis_editor(workbench) -> None:
@@ -68,45 +109,55 @@ def open_axis_editor(workbench) -> None:
     editor = tk.Toplevel(root, name="axis_editor")
     editor.title("编辑自定义轴")
     editor.transient(root)
-    editor.minsize(710, 630)
-    editor.geometry("820x710")
-    editor.grab_set()
+    editor.minsize(760, 545)
+    editor.geometry("900x610")
+    _compact_styles(editor)
     surface = tk.Frame(editor, bg=theme.BG, padx=14, pady=12)
     surface.pack(fill="both", expand=True)
-    tk.Label(surface, text="步骤编辑器", bg=theme.BG, fg=theme.FG,
-             font=theme.font(14, "bold")).pack(anchor="w")
-    tk.Label(surface, text="切换步骤时保留编辑。更换动作会填入默认按键；离线预览不会启动游戏。",
-             bg=theme.BG, fg=theme.MUTED, wraplength=675, justify="left",
-             font=theme.font(9)).pack(anchor="w", pady=(4, 8))
-    settings = tk.Frame(surface, bg=theme.BG)
-    settings.pack(fill="x")
+    label(surface, "步骤编辑器", size=15, weight="bold").pack(anchor="w")
+    label(surface, "切换步骤时保留编辑。更换动作会填入默认按键。",
+          size=9, fg=theme.MUTED).pack(anchor="w", pady=(2, 9))
+    settings = Card(surface, padding=9)
+    settings.pack(fill="x", pady=(0, 9))
     settings_vars = [tk.StringVar(editor) for _ in range(3)]
-    for (caption, name, width), var in zip(
-        (("轴名称", "axis_name", 19), ("循环首步(空=不循环)", "loop_from", 6),
-         ("总轮数(空=无限)", "loop_count", 7)), settings_vars,
-    ):
-        tk.Label(settings, text=caption, bg=theme.BG, fg=theme.MUTED,
-                 font=theme.font(9)).pack(side="left")
-        tk.Entry(settings, name=name, textvariable=var, width=width, bg=theme.FIELD,
-                 fg=theme.FG, font=theme.font(9)).pack(side="left", padx=(4, 11))
+    settings_caption = (("轴名称", "axis_name", 22), ("循环首步（留空不循环）", "loop_from", 15),
+                        ("总轮数（留空无限）", "loop_count", 15))
+    for column, ((caption, name, width), var) in enumerate(zip(settings_caption, settings_vars)):
+        label(settings.body, caption, bg=theme.PANEL, fg=theme.MUTED, size=8).grid(
+            row=0, column=column, sticky="w", padx=5)
+        _field(settings.body, name, var, width=width).grid(
+            row=1, column=column, sticky="ew", padx=5, pady=(2, 0), ipady=2)
+    settings.body.columnconfigure(0, weight=1)
 
-    list_panel = tk.Frame(surface, bg=theme.PANEL)
-    list_panel.pack(fill="both", expand=True, pady=(10, 4))
-    steps = tk.Listbox(
-        list_panel, name="steps", height=7, bg=theme.FIELD, fg=theme.FG_SOFT,
-        selectbackground=theme.ACCENT, selectforeground=theme.ACCENT_TEXT,
-        font=theme.mono(9), exportselection=False, activestyle="dotbox",
-    )
-    scroll = ttk.Scrollbar(list_panel, orient="vertical", command=steps.yview,
-                           style="Workbench.Vertical.TScrollbar")
-    scroll.pack(side="right", fill="y")
-    steps.pack(side="left", fill="both", expand=True)
-    steps.configure(yscrollcommand=scroll.set)
+    footer = tk.Frame(surface, bg=theme.BG)
+    footer.pack(side="bottom", fill="x", pady=(9, 0))
+    workspace = tk.Frame(surface, bg=theme.BG)
+    workspace.pack(fill="both", expand=True)
+    workspace.columnconfigure(0, minsize=244)
+    workspace.columnconfigure(1, weight=1)
+    workspace.rowconfigure(0, weight=1)
+    list_panel = Card(workspace, padding=9)
+    list_panel.grid(row=0, column=0, sticky="nsew", padx=(0, 9))
+    list_head = tk.Frame(list_panel.body, bg=theme.PANEL)
+    list_head.pack(fill="x", pady=(0, 7))
+    Glyph(list_head, "axis", size=17, bg=theme.PANEL, fg=theme.CYAN).pack(side="left")
+    label(list_head, "步骤顺序", size=11, bg=theme.PANEL, weight="bold").pack(side="left", padx=6)
+    count = Pill(list_head, fg=theme.CYAN, bg=theme.INFO_BG, padx=6, pady=2)
+    count.pack(side="right")
+    step_ops = tk.Frame(list_panel.body, bg=theme.PANEL)
+    step_ops.pack(side="bottom", fill="x", pady=(7, 0))
+    step_ops.columnconfigure((0, 1), weight=1, uniform="steps")
+    list_body = tk.Frame(list_panel.body, bg=theme.PANEL)
+    list_body.pack(fill="both", expand=True)
+    steps = _axis_list(list_body, name="steps", height=8)
 
-    step_ops = tk.Frame(surface, bg=theme.BG)
-    step_ops.pack(fill="x", pady=(1, 6))
-    form = tk.Frame(surface, bg=theme.BG)
-    form.pack(fill="x")
+    form = Card(workspace, padding=10)
+    form.grid(row=0, column=1, sticky="nsew")
+    form_head = tk.Frame(form.body, bg=theme.PANEL)
+    form_head.pack(fill="x", pady=(0, 6))
+    label(form_head, "当前步骤", size=11, bg=theme.PANEL, weight="bold").pack(side="left")
+    selection = Pill(form_head, fg=theme.ACCENT, bg=theme.ACCENT_DARK, padx=6, pady=2)
+    selection.pack(side="right")
     fields: dict[str, tk.StringVar] = {}
     entries: dict[str, tk.Widget] = {}
     by_name = {f"{roster.display_name(cid)} · {cid}": cid for cid in draft.team}
@@ -121,27 +172,40 @@ def open_axis_editor(workbench) -> None:
         ("cancel_start", "可取消", ()), ("lock_end", "锁定结束", ()),
         ("recovery_end", "后摇结束", ()), ("label", "显示名", ()), ("note", "备注", ()),
     )
-    for i, (name, caption, choices) in enumerate(axis_fields):
-        row = tk.Frame(form, bg=theme.BG)
-        row.grid(row=i // 2, column=i % 2, sticky="ew", padx=(0, 9), pady=2)
-        tk.Label(row, text=caption, bg=theme.BG, fg=theme.MUTED, width=9,
-                 anchor="w", font=theme.font(9)).pack(side="left")
-        var = fields[name] = tk.StringVar(editor)
-        if choices:
-            entry = ttk.Combobox(row, name=name, values=choices, state="readonly",
-                                 textvariable=var, width=14, style="Workbench.TCombobox")
-        else:
-            entry = tk.Entry(row, name=name, textvariable=var, width=14,
-                             bg=theme.FIELD, fg=theme.FG, font=theme.font(9))
-        entries[name] = entry
-        entry.pack(side="left", fill="x", expand=True)
-    form.columnconfigure(0, weight=1)
-    form.columnconfigure(1, weight=1)
+    def add_fields(specs, columns) -> None:
+        group = tk.Frame(form.body, bg=theme.PANEL)
+        group.pack(fill="x")
+        for column in range(columns):
+            group.columnconfigure(column, weight=1, uniform="fields")
+        for i, (name, caption, choices) in enumerate(specs):
+            row, column = divmod(i, columns)
+            cell = tk.Frame(group, bg=theme.PANEL)
+            cell.grid(row=row, column=column, sticky="ew", padx=3, pady=(0, 5))
+            label(cell, caption, bg=theme.PANEL, fg=theme.MUTED, size=8).pack(anchor="w")
+            var = fields[name] = tk.StringVar(editor)
+            if choices:
+                field = ttk.Combobox(cell, name=name, values=choices, state="readonly",
+                                     textvariable=var, width=8, style="Axis.Workbench.TCombobox")
+            else:
+                field = _field(cell, name, var, width=8)
+            entries[name] = field
+            field.pack(fill="x", pady=(2, 0), ipady=0 if choices else 2)
+
+    add_fields(axis_fields[:8], 4)
+    tk.Frame(form.body, bg=theme.BORDER, height=1).pack(fill="x", pady=(6, 7))
+    label(form.body, "动作时间窗（秒）", size=9, bg=theme.PANEL, weight="bold").pack(
+        anchor="w", pady=(0, 4))
+    add_fields(axis_fields[8:13], 5)
+    add_fields(axis_fields[13:], 2)
 
     status = tk.StringVar(editor)
-    tk.Label(surface, textvariable=status, bg=theme.BG, fg=theme.MUTED,
-             anchor="w", font=theme.font(9)).pack(fill="x", pady=(8, 3))
-    actions = tk.Frame(surface, bg=theme.BG)
+    status_strip = tk.Frame(footer, bg=theme.BG_DEEP, padx=8, pady=5)
+    status_strip.pack(fill="x", pady=(0, 7))
+    status_text = label(status_strip, textvariable=status, size=9, fg=theme.GREEN, bg=theme.BG_DEEP)
+    status_text.pack(side="left")
+    label(status_strip, "Ctrl+S 保存    Ctrl+Z / Ctrl+Y 撤销 / 重做", size=8,
+          fg=theme.MUTED, bg=theme.BG_DEEP).pack(side="right")
+    actions = tk.Frame(footer, bg=theme.BG)
     actions.pack(fill="x")
 
     def has_pending_fields() -> bool:
@@ -161,12 +225,11 @@ def open_axis_editor(workbench) -> None:
 
     def display_status() -> None:
         if not refreshing:
-            title = "编辑自定义轴" + (" *" if currently_dirty() else "")
+            dirty = currently_dirty()
+            title = "编辑自定义轴" + (" *" if dirty else "")
             editor.title(title)
-            status.set(
-                f"第 {active + 1}/{len(draft.steps)} 步  ·  "
-                + ("有未保存的更改" if currently_dirty() else "就绪")
-                + "  ·  Ctrl+S 保存  ·  Ctrl+Z / Ctrl+Y 撤销 / 重做")
+            status.set("有未保存的更改" if dirty else "就绪")
+            status_text.configure(fg=theme.ACCENT if dirty else theme.GREEN)
             pending = has_pending_fields()
             if history_buttons:
                 history_buttons["撤销"].configure(
@@ -190,12 +253,14 @@ def open_axis_editor(workbench) -> None:
             display = {cid: name for name, cid in by_name.items()}
             entries["char_id"].configure(values=tuple(by_name))
             active = min(max(0, target), len(draft.steps) - 1)
+            count.configure(text=f"{len(draft.steps)} 步")
+            selection.configure(text=f"第 {active + 1:02d} 步")
             steps.delete(0, "end")
             for i, step in enumerate(draft.steps):
-                loop = "↻" if i == draft.loop_from else " "
-                steps.insert("end", f"{loop} {i + 1:02d}  {roster.display_name(step.char_id)}  "
-                             f"{step.label or ACTION_NAMES[step.op]}  ·  "
-                             f"{step.key}  ·  {step.duration:g}s ×{step.repeat}")
+                loop = " · 循环首步" if i == draft.loop_from else ""
+                steps.insert("end", f" {i + 1:02d}  {roster.display_name(step.char_id)}  "
+                             f"{step.label or ACTION_NAMES[step.op]}  ·  {step.key}  ·  "
+                             f"{step.duration:g}s ×{step.repeat}{loop}")
             steps.selection_set(active)
             steps.activate(active)
             steps.see(active)
@@ -402,27 +467,30 @@ def open_axis_editor(workbench) -> None:
 
         _show_remap(editor, candidate, roster, apply_remap)
 
-    buttons = (
-        (step_ops, "新增步骤", lambda: edit_steps(
+    step_buttons = (
+        ("新增步骤", lambda: edit_steps(
             lambda a, _i: (add_axis_step(a, roster=roster), len(a.steps))), "secondary"),
-        (step_ops, "上移", lambda: edit_steps(
-            lambda a, i: (move_axis_step(a, i, -1, roster=roster), i - 1)), "secondary"),
-        (step_ops, "下移", lambda: edit_steps(
-            lambda a, i: (move_axis_step(a, i, 1, roster=roster), i + 1)), "secondary"),
-        (step_ops, "删除步骤", lambda: edit_steps(
+        ("删除步骤", lambda: edit_steps(
             lambda a, i: (remove_axis_step(a, i, roster=roster), i)), "danger"),
-        (step_ops, "校正阵容", remap_team, "secondary"),
-        (actions, "保存整条轴", save, "primary"),
-        (actions, "离线预览", preview, "secondary"),
-        (actions, "撤销", undo, "ghost"),
-        (actions, "重做", redo, "ghost"),
-        (actions, "关闭", close, "ghost"),
+        ("上移", lambda: edit_steps(
+            lambda a, i: (move_axis_step(a, i, -1, roster=roster), i - 1)), "secondary"),
+        ("下移", lambda: edit_steps(
+            lambda a, i: (move_axis_step(a, i, 1, roster=roster), i + 1)), "secondary"),
     )
-    for parent, caption, command, kind in buttons:
-        widget = button(parent, caption, command, kind=kind, padx=9, pady=4)
-        widget.pack(side="right" if caption == "关闭" else "left", padx=(0, 6))
-        if caption in ("撤销", "重做"):
-            history_buttons[caption] = widget
+    for index, (caption, command, kind) in enumerate(step_buttons):
+        row, column = divmod(index, 2)
+        button(step_ops, caption, command, kind=kind, padx=7, pady=3).grid(
+            row=row, column=column, sticky="ew", padx=2, pady=2)
+    button(settings.body, "校正阵容", remap_team, kind="ghost", padx=8, pady=3).grid(
+        row=0, column=3, rowspan=2, sticky="se", padx=(10, 3))
+    for caption, command in (("撤销", undo), ("重做", redo)):
+        widget = button(actions, caption, command, kind="ghost", padx=9, pady=4)
+        history_buttons[caption] = widget
+        widget.pack(side="left", padx=(0, 5))
+    button(actions, "离线预览", preview, kind="cyan", padx=9, pady=4).pack(side="left", padx=(4, 6))
+    label(actions, "离线预览不会启动游戏", size=8, fg=theme.CYAN).pack(side="left")
+    button(actions, "保存整条轴", save, kind="primary", padx=10, pady=4).pack(side="right")
+    button(actions, "关闭", close, kind="ghost", padx=9, pady=4).pack(side="right", padx=(0, 6))
     steps.bind("<<ListboxSelect>>", select_step)
     entries["op"].bind("<<ComboboxSelected>>", choose_action)
     editor.protocol("WM_DELETE_WINDOW", close)
@@ -434,6 +502,8 @@ def open_axis_editor(workbench) -> None:
     for var in (*settings_vars, *fields.values()):
         var.trace_add("write", on_form_change)
     refresh(0)
+    editor.grab_set()
+    steps.focus_set()
 
 
 def _show_preview(editor: tk.Toplevel, axis: CustomAxis, roster) -> None:
