@@ -97,15 +97,16 @@ class Overlay:
         # 固定在底部，头像位和录制状态可在上方独立展开。
         bar = tk.Frame(body, bg=BG)
         bar.pack(side="bottom", fill="x", pady=(5, 0))
+        bar.rowconfigure(0, minsize=28)
         for index, (text, callback, kind) in enumerate((
             ("跳过 (F8)", self._skip, "secondary"),
             ("上一步 (F7)", self._prev, "secondary"),
             ("重来 (F6)", self._restart, "secondary"),
             ("退出 (Esc)", self._close, "danger"),
         )):
-            bar.columnconfigure(index, weight=1, uniform="control")
+            bar.columnconfigure(index, weight=1, minsize=_BODY_WIDTH // 4)
             widgets.button(bar, text, callback, kind=kind, padx=5, pady=2).grid(
-                row=0, column=index, sticky="ew", padx=(4 if index else 0, 0))
+                row=0, column=index, sticky="nsew", padx=2)
 
         self.demo_status_var = tk.StringVar(self.win)
         self.demo_status_label = widgets.label(
@@ -119,10 +120,10 @@ class Overlay:
                       wraplength=_BODY_WIDTH - 16, padx=3, pady=0).grid(
             row=0, column=0, columnspan=3, sticky="ew")
         self.party_slot_vars = tuple(tk.StringVar(self.win) for _ in range(3))
-        slot_wrap = (_BODY_WIDTH - 8) // 3 - 16
+        slot_wrap = (_BODY_WIDTH - 8) // 3 - 20
         for index, variable in enumerate(self.party_slot_vars):
             self.party_panel.columnconfigure(index, weight=1, uniform="slot")
-            widgets.label(self.party_panel, textvariable=variable, bg=theme.FIELD,
+            widgets.label(self.party_panel, textvariable=variable, bg=theme.FIELD, fg=FG,
                           wraplength=slot_wrap, padx=5, pady=1, anchor="nw").grid(
                 row=1, column=index, sticky="nsew", padx=2, pady=(2, 0))
         self._bind_drag_tree(shell)
@@ -131,6 +132,7 @@ class Overlay:
         cues = tk.Frame(body, bg=BG)
         cues.pack(fill="x")
         cues.columnconfigure(0, weight=1)
+        cues.rowconfigure(0, minsize=58)
 
         action = tk.Frame(cues, bg=theme.PANEL, padx=8, pady=4)
         action.grid(row=0, column=0, sticky="nsew")
