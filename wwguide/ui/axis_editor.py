@@ -224,12 +224,16 @@ def open_axis_editor(workbench) -> None:
     roster, root = workbench.roster, workbench.root
     existing = getattr(workbench, "axis", None)
     if existing is None:
-        team = list(getattr(workbench, "team_ids", []) or [])
+        try:
+            team = workbench.selected_team()
+        except ValueError as exc:
+            messagebox.showwarning("请检查手选阵容", str(exc), parent=root)
+            return
         if not team:
-            messagebox.showwarning("没有可编辑的阵容", "请先选择至少一个角色。", parent=root)
+            messagebox.showwarning("没有可编辑的阵容", "请先在「阵容」页手动指定至少一个角色。", parent=root)
             return
         try:
-            draft = new_axis("我的轴", team, roster=roster)
+            draft = new_axis("我的轴", team, roster=roster, slots=workbench._selected_team_slots())
         except AxisError as exc:
             messagebox.showerror("无法新建轴", str(exc), parent=root)
             return
