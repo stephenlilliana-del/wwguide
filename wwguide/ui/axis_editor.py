@@ -645,6 +645,9 @@ def open_axis_editor(workbench) -> None:
     for var in (*settings_vars, *fields.values()):
         var.trace_add("write", on_form_change)
     refresh(0)
+    # Windows display scaling changes the height Tk needs for the last row.
+    editor.update_idletasks()
+    editor.minsize(760, max(545, editor.winfo_reqheight()))
     editor.grab_set()
     steps.focus_set()
 

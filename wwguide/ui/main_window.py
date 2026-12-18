@@ -999,7 +999,7 @@ class MainWindow:
         self._axis_headings = headings
         self.axis_tree = ttk.Treeview(
             self.axis_table_body, columns=tuple(headings), show="headings",
-            style="Workbench.Treeview", height=11)
+            style="Workbench.Treeview", height=8)
         widths = (45, 76, 118, 54, 56, 72, 69)
         minwidths = (38, 62, 86, 44, 48, 52, 59)
         for (column, heading), width, minimum in zip(headings.items(), widths, minwidths):
@@ -1086,6 +1086,13 @@ class MainWindow:
             readiness.body, textvariable=self.training_state_var,
             fg=theme.ACCENT, bg=theme.ACCENT_DARK)
         self.training_state_badge.pack(side="left")
+        self.recording_check_button = button(
+            readiness.body, "选择 JSONL 做样本体检", self._choose_live_preflight,
+            kind="secondary", padx=9, pady=4)
+        self.recording_check_button.pack(side="right")
+        self.data_refresh_button = button(
+            readiness.body, "刷新概览", self._refresh_data_page, kind="ghost", padx=9, pady=4)
+        self.data_refresh_button.pack(side="right", padx=(0, 6))
         wrap_label(readiness.body, size=8, fg=theme.MUTED, bg=theme.PANEL_2,
                    textvariable=self.training_state_detail_var).pack(
             side="left", fill="x", expand=True, padx=(10, 0))
@@ -1196,9 +1203,6 @@ class MainWindow:
         check.grid(row=0, column=2, sticky="new")
         overview_actions = tk.Frame(overview, bg=theme.PANEL)
         overview_actions.pack(fill="x", pady=(0, 5))
-        self.data_refresh_button = button(
-            overview_actions, "刷新概览", self._refresh_data_page, kind="ghost", padx=9, pady=4)
-        self.data_refresh_button.pack(side="right")
         label(overview_actions, "录制概览", size=11, weight="bold", bg=theme.PANEL).pack(
             side="left")
         wrap_label(overview, weight="bold", bg=theme.PANEL,
@@ -1214,10 +1218,8 @@ class MainWindow:
             "还没有录制文件。勾选「准备真人操作示范」，再点「开始真人示范」。"
             "普通「开始提示」不会录制真人示范。",
             size=8, fg=theme.MUTED, bg=theme.PANEL)
-        self.recording_check_button = button(
-            check, "选择 JSONL 做样本体检", self._choose_live_preflight,
-            kind="secondary", padx=9, pady=4)
-        self.recording_check_button.pack(anchor="w", pady=(0, 5))
+        label(check, "样本体检", size=11, weight="bold", bg=theme.PANEL).pack(
+            anchor="w", pady=(0, 5))
         wrap_label(check, weight="bold", bg=theme.PANEL,
                    textvariable=self.recording_check_var).pack(fill="x")
         wrap_label(check, size=8, fg=theme.MUTED, bg=theme.PANEL,
