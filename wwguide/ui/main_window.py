@@ -25,7 +25,7 @@ from wwguide.app import App, ROOT, parse_region
 from wwguide.hotkey import (key_from_vk, load_toggle_key, save_toggle_key)
 from wwguide.planner.planner import plan_team
 from wwguide.ui import theme
-from wwguide.ui.art import Panorama, emblem
+from wwguide.ui.art import Glyph, Panorama, emblem
 from wwguide.ui.overlay import ACCENT, BG, FG, MUTED, WARN
 from wwguide.ui.widgets import (Card, CommandPalette, MetricCard, NavItem,
                                 Pill, ScrollFrame, SkeletonOverlay, Switch,
@@ -953,133 +953,90 @@ class MainWindow:
     # ---- 页面：训练数据 ----
 
     def _build_training_page(self, page) -> None:
+        from wwguide.ui.video_training import wrap_label
+
         scroll = ScrollFrame(page)
         scroll.pack(fill="both", expand=True)
         self._page_scroll["training"] = scroll
         self._page_focus["training"] = scroll.canvas
         scroll.canvas.bind(
-            "<Configure>",
-            lambda event: self._resize_video_actions(event.width), add="+")
+            "<Configure>", lambda event: self._resize_video_actions(event.width), add="+")
         body = scroll.inner
-        body.columnconfigure(0, weight=1)
-        body.columnconfigure(1, weight=1)
+        body.columnconfigure((0, 1), weight=1, uniform="training")
 
-        intro = Card(body, title="数据采集", subtitle="默认全部只读，不会发送输入",
-                     bg=theme.PANEL_2, border=theme.BORDER_LIGHT, accent=theme.PURPLE)
-        intro.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 14))
-        state_row = tk.Frame(intro.body, bg=theme.PANEL_2)
-        state_row.pack(fill="x", pady=(0, 8))
+        readiness = Card(body, padding=9, bg=theme.PANEL_2, border=theme.BORDER_LIGHT)
+        readiness.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 9))
+        Glyph(readiness.body, "training", bg=theme.PANEL_2, fg=theme.CYAN, size=20).pack(
+            side="left", padx=(2, 8))
         self.training_state_badge = Pill(
-            state_row, textvariable=self.training_state_var,
+            readiness.body, textvariable=self.training_state_var,
             fg=theme.ACCENT, bg=theme.ACCENT_DARK)
         self.training_state_badge.pack(side="left")
-        label(state_row, "", size=8, fg=theme.MUTED, bg=theme.PANEL_2,
-              textvariable=self.training_state_detail_var).pack(
-            side="left", padx=(10, 0))
-        label(intro.body,
-              "真人示范记录你本人按下的战斗键；普通采集记录提示轴或脚本状态。"
-              "两者可以分开启用，数据会写入独立文件。",
-              size=9, fg=theme.MUTED, bg=theme.PANEL_2, wraplength=900).pack(anchor="w")
-        for attr, text, var, hint in (
+        wrap_label(readiness.body, size=8, fg=theme.MUTED, bg=theme.PANEL_2,
+                   textvariable=self.training_state_detail_var).pack(
+            side="left", fill="x", expand=True, padx=(10, 0))
+
+        capture = Card(body, title="采集与真人示范", subtitle="只读采集，不发送输入",
+                       padding=12, accent=theme.CYAN)
+        capture.grid(row=1, column=0, sticky="nsew", padx=(0, 5), pady=(0, 9))
+        for attr, title, var, hint in (
             ("rl_record_check", "只读采集对局数据", self.record_var,
-             "记录当前提示轴或脚本动作，用于离线训练"),
+             "记录当前提示轴或脚本动作，单独保存。"),
             ("rl_demo_check", "准备真人操作示范", self.demo_var,
-             "勾选只准备；点下方开始才录制本人动作"),
+             "单独记录本人按下的战斗键。"),
         ):
-            row = tk.Frame(intro.body, bg=theme.PANEL_2)
-            row.pack(fill="x", pady=(10, 0))
-            switch = Switch(row, var, bg=theme.PANEL_2)
+            row = tk.Frame(capture.body, bg=theme.PANEL)
+            row.pack(fill="x", pady=(0, 5))
+            switch = Switch(row, var, bg=theme.PANEL)
             setattr(self, attr, switch)
-            switch.pack(side="left")
-            label(row, text, size=9, weight="bold", bg=theme.PANEL_2).pack(
-                side="left", padx=(10, 0))
-            label(row, hint, size=8, fg=theme.MUTED, bg=theme.PANEL_2).pack(
-                side="left", padx=(12, 0))
-        label(intro.body, "", size=9, weight="bold", fg=theme.ACCENT,
-              bg=theme.PANEL_2, textvariable=self.demo_session_var, wraplength=650).pack(
-                  anchor="w", pady=(8, 0))
-        label(intro.body, "", size=8, fg=theme.MUTED,
-              bg=theme.PANEL_2, textvariable=self.demo_session_detail_var, wraplength=650).pack(
-                  anchor="w", pady=(2, 0))
-        demo_actions = tk.Frame(intro.body, bg=theme.PANEL_2)
-        demo_actions.pack(fill="x", pady=(7, 0))
+            switch.pack(side="left", padx=(0, 9))
+            description = tk.Frame(row, bg=theme.PANEL)
+            description.pack(side="left", fill="x", expand=True)
+            label(description, title, weight="bold", bg=theme.PANEL).pack(anchor="w")
+            wrap_label(description, hint, size=8, fg=theme.MUTED, bg=theme.PANEL).pack(fill="x")
+
+        demo_status = tk.Frame(capture.body, bg=theme.FIELD, padx=8, pady=5)
+        demo_status.pack(fill="x", pady=(3, 7))
+        wrap_label(demo_status, size=9, weight="bold", fg=theme.GREEN, bg=theme.FIELD,
+                   textvariable=self.demo_session_var).pack(fill="x")
+        wrap_label(demo_status, size=8, fg=theme.MUTED, bg=theme.FIELD,
+                   textvariable=self.demo_session_detail_var).pack(fill="x")
+        demo_actions = tk.Frame(capture.body, bg=theme.PANEL)
+        demo_actions.pack(fill="x")
         self.demo_start_button = button(
-            demo_actions, "开始真人示范", self._start_human_demo,
-            kind="purple", padx=10, pady=5)
+            demo_actions, "开始真人示范", self._start_human_demo, kind="primary", padx=10, pady=4)
         self.demo_start_button.pack(side="left")
         self.demo_copy_button = button(
             demo_actions, "复制本次脱敏诊断", self._copy_demo_diagnostics,
-            kind="ghost", padx=10, pady=5)
-        self.demo_copy_button.pack(side="left", padx=(8, 0))
+            kind="ghost", padx=9, pady=4)
+        self.demo_copy_button.pack(side="left", padx=(6, 0))
         self._refresh_demo_preparation()
 
-        stats = Card(body, title="录制概览", subtitle="样本数量与动作分布",
-                     accent=theme.CYAN)
-        stats.grid(row=1, column=0, sticky="nsew", padx=(0, 8), pady=(0, 14))
-        label(stats.body, "", size=10, weight="bold",
-              textvariable=self.data_summary_var, bg=theme.PANEL,
-              wraplength=390).pack(anchor="w")
-        self.data_preview = tk.Label(stats.body, textvariable=self.recording_preview_var,
-                                     bg=theme.PANEL, fg=theme.MUTED,
-                                     font=theme.mono(9), anchor="w",
-                                     justify="left", wraplength=390)
-        self.data_preview.pack(anchor="w", pady=(8, 8))
-        self.data_empty_hint = label(
-            stats.body,
-            "还没有录制文件。勾选「准备真人操作示范」，再点「开始真人示范」。"
-            "普通「开始提示」不会录制真人示范。",
-            size=8, fg=theme.MUTED, bg=theme.PANEL, wraplength=390,
-        )
-        self.data_refresh_button = button(
-            stats.body, "刷新概览", self._refresh_data_page,
-            kind="ghost", padx=10, pady=4)
-        self.data_refresh_button.pack(anchor="w")
-        label(
-            stats.body, "", size=8, fg=theme.FG_SOFT, bg=theme.PANEL,
-            textvariable=self.training_quality_var, wraplength=390,
-        ).pack(anchor="w", pady=(8, 0))
-        self.recording_check_button = button(
-            stats.body, "选择 JSONL 做样本体检", self._choose_live_preflight,
-            kind="secondary", padx=9, pady=4)
-        self.recording_check_button.pack(anchor="w", pady=(8, 0))
-        label(stats.body, "", size=9, weight="bold", bg=theme.PANEL,
-              textvariable=self.recording_check_var, wraplength=370).pack(anchor="w", pady=(6, 0))
-        label(stats.body, "", size=8, fg=theme.MUTED, bg=theme.PANEL,
-              textvariable=self.recording_check_detail_var, wraplength=370).pack(
-                  anchor="w", pady=(2, 0))
-
-        model = Card(body, title="实时策略", subtitle="显式选择才会参与自动打出",
-                     accent=theme.GREEN)
-        model.grid(row=1, column=1, sticky="nsew", pady=(0, 14))
-        label(model.body, "", size=10, weight="bold",
-              textvariable=self.model_status_var, bg=theme.PANEL,
-              wraplength=340).pack(anchor="w")
-        label(model.body,
-              "选择 .npz 或兼容的 .pt 实时模型后，仍需勾选自动打出并开始会话。"
-              "模型不确定、画面不可靠或未开始时只等待。",
-              size=9, fg=theme.MUTED, bg=theme.PANEL, wraplength=340).pack(
-            anchor="w", pady=(6, 12))
+        model = Card(body, title="实时策略", padding=12, accent=theme.GREEN)
+        model.grid(row=1, column=1, sticky="nsew", padx=(5, 0), pady=(0, 9))
+        wrap_label(model.body, size=10, weight="bold", bg=theme.PANEL,
+                   textvariable=self.model_status_var).pack(fill="x")
+        wrap_label(
+            model.body, "支持 .npz 或兼容的 .pt。勾选自动打出并开始会话后才启用；"
+                        "模型不确定、画面不可靠或会话未开始时只等待。",
+            size=8, fg=theme.MUTED, bg=theme.PANEL).pack(fill="x", pady=(2, 7))
         model_actions = tk.Frame(model.body, bg=theme.PANEL)
-        model_actions.pack(anchor="w")
+        model_actions.pack(fill="x")
         self.choose_model_button = button(
-            model_actions, "选择实时策略", self._choose_rl_model, kind="cyan", padx=12, pady=5)
+            model_actions, "选择实时策略", self._choose_rl_model, kind="primary", padx=9, pady=4)
         self.choose_model_button.pack(side="left")
         self.clear_model_button = button(
-            model_actions, "清除选择", self._clear_rl_model, kind="ghost", padx=10, pady=5)
-        self.clear_model_button.pack(side="left", padx=(8, 0))
+            model_actions, "清除选择", self._clear_rl_model, kind="ghost", padx=8, pady=4)
+        self.clear_model_button.pack(side="left", padx=6)
         self.clear_model_button.configure(state="normal" if self.rl_model else "disabled")
-        label(model.body, "", size=8, fg=theme.FG_SOFT, bg=theme.PANEL,
-              textvariable=self.live_eval_var, wraplength=340).pack(
-            anchor="w", pady=(8, 0))
-        label(model.body, "", size=8, fg=theme.MUTED, bg=theme.PANEL,
-              textvariable=self.live_eval_detail_var, wraplength=340).pack(anchor="w")
         self.live_eval_button = button(
-            model.body, "评估实时策略", self._evaluate_rl_model,
-            kind="ghost", padx=12, pady=5)
-        self.live_eval_button.pack(anchor="w", pady=(8, 0))
+            model_actions, "评估实时策略", self._evaluate_rl_model,
+            kind="secondary", padx=9, pady=4)
+        self.live_eval_button.pack(side="left")
+
         confidence_row = tk.Frame(model.body, bg=theme.PANEL)
-        confidence_row.pack(fill="x", pady=(10, 0))
-        label(confidence_row, "最低置信度", size=9, fg=theme.MUTED,
+        confidence_row.pack(fill="x", pady=(6, 0))
+        label(confidence_row, "最低置信度", size=9, fg=theme.FG_SOFT,
               bg=theme.PANEL).pack(side="left")
         tk.Spinbox(
             confidence_row, from_=0.0, to=1.0, increment=0.05, width=6,
@@ -1093,114 +1050,152 @@ class MainWindow:
             confidence_row, "应用", self._on_rl_confidence_change,
             kind="ghost", padx=8, pady=3, font_size=8,
         ).pack(side="left", padx=(6, 0))
-        label(
-            model.body,
-            "低于该值只等待不按键；0.65 是保守起点，改动会用于下一次开始会话。",
-            size=8, fg=theme.SUBTLE, bg=theme.PANEL, wraplength=340,
-        ).pack(anchor="w", pady=(6, 0))
+        wrap_label(
+            model.body, "低于该值只等待不按键。0.65 为保守起点，改动用于下次会话。",
+            size=8, fg=theme.MUTED, bg=theme.PANEL).pack(fill="x", pady=(2, 0))
+        wrap_label(model.body, size=8, weight="bold", fg=theme.CYAN, bg=theme.PANEL,
+                   textvariable=self.live_eval_var).pack(fill="x", pady=(5, 0))
+        eval_detail = wrap_label(model.body, size=8, fg=theme.MUTED, bg=theme.PANEL,
+                                 textvariable=self.live_eval_detail_var)
 
-        video = Card(body, title="授权视频", subtitle="视觉自监督 · 不伪造按键标签",
-                     accent=theme.PURPLE)
-        video.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(0, 14))
-        label(video.body, "", size=10, weight="bold",
-              textvariable=self.video_status_var, bg=theme.PANEL,
-              wraplength=650).pack(anchor="w", fill="x")
-        label(video.body, "", size=9, fg=theme.MUTED, bg=theme.PANEL,
-              textvariable=self.video_detail_var, wraplength=650).pack(
-                  anchor="w", fill="x", pady=(5, 6))
-        label(
-            video.body,
-            "视觉：建立索引 → 训练编码器 → 评估检索；"
-            "HUD：提取观测 → 审计 → 训练状态预测器 → 查看复核帧。"
-            "没有素材可先试「运行合成样例」。不生成按键标签，不下载或上传录像。",
-            size=8, fg=theme.MUTED, bg=theme.PANEL, wraplength=650,
-        ).pack(anchor="w", pady=(4, 8))
-        video_actions = tk.Frame(video.body, bg=theme.PANEL)
-        video_actions.pack(fill="x")
-        self.video_actions = video_actions
-        self._video_action_buttons: list[tk.Button] = []
-        self.video_index_button = button(
-            video_actions, "建立视觉索引", self._choose_video_manifest,
-            kind="ghost", padx=12, pady=5)
-        self.video_index_button.pack(side="left")
-        self.video_candidate_button = button(
-            video_actions, "切候选片段", self._choose_video_candidates,
-            kind="ghost", padx=12, pady=5)
-        self.video_candidate_button.pack(side="left", padx=(8, 0))
-        self.video_train_button = button(
-            video_actions, "训练视觉编码器", self._choose_video_index,
-            kind="purple", padx=12, pady=5)
-        self.video_train_button.pack(side="left", padx=(8, 0))
-        self.video_eval_button = button(
-            video_actions, "评估检索", self._choose_video_eval_index,
-            kind="ghost", padx=12, pady=5)
-        self.video_eval_button.pack(side="left", padx=(8, 0))
-        self.video_hud_button = button(
-            video_actions, "提取 HUD 观测", self._choose_video_hud,
-            kind="ghost", padx=12, pady=5)
-        self.video_hud_button.pack(side="left", padx=(8, 0))
-        self.video_audit_button = button(
-            video_actions, "审计 HUD 数据", self._choose_video_hud_audit,
-            kind="ghost", padx=12, pady=5)
-        self.video_audit_button.pack(side="left", padx=(8, 0))
-        self.video_world_button = button(
-            video_actions, "训练状态预测器", self._train_hud_world_model,
-            kind="ghost", padx=12, pady=5)
-        self.video_world_button.pack(side="left", padx=(8, 0))
-        self.video_review_button = button(
-            video_actions, "查看复核帧", self._show_hud_review,
-            kind="ghost", padx=12, pady=5)
-        self.video_review_button.pack(side="left", padx=(8, 0))
+        def show_eval_detail(*_args):
+            if self.live_eval_detail_var.get():
+                eval_detail.pack(fill="x")
+            else:
+                eval_detail.pack_forget()
+
+        self.live_eval_detail_var.trace_add("write", show_eval_detail)
+        show_eval_detail()
+
+        self._build_video_training_controls(body)
+
+        stats = Card(body, title="录制概览", padding=12, accent=theme.CYAN)
+        stats.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(0, 9))
+        stats.body.columnconfigure((0, 2), weight=1, uniform="recordings")
+        overview = tk.Frame(stats.body, bg=theme.PANEL)
+        overview.grid(row=0, column=0, sticky="new")
+        tk.Frame(stats.body, bg=theme.BORDER, width=1).grid(
+            row=0, column=1, sticky="ns", padx=12)
+        check = tk.Frame(stats.body, bg=theme.PANEL)
+        check.grid(row=0, column=2, sticky="new")
+        overview_actions = tk.Frame(overview, bg=theme.PANEL)
+        overview_actions.pack(fill="x", pady=(0, 5))
+        self.data_refresh_button = button(
+            overview_actions, "刷新概览", self._refresh_data_page, kind="ghost", padx=9, pady=4)
+        self.data_refresh_button.pack(side="right")
+        wrap_label(overview_actions, weight="bold", bg=theme.PANEL,
+                   textvariable=self.data_summary_var).pack(
+            side="left", fill="x", expand=True, padx=(0, 5))
+        wrap_label(overview, size=8, fg=theme.FG_SOFT, bg=theme.PANEL,
+                   textvariable=self.training_quality_var).pack(fill="x")
+        self.data_preview = wrap_label(
+            overview, textvariable=self.recording_preview_var, bg=theme.FIELD,
+            fg=theme.FG_SOFT, padx=6, pady=4)
+        self.data_preview.configure(font=theme.mono(9))
+        self.data_empty_hint = wrap_label(
+            overview,
+            "还没有录制文件。勾选「准备真人操作示范」，再点「开始真人示范」。"
+            "普通「开始提示」不会录制真人示范。",
+            size=8, fg=theme.MUTED, bg=theme.PANEL)
+        self.recording_check_button = button(
+            check, "选择 JSONL 做样本体检", self._choose_live_preflight,
+            kind="secondary", padx=9, pady=4)
+        self.recording_check_button.pack(anchor="w", pady=(0, 5))
+        wrap_label(check, weight="bold", bg=theme.PANEL,
+                   textvariable=self.recording_check_var).pack(fill="x")
+        wrap_label(check, size=8, fg=theme.MUTED, bg=theme.PANEL,
+                   textvariable=self.recording_check_detail_var).pack(fill="x", pady=(2, 0))
+
+        help_card = Card(body, padding=10)
+        help_card.grid(row=4, column=0, columnspan=2, sticky="ew")
+        label(help_card.body, "离线训练流程", weight="bold", bg=theme.PANEL).pack(anchor="w")
+        wrap_label(
+            help_card.body,
+            "等浮层显示录制就绪再操作；每次新建文件，Esc 停止。用 live-train 按整段录制留出验证，"
+            "导出便携 .npz。选择模型后评估准确率、macro-F1、置信度和 ECE，再到训练场或"
+            "低风险战斗验证。",
+            size=8, fg=theme.MUTED, bg=theme.PANEL).pack(fill="x", pady=(2, 0))
+
+    def _build_video_training_controls(self, parent) -> None:
+        from wwguide.ui.video_training import wrap_label
+
+        video = Card(parent, padding=12, bg=theme.PANEL_2, border=theme.BORDER_LIGHT)
+        video.grid(row=2, column=0, columnspan=2, sticky="ew", pady=(0, 9))
+        head = tk.Frame(video.body, bg=video.bg)
+        head.pack(fill="x", pady=(0, 5))
+        Glyph(head, "training", bg=video.bg, fg=theme.CYAN, size=18).pack(
+            side="left", padx=(0, 7))
+        label(head, "授权视频", size=11, weight="bold", bg=video.bg).pack(side="left")
         self.video_smoke_button = button(
-            video_actions, "运行合成样例", self._run_video_smoke_sample,
-            kind="secondary", padx=12, pady=5)
-        self.video_smoke_button.pack(side="left", padx=(8, 0))
+            head, "运行合成样例", self._run_video_smoke_sample,
+            kind="secondary", padx=9, pady=4)
+        self.video_smoke_button.pack(side="right")
+        wrap_label(
+            head, "无素材可试合成样例", size=8, fg=theme.MUTED, bg=video.bg, anchor="e",
+        ).pack(side="right", fill="x", expand=True, padx=8)
+
+        self.video_actions = tk.Frame(video.body, bg=video.bg)
+        self.video_actions.pack(fill="x")
+        self._video_workflows = []
+        for title, actions in (
+            ("视觉自监督", (
+                ("video_index_button", "建立视觉索引", self._choose_video_manifest, "secondary"),
+                ("video_candidate_button", "切候选片段", self._choose_video_candidates, "ghost"),
+                ("video_train_button", "训练视觉编码器", self._choose_video_index, "primary"),
+                ("video_eval_button", "评估检索", self._choose_video_eval_index, "ghost"),
+            )),
+            ("HUD 状态", (
+                ("video_hud_button", "提取 HUD 观测", self._choose_video_hud, "secondary"),
+                ("video_audit_button", "审计 HUD 数据", self._choose_video_hud_audit, "ghost"),
+                ("video_world_button", "训练状态预测器", self._train_hud_world_model, "primary"),
+                ("video_review_button", "查看复核帧", self._show_hud_review, "ghost"),
+            )),
+        ):
+            workflow = tk.Frame(self.video_actions, bg=theme.PANEL, padx=8, pady=4)
+            workflow.pack(fill="x", pady=(0, 4))
+            label(workflow, title, weight="bold", fg=theme.CYAN, bg=theme.PANEL).grid(
+                row=0, column=0, sticky="w", padx=(0, 9))
+            buttons = []
+            for attr, title, command, kind in actions:
+                widget = button(workflow, title, command, kind=kind, padx=8, pady=3)
+                setattr(self, attr, widget)
+                buttons.append(widget)
+            self._video_workflows.append((workflow, buttons))
         self._video_action_buttons = [
-            self.video_index_button, self.video_candidate_button,
-            self.video_train_button, self.video_eval_button,
-            self.video_hud_button, self.video_audit_button,
-            self.video_world_button, self.video_review_button, self.video_smoke_button,
-        ]
+            widget for _, buttons in self._video_workflows for widget in buttons
+        ] + [self.video_smoke_button]
         self._video_actions_columns = 0
         self._resize_video_actions(820)
 
-        help_card = Card(body, title="从录制到模型", subtitle="四步离线流程")
-        help_card.grid(row=3, column=0, columnspan=2, sticky="ew")
-        for text in (
-            "1. 勾选「准备真人操作示范」，再点「开始真人示范」进入只提示录制；"
-            "等浮层显示已就绪再操作。每次新建文件，Esc 停止。",
-            "2. 用 live-train 离线训练并导出便携 .npz 模型；训练会按整段录制留出验证集。",
-            "3. 回到本页选择模型，点「评估实时策略」检查准确率、macro-F1、置信度和 ECE。",
-            "4. 在训练场或低风险战斗中先验证，再决定是否开启实时策略。",
-        ):
-            label(help_card.body, text, size=9, fg=theme.FG_SOFT,
-                  bg=theme.PANEL).pack(anchor="w", pady=3)
+        wrap_label(video.body, size=9, weight="bold", fg=theme.GREEN, bg=video.bg,
+                   textvariable=self.video_status_var).pack(fill="x", pady=(2, 0))
+        wrap_label(video.body, size=8, fg=theme.FG_SOFT, bg=video.bg,
+                   textvariable=self.video_detail_var).pack(fill="x", pady=(1, 0))
+        wrap_label(video.body, "仅处理本机授权素材，不下载或上传录像，不生成按键标签。",
+                   size=8, fg=theme.MUTED, bg=video.bg).pack(fill="x", pady=(3, 0))
 
     def _resize_video_actions(self, width: int) -> None:
-        """Reflow the growing video tool set without hiding the last button."""
-        actions = getattr(self, "video_actions", None)
-        buttons = getattr(self, "_video_action_buttons", [])
-        if actions is None or not buttons:
+        workflows = getattr(self, "_video_workflows", ())
+        if not workflows:
             return
-        available = max(240, int(width) - 38)
-        columns = 4 if available >= 760 else 3 if available >= 560 else 2
+        # Reserve width for the workflow label, card edges and button gutters.
+        action_width = max(widget.winfo_reqwidth() for _, buttons in workflows for widget in buttons)
+        title_width = max(workflow.grid_slaves(row=0, column=0)[0].winfo_reqwidth()
+                          for workflow, _ in workflows)
+        available = width - title_width - 55
+        columns = max(1, min(4, available // (action_width + 5)))
         if columns == getattr(self, "_video_actions_columns", 0):
             return
         self._video_actions_columns = columns
-        try:
-            for button_widget in buttons:
-                button_widget.grid_forget()
-                button_widget.pack_forget()
-            for column in range(4):
-                actions.columnconfigure(column, weight=0)
-            for index, button_widget in enumerate(buttons):
+        for workflow, buttons in workflows:
+            for column in range(1, 5):
+                workflow.columnconfigure(column, weight=0, uniform="")
+            for index, widget in enumerate(buttons):
                 row, column = divmod(index, columns)
-                button_widget.grid(
-                    row=row, column=column, sticky="w",
-                    padx=(0 if column == 0 else 8, 0), pady=(0 if row == 0 else 8, 0))
-                actions.columnconfigure(column, weight=1, uniform="video_actions")
-        except tk.TclError:
-            pass
+                widget.grid(row=row, column=column + 1, sticky="ew",
+                            padx=(5, 0), pady=(4 if row else 0, 0))
+                workflow.columnconfigure(column + 1, weight=1, uniform="video_actions")
+
 
     # ---- 页面：设置 ----
 
@@ -1635,7 +1630,7 @@ class MainWindow:
             self.data_metric.set("0")
             empty_hint = getattr(self, "data_empty_hint", None)
             if empty_hint is not None and not empty_hint.winfo_manager():
-                empty_hint.pack(anchor="w", pady=(4, 8), before=self.data_preview)
+                empty_hint.pack(fill="x", pady=(4, 0))
             if getattr(self, "data_preview", None) is not None:
                 self.data_preview.pack_forget()
             return
@@ -1749,8 +1744,7 @@ class MainWindow:
         if empty_hint is not None and empty_hint.winfo_manager():
             empty_hint.pack_forget()
         if getattr(self, "data_preview", None) is not None and not self.data_preview.winfo_manager():
-            self.data_preview.pack(
-                anchor="w", pady=(8, 8), before=self.data_refresh_button)
+            self.data_preview.pack(fill="x", pady=(5, 0))
 
     def _run_selftest(self) -> None:
         import subprocess
@@ -3030,14 +3024,37 @@ class MainWindow:
         except (OSError, ValueError) as exc:
             messagebox.showerror("无法读取复核清单", str(exc))
             return
-        segments = payload.get("high_error_segments", [])[:20]
-        rows = payload.get("highest_error_frames", [])[:20]
-        if not isinstance(segments, list):
-            segments = []
-        if not isinstance(rows, list):
-            rows = []
-        segments = [row for row in segments if isinstance(row, dict)]
-        rows = [row for row in rows if isinstance(row, dict)]
+        if not isinstance(payload, dict):
+            messagebox.showerror("无法读取复核清单", "复核报告应为 JSON 对象。")
+            return
+
+        def review_rows(key):
+            values = payload.get(key)
+            return [row for row in values[:20] if isinstance(row, dict)] if isinstance(
+                values, list) else []
+
+        def number(value, digits, suffix=""):
+            return f"{value:.{digits}f}{suffix}" if isinstance(value, (int, float)) else "—"
+
+        segments = [
+            (
+                row.get("clip_id", ""), number(row.get("time_start"), 3, "s"),
+                number(row.get("time_end"), 3, "s"), row.get("frames", 0),
+                number(row.get("peak_mse", 0.0), 6), row.get("frame_ref_start", "") or "—",
+            )
+            for row in review_rows("high_error_segments")
+        ]
+        frames = [
+            (
+                row.get("clip_id", ""), number(row.get("time_seconds"), 3, "s"),
+                row.get("index", ""), number(row.get("mse", 0.0), 6),
+                row.get("frame_ref", "") or "—",
+            )
+            for row in review_rows("highest_error_frames")
+        ]
+
+        from wwguide.ui.video_training import build_hud_review
+
         dialog = tk.Toplevel(self.root)
         self._hud_review_dialog = dialog
         dialog.title("按预测误差排序的复核帧")
@@ -3045,98 +3062,13 @@ class MainWindow:
         dialog.geometry("860x540")
         dialog.minsize(660, 420)
         dialog.configure(bg=theme.BG)
-        dialog.protocol(
-            "WM_DELETE_WINDOW",
-            lambda: self._close_hud_review(dialog))
-        outer = tk.Frame(dialog, bg=theme.BG, padx=14, pady=12)
-        outer.pack(fill="both", expand=True)
-        tk.Label(
-            outer, text="复核清单", bg=theme.BG, fg=theme.FG,
-            font=theme.font(14, "bold")).pack(anchor="w")
-        tk.Label(
-            outer,
-            text="按无标签状态预测误差排序，仅用于定位阶段转换、菜单遮挡或识别异常；"
-                 "不是动作或奖励标签。连续段已合并相邻高误差帧，时间来自原视频。",
-            bg=theme.BG, fg=theme.MUTED, font=theme.font(9),
-            wraplength=800, justify="left").pack(anchor="w", pady=(4, 10))
 
-        notebook = ttk.Notebook(outer)
-        notebook.pack(fill="both", expand=True)
-        segment_tab = tk.Frame(notebook, bg=theme.PANEL)
-        frame_tab = tk.Frame(notebook, bg=theme.PANEL)
-        notebook.add(segment_tab, text=f"连续段（{len(segments)}）")
-        notebook.add(frame_tab, text=f"单帧（{len(rows)}）")
+        def close():
+            self._close_hud_review(dialog)
 
-        def make_table(parent, columns, headings, widths, values):
-            frame = tk.Frame(parent, bg=theme.PANEL)
-            frame.pack(fill="both", expand=True, padx=8, pady=8)
-            tree = ttk.Treeview(
-                frame, columns=columns, show="headings", height=11,
-                style="Workbench.Treeview", selectmode="browse")
-            for name, heading, width in zip(columns, headings, widths):
-                tree.heading(name, text=heading)
-                tree.column(name, width=width, minwidth=60, anchor="w")
-            scroll = ttk.Scrollbar(
-                frame, orient="vertical", command=tree.yview,
-                style="Workbench.Vertical.TScrollbar")
-            tree.configure(yscrollcommand=scroll.set)
-            tree.pack(side="left", fill="both", expand=True)
-            scroll.pack(side="right", fill="y")
-            tree.bind(
-                "<Configure>",
-                lambda event, widget=tree, base=widths:
-                    _fit_review_columns(widget, base, event.width),
-                add="+")
-            for row in values:
-                tree.insert("", "end", values=row)
-            return tree
+        dialog.protocol("WM_DELETE_WINDOW", close)
+        build_hud_review(dialog, report_path, segments, frames, close)
 
-        def _fit_review_columns(tree, base, available):
-            available = max(360, int(available) - 4)
-            total = sum(base)
-            widths_now = [
-                max(58, int(round(width * available / total)))
-                for width in base
-            ]
-            widths_now[-1] += available - sum(widths_now)
-            for name, width_now in zip(tree.cget("columns"), widths_now):
-                tree.column(name, width=max(58, width_now), minwidth=58)
-
-        def seconds(value) -> str:
-            return f"{value:.3f}s" if isinstance(value, (int, float)) else "—"
-
-        segment_values = [
-            (
-                row.get("clip_id", ""), seconds(row.get("time_start")),
-                seconds(row.get("time_end")), row.get("frames", 0),
-                f"{row.get('peak_mse', 0.0):.6f}",
-                row.get("frame_ref_start", "") or "—",
-            )
-            for row in segments
-        ]
-        frame_values = [
-            (
-                row.get("clip_id", ""), seconds(row.get("time_seconds")),
-                row.get("index", ""), f"{row.get('mse', 0.0):.6f}",
-                row.get("frame_ref", "") or "—",
-            )
-            for row in rows
-        ]
-        make_table(
-            segment_tab, ("clip", "start", "end", "frames", "mse", "ref"),
-            ("片段", "起始秒", "结束秒", "帧数", "峰值 MSE", "起始帧引用"),
-            (150, 80, 80, 60, 100, 300), segment_values)
-        make_table(
-            frame_tab, ("clip", "time", "index", "mse", "ref"),
-            ("片段", "秒", "全局帧索引", "预测 MSE", "帧引用"),
-            (150, 80, 100, 100, 300), frame_values)
-        footer = tk.Frame(outer, bg=theme.BG)
-        footer.pack(fill="x", pady=(10, 0))
-        tk.Label(
-            footer, text=f"报告：{report_path}", bg=theme.BG,
-            fg=theme.SUBTLE, font=theme.font(8)).pack(side="left")
-        button(footer, "关闭", lambda: self._close_hud_review(dialog), kind="primary",
-               padx=14, pady=5).pack(side="right")
 
     def _close_hud_review(self, dialog) -> None:
         if getattr(self, "_hud_review_dialog", None) is dialog:
