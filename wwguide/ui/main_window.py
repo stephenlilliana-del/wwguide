@@ -42,7 +42,7 @@ EMPTY_CHOICE = "（空）"
 UI_FONT = theme.UI_FONT
 
 
-def _wrap_to_width(widget: tk.Label, padding: int = 0) -> None:
+def _wrap_to_width(widget: tk.Label, padding: int = 4) -> None:
     def fit(event) -> None:
         if event.width > padding + 1:
             width = event.width - padding
@@ -776,7 +776,7 @@ class MainWindow:
 
         legend = tk.Frame(slots_card.body, bg=theme.PANEL)
         legend.pack(fill="x", pady=(13, 5))
-        label(legend, "HUD 右侧头像 · 从上到下", size=8, fg=theme.MUTED,
+        label(legend, "HUD 右侧头像位 · 对应换人键", size=8, fg=theme.MUTED,
               bg=theme.PANEL).pack(side="left")
         self.team_seat_count = Pill(legend, fg=theme.CYAN, bg=theme.INFO_BG)
         self.team_seat_count.pack(side="right")
@@ -803,7 +803,7 @@ class MainWindow:
 
         self.team_seat_hint = label(slots_card.body, size=9, bg=theme.PANEL, wraplength=355)
         self.team_seat_hint.pack(fill="x", pady=(3, 0))
-        _wrap_to_width(self.team_seat_hint, padding=4)
+        _wrap_to_width(self.team_seat_hint)
 
         info = Card(primary, title="角色资料")
         info.pack(fill="x", pady=(0, 12))
@@ -825,7 +825,7 @@ class MainWindow:
             coverage, textvariable=self.template_status_var,
             size=9, fg=theme.MUTED, bg=theme.FIELD, wraplength=265)
         self.team_template_label.pack(fill="x", pady=(3, 2))
-        _wrap_to_width(self.team_template_label, padding=4)
+        _wrap_to_width(self.team_template_label)
 
         guide_head = tk.Frame(templates.body, bg=theme.PANEL)
         guide_head.pack(fill="x", pady=(17, 7))
@@ -839,12 +839,12 @@ class MainWindow:
             "3   按 Esc 或「退出」返回，切回「自动识别阵容」，再开始提示。",
             size=9, fg=theme.FG_SOFT, bg=theme.PANEL, wraplength=275)
         self.template_guide_label.pack(fill="x")
-        _wrap_to_width(self.template_guide_label, padding=4)
+        _wrap_to_width(self.template_guide_label)
         tk.Frame(templates.body, bg=theme.BORDER, height=1).pack(fill="x", pady=12)
         axis_tip = label(templates.body, "自定义轴优先使用轴内阵容。要按画面识别，先在「轴编排」清除当前轴。",
                          size=8, fg=theme.MUTED, bg=theme.PANEL, wraplength=275)
         axis_tip.pack(fill="x")
-        _wrap_to_width(axis_tip, padding=4)
+        _wrap_to_width(axis_tip)
 
         _layout_page_columns(body, primary, templates, weights=(5, 4))
         self._refresh_team_info()
@@ -1339,7 +1339,7 @@ class MainWindow:
         monitor_help = label(panel, "多屏时选择游戏所在的显示器，编号从 1 开始。",
                              size=8, fg=theme.MUTED, bg=theme.PANEL, wraplength=260)
         monitor_help.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(6, 12))
-        _wrap_to_width(monitor_help, padding=4)
+        _wrap_to_width(monitor_help)
         tk.Frame(panel, bg=theme.BORDER, height=1).grid(
             row=2, column=0, columnspan=2, sticky="ew", pady=(0, 12))
         label(panel, "截屏区域", size=9, weight="bold", bg=theme.PANEL).grid(
@@ -1348,7 +1348,7 @@ class MainWindow:
         region_help = label(panel, "格式为 x,y,w,h，留空截整屏。窗口模式请框出 16:9 的游戏画面。",
                             size=8, fg=theme.MUTED, bg=theme.PANEL, wraplength=260)
         region_help.grid(row=4, column=0, columnspan=2, sticky="ew", pady=(6, 0))
-        _wrap_to_width(region_help, padding=4)
+        _wrap_to_width(region_help)
 
     def _build_operation_settings(self, panel: tk.Frame) -> None:
         head = tk.Frame(panel, bg=theme.PANEL)
@@ -1360,7 +1360,7 @@ class MainWindow:
         auto_status.pack(side="right", padx=(8, 8))
         auto_help = label(panel, size=9, bg=theme.PANEL, wraplength=345)
         auto_help.pack(fill="x", pady=(5, 0))
-        _wrap_to_width(auto_help, padding=4)
+        _wrap_to_width(auto_help)
 
         def describe_auto(*_args) -> None:
             if self.auto_var.get():
@@ -1386,7 +1386,7 @@ class MainWindow:
                      "仅向前台游戏窗口发送，切窗会暂停。非管理员启动自动打出时会请求 UAC 提权。",
                      size=9, fg=theme.FG, bg=theme.DANGER_BG, wraplength=325)
         risk.pack(fill="x", pady=(4, 0))
-        _wrap_to_width(risk, padding=4)
+        _wrap_to_width(risk)
 
         tk.Frame(panel, bg=theme.BORDER, height=1).pack(fill="x", pady=(14, 0))
         key_section = tk.Frame(panel, bg=theme.PANEL)
@@ -1418,12 +1418,12 @@ class MainWindow:
             description = label(item, meaning, size=8, fg=theme.FG_SOFT,
                                 bg=theme.PANEL_2, wraplength=120)
             description.pack(side="left", fill="x", expand=True, padx=(6, 0))
-            _wrap_to_width(description, padding=4)
+            _wrap_to_width(description)
         desk_keys = label(
             panel, "工作台  Ctrl+1~5 切换页面 · Ctrl+K 快速跳转 · Esc 关闭面板或取消录制热键。",
             size=8, fg=theme.MUTED, bg=theme.PANEL, wraplength=340)
         desk_keys.pack(fill="x", pady=(7, 0))
-        _wrap_to_width(desk_keys, padding=4)
+        _wrap_to_width(desk_keys)
 
     def _build_diagnostics_settings(self, panel: tk.Frame) -> None:
         telemetry = tk.Frame(panel, bg=theme.PANEL_2, padx=9, pady=7)
@@ -1622,15 +1622,15 @@ class MainWindow:
         axis_selected = self.axis is not None
 
         if manual:
-            self.team_seat_count.configure(text=f"已选 {sum(filled)} / 3",
-                                           fg=theme.CYAN, bg=theme.INFO_BG)
+            count = f"已选 {sum(filled)} / 3"
             hint = error or ("启动时优先使用自定义轴内的阵容。"
                              if axis_selected else "至少选择一位实际出场角色，其余头像位留空。")
         else:
-            self.team_seat_count.configure(text="自定义轴优先" if axis_selected else "等待识别",
-                                           fg=theme.CYAN, bg=theme.INFO_BG)
+            count = "自定义轴优先" if axis_selected else "等待识别"
             hint = ("启动时使用自定义轴内的阵容。"
                     if axis_selected else "开始提示后，从战斗画面右侧识别角色。")
+        self.team_seat_count.configure(text=count, fg=theme.ORANGE if error else theme.CYAN,
+                                       bg=theme.WARNING_BG if error else theme.INFO_BG)
         self.team_seat_hint.configure(text=hint, fg=theme.ORANGE if error else theme.MUTED)
 
         for status, has_choice in zip(self._team_seat_status, filled):
@@ -1651,7 +1651,7 @@ class MainWindow:
                     if manual else "切换到手动指定阵容可查看角色资料。")
             hint_label = label(frame, text, size=9, fg=theme.MUTED, bg=theme.PANEL, wraplength=355)
             hint_label.pack(fill="x")
-            _wrap_to_width(hint_label, padding=4)
+            _wrap_to_width(hint_label)
             return
         slots = self._selected_team_slots() or range(len(team))
         for slot, char_id in zip(slots, team):
@@ -1666,12 +1666,12 @@ class MainWindow:
             name = label(details, f"{char.display}  ·  {char.element} / {char.role}",
                          size=9, weight="bold", bg=theme.PANEL_2, wraplength=290)
             name.pack(fill="x")
-            _wrap_to_width(name, padding=4)
+            _wrap_to_width(name)
             stats = label(details, f"站场 {char.field_time:.1f}s · {len(char.rotation)} 步 · "
                                    f"可信度 {char.confidence}", size=8, fg=theme.MUTED,
                           bg=theme.PANEL_2, wraplength=290)
             stats.pack(fill="x")
-            _wrap_to_width(stats, padding=4)
+            _wrap_to_width(stats)
 
     def _refresh_axis_page(self, plan=None) -> None:
         tree = getattr(self, "axis_tree", None)
