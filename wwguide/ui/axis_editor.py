@@ -81,6 +81,145 @@ def _axis_list(parent, *, name, height, width=20):
     return rows
 
 
+def choose_axis_member(root, axes, roster, *, current=None, draft_paths=None) -> int | None:
+    switching = current is not None
+    dialog = tk.Toplevel(root, name="axis_member_dialog" if switching else "axis_import_dialog")
+    dialog.title("切换合集成员" if switching else "选择要导入的轴")
+    dialog.transient(root)
+    dialog.minsize(560, 350)
+    dialog.geometry("660x410")
+    _compact_styles(dialog)
+    surface = tk.Frame(dialog, bg=theme.BG, padx=14, pady=12)
+    surface.pack(fill="both", expand=True)
+    head = tk.Frame(surface, bg=theme.BG)
+    head.pack(fill="x", pady=(0, 10))
+    Glyph(head, "axis", fg=theme.ACCENT, bg=theme.BG, size=22).pack(side="left", padx=(0, 7))
+    label(head, "合集成员", size=13, weight="bold").pack(side="left")
+    summary = f"当前 {current + 1} / {len(axes)}" if switching else f"文件包含 {len(axes)} 条轴"
+    Pill(head, summary, fg=theme.CYAN, bg=theme.INFO_BG).pack(side="right")
+
+    workspace = tk.Frame(surface, bg=theme.BG)
+    workspace.pack(fill="both", expand=True)
+    workspace.columnconfigure(0, weight=1)
+    workspace.columnconfigure(1, minsize=213)
+    workspace.rowconfigure(0, weight=1)
+    collection = Card(workspace, padding=9)
+    collection.grid(row=0, column=0, sticky="nsew", padx=(0, 9))
+    members = _axis_list(collection.body, name="members", height=9)
+    for index, axis in enumerate(axes, 1):
+        team = " / ".join(roster.display_name(cid) for cid in axis.team)
+        edited = " · 已编辑" if draft_paths and id(axis) in draft_paths else ""
+        members.insert("end", f" {index:02d}  {axis.name} · {team} · {len(axis.steps)} 步{edited}")
+
+    preview = Card(workspace, padding=9)
+    preview.grid(row=0, column=1, sticky="nsew")
+    label(preview.body, "所选轴", size=10, weight="bold", bg=theme.PANEL).pack(anchor="w")
+    detail_frame = tk.Frame(preview.body, bg=theme.PANEL)
+    detail_frame.pack(fill="both", expand=True, pady=(6, 0))
+    details = tk.Text(
+        detail_frame, width=20, height=6, state="disabled", wrap="word", takefocus=1,
+        relief="flat", bd=0, bg=theme.FIELD, fg=theme.FG_SOFT, font=theme.font(9),
+        padx=8, pady=7, highlightthickness=1, highlightbackground=theme.BORDER,
+        highlightcolor=theme.CYAN, spacing3=5,
+    )
+    details.tag_configure("name", font=theme.font(10, "bold"), foreground=theme.ACCENT)
+    detail_scroll = ttk.Scrollbar(detail_frame, orient="vertical", command=details.yview,
+                                  style="Workbench.Vertical.TScrollbar")
+    detail_scroll.pack(side="right", fill="y")
+    details.pack(side="left", fill="both", expand=True)
+    details.configure(yscrollcommand=detail_scroll.set)
+
+    actions = tk.Frame(surface, bg=theme.BG)
+    actions.pack(fill="x", pady=(9, 0))
+    number = tk.StringVar(dialog)
+    number_field = None
+    if not switching:
+        label(actions, "编号", size=8, fg=theme.MUTED).pack(side="left", padx=(0, 6))
+        number_field = _field(actions, "axis_number", number, width=6)
+        number_field.pack(side="left", ipady=2)
+
+    def render(index) -> None:
+        details.configure(state="normal")
+        details.delete("1.0", "end")
+        if index is None:
+            details.insert("end", "请选择一条轴。")
+        else:
+            axis = axes[index]
+            team = " / ".join(roster.display_name(cid) for cid in axis.team)
+            details.insert("end", axis.name + "\n", "name")
+            details.insert("end", f"{len(axis.steps)} 步 · 首轮预计 {axis.total_duration:.1f}s\n{team}")
+        details.configure(state="disabled")
+        details.yview_moveto(0)
+
+    def chosen_number() -> int | None:
+        try:
+            index = int(number.get().strip()) - 1
+        except ValueError:
+            return None
+        return index if 0 <= index < len(axes) else None
+
+    def update_number(*_args) -> None:
+        index = chosen_number()
+        members.selection_clear(0, "end")
+        if index is not None:
+            members.selection_set(index)
+            members.activate(index)
+            members.see(index)
+        render(index)
+
+    def select(_event) -> None:
+        row = members.curselection()
+        if switching:
+            render(row[0] if row else None)
+        else:
+            number.set(str(row[0] + 1) if row else "")
+
+    result = None
+
+    def accept() -> None:
+        nonlocal result
+        row = members.curselection()
+        if not row:
+            if not switching:
+                messagebox.showwarning("编号无效", "请选择列表中的轴，或输入有效的编号。", parent=dialog)
+            return
+        result = row[0]
+        dialog.destroy()
+
+    def accept_row(event):
+        index = members.nearest(event.y)
+        bounds = members.bbox(index)
+        if bounds and bounds[1] <= event.y < bounds[1] + bounds[3]:
+            members.selection_clear(0, "end")
+            members.selection_set(index)
+            select(event)
+            accept()
+        return "break"
+
+    button(actions, "切换到所选" if switching else "导入所选", accept, kind="primary",
+           padx=12, pady=5).pack(side="right")
+    cancel = button(actions, "取消", dialog.destroy, kind="ghost", padx=10, pady=5)
+    cancel.pack(side="right", padx=(0, 7))
+    cancel.bind("<Return>", lambda _e: (dialog.destroy(), "break")[1])
+    dialog.bind("<Return>", lambda _e: (accept(), "break")[1])
+    dialog.bind("<Escape>", lambda _e: (dialog.destroy(), "break")[1])
+    members.bind("<<ListboxSelect>>", select)
+    members.bind("<Double-Button-1>", accept_row)
+    if switching:
+        members.selection_set(current)
+        members.activate(current)
+        members.see(current)
+        render(current)
+    else:
+        number.trace_add("write", update_number)
+        number.set("1" if len(axes) > 12 else "")
+    dialog.grab_set()
+    focus_target = number_field if not switching and len(axes) <= 12 else members
+    focus_target.focus_set()
+    dialog.wait_window()
+    return result
+
+
 def open_axis_editor(workbench) -> None:
     roster, root = workbench.roster, workbench.root
     existing = getattr(workbench, "axis", None)
@@ -162,16 +301,7 @@ def open_axis_editor(workbench) -> None:
     entries: dict[str, tk.Widget] = {}
     by_name = {f"{roster.display_name(cid)} · {cid}": cid for cid in draft.team}
     display = {cid: label for label, cid in by_name.items()}
-    axis_fields = (
-        ("char_id", "角色", tuple(by_name)), ("op", "动作", tuple(_OP_BY_LABEL)),
-        ("key", "按键", KEYS),
-        ("condition", "条件", ("", *sorted(UNTIL))),
-        ("duration", "时长(s)", ()), ("delay", "延迟(s)", ()),
-        ("repeat", "重复", ()), ("confidence", "可信度", ("high", "medium", "low")),
-        ("hit_start", "命中开始", ()), ("hit_end", "命中结束", ()),
-        ("cancel_start", "可取消", ()), ("lock_end", "锁定结束", ()),
-        ("recovery_end", "后摇结束", ()), ("label", "显示名", ()), ("note", "备注", ()),
-    )
+
     def add_fields(specs, columns) -> None:
         group = tk.Frame(form.body, bg=theme.PANEL)
         group.pack(fill="x")
@@ -191,12 +321,21 @@ def open_axis_editor(workbench) -> None:
             entries[name] = field
             field.pack(fill="x", pady=(2, 0), ipady=0 if choices else 2)
 
-    add_fields(axis_fields[:8], 4)
+    add_fields((
+        ("char_id", "角色", tuple(by_name)), ("op", "动作", tuple(_OP_BY_LABEL)),
+        ("key", "按键", KEYS), ("condition", "条件", ("", *sorted(UNTIL))),
+        ("duration", "时长（秒）", ()), ("delay", "延迟（秒）", ()),
+        ("repeat", "重复", ()), ("confidence", "可信度", ("high", "medium", "low")),
+    ), 4)
     tk.Frame(form.body, bg=theme.BORDER, height=1).pack(fill="x", pady=(6, 7))
     label(form.body, "动作时间窗（秒）", size=9, bg=theme.PANEL, weight="bold").pack(
         anchor="w", pady=(0, 4))
-    add_fields(axis_fields[8:13], 5)
-    add_fields(axis_fields[13:], 2)
+    add_fields((
+        ("hit_start", "命中开始", ()), ("hit_end", "命中结束", ()),
+        ("cancel_start", "可取消", ()), ("lock_end", "锁定结束", ()),
+        ("recovery_end", "后摇结束", ()),
+    ), 5)
+    add_fields((("label", "显示名", ()), ("note", "备注", ())), 2)
 
     status = tk.StringVar(editor)
     status_strip = tk.Frame(footer, bg=theme.BG_DEEP, padx=8, pady=5)
@@ -511,32 +650,55 @@ def _show_preview(editor: tk.Toplevel, axis: CustomAxis, roster) -> None:
     pop = tk.Toplevel(editor, name="axis_preview")
     pop.title("战斗轴离线预览")
     pop.transient(editor)
-    pop.geometry("690x450")
-    pop.minsize(540, 335)
+    pop.geometry("700x470")
+    pop.minsize(560, 375)
     panel = tk.Frame(pop, bg=theme.BG, padx=14, pady=12)
     panel.pack(fill="both", expand=True)
+    header = tk.Frame(panel, bg=theme.BG)
+    header.pack(fill="x", pady=(0, 7))
+    Glyph(header, "clock", bg=theme.BG, fg=theme.CYAN, size=21).pack(side="left", padx=(0, 7))
+    label(header, "战斗轴离线预览", size=13, weight="bold").pack(side="left")
+    Pill(header, "不会启动游戏或发送输入", fg=theme.CYAN, bg=theme.INFO_BG).pack(side="right")
     loop = ("不循环" if axis.loop_from is None else
             f"从第 {axis.loop_from + 1} 步循环 · "
             + ("无限轮" if axis.loop_count is None else f"共 {axis.loop_count} 轮"))
-    tk.Label(panel, text=f"{axis.name} · {len(axis.steps)} 步 · {loop}",
-             bg=theme.BG, fg=theme.FG, font=theme.font(11, "bold")).pack(anchor="w")
-    readiness = ""
+    actions = tk.Frame(panel, bg=theme.BG)
+    actions.pack(side="bottom", fill="x", pady=(8, 0))
+    card = Card(panel, padding=9)
+    card.pack(fill="both", expand=True)
+    label(card.body, axis.name, size=11, weight="bold", bg=theme.PANEL, wraplength=490).pack(fill="x")
+    label(card.body, f"{len(axis.steps)} 步 · {loop} · 首轮名义时长 {axis.total_duration:.2f}s",
+          fg=theme.CYAN, bg=theme.PANEL).pack(fill="x", pady=(2, 0))
+    label(card.body, "不包含条件等待、临时切人及取消窗口的实际变化。", size=8,
+          fg=theme.MUTED, bg=theme.PANEL).pack(fill="x", pady=(2, 6))
+    warnings = list(axis.warnings[:2])
     try:
         validate_playable_axis(axis, roster)
     except AxisError as exc:
-        readiness = f"可保存为草稿，但还不能启动：{exc}"
-    source_warning = " · ".join(axis.warnings[:2])
-    info = "\n".join(filter(None, (
-        f"首轮名义时长 {axis.total_duration:.2f}s；不包含条件等待、临时切人及取消窗口的实际变化。",
-        readiness, source_warning,
-    )))
-    tk.Label(panel, text=info, bg=theme.BG, fg=theme.MUTED,
-             justify="left", wraplength=510, font=theme.font(9)).pack(anchor="w", pady=(5, 8))
-    box = tk.Frame(panel, bg=theme.BG)
+        warnings.insert(0, f"可保存为草稿，但还不能启动：{exc}")
+    if warnings:
+        warning_box = tk.Frame(card.body, bg=theme.WARNING_BG)
+        warning_box.pack(fill="x", pady=(0, 7))
+        warning_text = tk.Text(
+            warning_box, height=min(len(warnings) + 1, 4), width=20, wrap="word", takefocus=1,
+            bg=theme.WARNING_BG, fg=theme.ORANGE, font=theme.font(8), relief="flat", bd=0,
+            highlightbackground=theme.BORDER, highlightcolor=theme.CYAN, padx=7, pady=4,
+        )
+        warning_scroll = ttk.Scrollbar(warning_box, orient="vertical", command=warning_text.yview,
+                                       style="Workbench.Vertical.TScrollbar")
+        warning_scroll.pack(side="right", fill="y")
+        warning_text.configure(yscrollcommand=warning_scroll.set)
+        warning_text.insert("1.0", "\n".join(warnings))
+        warning_text.configure(state="disabled")
+        warning_text.pack(side="left", fill="both", expand=True)
+    box = tk.Frame(card.body, bg=theme.PANEL)
     box.pack(fill="both", expand=True)
     columns = ("number", "actor", "action", "key", "time")
-    rows = ttk.Treeview(box, name="preview_rows", columns=columns, show="headings", selectmode="none")
-    scroll = ttk.Scrollbar(box, orient="vertical", command=rows.yview)
+    rows = ttk.Treeview(box, name="preview_rows", columns=columns, show="headings", selectmode="none",
+                        style="Workbench.Treeview", height=5)
+    rows.tag_configure("loop", foreground=theme.CYAN)
+    scroll = ttk.Scrollbar(box, orient="vertical", command=rows.yview,
+                           style="Workbench.Vertical.TScrollbar")
     scroll.pack(side="right", fill="y")
     rows.configure(yscrollcommand=scroll.set)
     rows.pack(side="left", fill="both", expand=True)
@@ -548,18 +710,18 @@ def _show_preview(editor: tk.Toplevel, axis: CustomAxis, roster) -> None:
     for i, step in enumerate(axis.steps):
         end = elapsed + (step.delay + step.duration) * step.repeat
         rows.insert("", "end", values=(
-            (f"↻ {i + 1}" if i == axis.loop_from else str(i + 1)), roster.display_name(step.char_id),
+            f"{i + 1} 循环" if i == axis.loop_from else str(i + 1), roster.display_name(step.char_id),
             (step.label or ACTION_NAMES[step.op]) + (f" ×{step.repeat}" if step.repeat > 1 else ""),
             "长按左键" if step.hold and step.key == "lmb" else step.key,
             f"{elapsed:.2f} – {end:.2f}",
-        ))
+        ), tags=("loop",) if i == axis.loop_from else ())
         elapsed = end
 
     def close() -> None:
         pop.destroy()
         editor.grab_set()
 
-    button(panel, "返回编辑", close, kind="primary").pack(anchor="e", pady=(8, 0))
+    button(actions, "返回编辑", close, kind="primary", padx=10, pady=4).pack(side="right")
     pop.protocol("WM_DELETE_WINDOW", close)
     pop.bind("<Escape>", lambda _event: (close(), "break")[1])
     pop.grab_set()
@@ -572,21 +734,25 @@ def _show_remap(editor, axis: CustomAxis, roster, on_apply) -> None:
     pop = tk.Toplevel(editor, name="axis_remap")
     pop.title("校正战斗轴阵容")
     pop.transient(editor)
+    pop.minsize(430, 230)
     panel = tk.Frame(pop, bg=theme.BG, padx=14, pady=12)
     panel.pack(fill="both", expand=True)
-    tk.Label(panel, text="按原头像位替换角色，所有对应步骤一起更新。",
-             bg=theme.BG, fg=theme.FG, font=theme.font(10, "bold")).pack(anchor="w", pady=(0, 8))
+    label(panel, "校正战斗轴阵容", size=13, weight="bold").pack(anchor="w")
+    label(panel, "按原头像位替换角色，所有对应步骤一起更新。", fg=theme.MUTED).pack(
+        anchor="w", pady=(3, 9))
+    card = Card(panel, padding=9)
+    card.pack(fill="x")
     by_label = {f"{char.display} · {char.id}": char.id for char in roster.all()}
     to_label = {cid: name for name, cid in by_label.items()}
     chosen = {}
     for slot, cid in zip(axis.slots, axis.team):
-        row = tk.Frame(panel, bg=theme.BG)
+        row = tk.Frame(card.body, bg=theme.PANEL)
         row.pack(fill="x", pady=3)
-        tk.Label(row, text=f"{slot + 1} 号位", bg=theme.BG, fg=theme.FG,
-                 width=7, font=theme.font(9)).pack(side="left")
+        label(row, f"{slot + 1} 号位", bg=theme.PANEL, fg=theme.CYAN, width=7).pack(side="left")
         var = chosen[cid] = tk.StringVar(pop, value=to_label.get(cid, f"待校正 · {cid}"))
         ttk.Combobox(row, name=f"slot_{slot}", textvariable=var, values=tuple(by_label),
-                     width=28, state="readonly").pack(side="left", padx=(5, 0))
+                     width=28, state="readonly", style="Axis.Workbench.TCombobox").pack(
+            side="left", fill="x", expand=True, padx=(5, 0))
 
     def close() -> None:
         pop.destroy()
@@ -610,8 +776,8 @@ def _show_remap(editor, axis: CustomAxis, roster, on_apply) -> None:
 
     controls = tk.Frame(panel, bg=theme.BG)
     controls.pack(fill="x", pady=(8, 0))
-    button(controls, "应用阵容", apply, kind="primary").pack(side="left")
-    button(controls, "取消", close, kind="ghost").pack(side="right")
+    button(controls, "应用阵容", apply, kind="primary", padx=10, pady=4).pack(side="right")
+    button(controls, "取消", close, kind="ghost", padx=10, pady=4).pack(side="right", padx=(0, 6))
     pop.protocol("WM_DELETE_WINDOW", close)
     pop.bind("<Escape>", lambda _event: (close(), "break")[1])
     pop.grab_set()
