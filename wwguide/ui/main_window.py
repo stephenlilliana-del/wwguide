@@ -42,6 +42,41 @@ EMPTY_CHOICE = "（空）"
 UI_FONT = theme.UI_FONT
 
 
+def _wrap_to_width(widget: tk.Label, padding: int = 0) -> None:
+    def fit(event) -> None:
+        if event.width > padding + 1:
+            width = event.width - padding
+            if width != int(widget.cget("wraplength")):
+                widget.configure(wraplength=width)
+
+    widget.bind("<Configure>", fit)
+
+
+def _layout_page_columns(body: tk.Frame, primary: tk.Frame, secondary: tk.Frame,
+                         *, weights: tuple[int, int]) -> None:
+    stacked = None
+
+    def fit(event=None) -> None:
+        nonlocal stacked
+        stack = event is not None and event.width < 760
+        if stack == stacked:
+            return
+        stacked = stack
+        if stack:
+            body.columnconfigure(0, weight=1, uniform="")
+            body.columnconfigure(1, weight=0, uniform="")
+            primary.grid(row=0, column=0, sticky="new", padx=0, pady=(0, 12))
+            secondary.grid(row=1, column=0, sticky="new", pady=(0, 12))
+        else:
+            for column, weight in enumerate(weights):
+                body.columnconfigure(column, weight=weight, uniform="page")
+            primary.grid(row=0, column=0, sticky="new", padx=(0, 12), pady=0)
+            secondary.grid(row=0, column=1, sticky="new", pady=0)
+
+    body.bind("<Configure>", fit, add="+")
+    fit()
+
+
 def is_admin() -> bool:
     try:
         return bool(ctypes.windll.shell32.IsUserAnAdmin())
@@ -726,67 +761,99 @@ class MainWindow:
         scroll.pack(fill="both", expand=True)
         self._page_scroll["team"] = scroll
         body = scroll.inner
-        body.columnconfigure(0, weight=1)
 
-        mode_card = Card(body, title="识别方式", accent=theme.CYAN)
-        mode_card.grid(row=0, column=0, sticky="ew", pady=(0, 14))
-        modes = tk.Frame(mode_card.body, bg=theme.PANEL)
+        primary = tk.Frame(body, bg=theme.BG)
+        slots_card = Card(primary, title="三席编队", accent=theme.ACCENT)
+        slots_card.pack(fill="x", pady=(0, 12))
+        modes = tk.Frame(slots_card.body, bg=theme.PANEL)
         modes.pack(fill="x")
-        for text, value in (("自动识别阵容（看右侧头像）", "auto"),
-                            ("手动指定阵容", "manual")):
+        for column, (text, value) in enumerate((
+                ("自动识别阵容", "auto"), ("手动指定阵容", "manual"))):
+            modes.columnconfigure(column, weight=1, uniform="mode")
             tk.Radiobutton(
                 modes, text=text, variable=self.mode_var, value=value,
-                command=self._on_mode_change, bg=theme.PANEL, fg=theme.FG,
-                selectcolor=theme.FIELD, activebackground=theme.PANEL,
-                activeforeground=theme.FG, highlightthickness=0,
-                font=theme.font(9), anchor="w").pack(side="left", padx=(0, 24))
+                command=self._on_mode_change, indicatoron=False, takefocus=True,
+                bg=theme.FIELD, fg=theme.FG, selectcolor=theme.ACCENT_DARK,
+                activebackground=theme.PANEL_3, activeforeground=theme.FG,
+                relief="flat", offrelief="flat", bd=1, highlightthickness=1,
+                highlightbackground=theme.BORDER, highlightcolor=theme.FOCUS_RING,
+                font=theme.font(9, "bold"), pady=6).grid(
+                    row=0, column=column, sticky="ew",
+                    padx=(0, 4) if column == 0 else (4, 0))
 
-        coverage = tk.Frame(mode_card.body, bg=theme.PANEL)
-        coverage.pack(fill="x", pady=(7, 0))
-        self.team_template_label = label(
-            coverage, textvariable=self.template_status_var,
-            size=9, fg=theme.MUTED, bg=theme.PANEL, wraplength=500)
-        self.team_template_label.pack(side="left")
-        self.template_refresh_button = button(
-            coverage, "刷新模板", self._refresh_template_status,
-            kind="ghost", padx=8, pady=3)
-        self.template_refresh_button.pack(side="right")
+        legend = tk.Frame(slots_card.body, bg=theme.PANEL)
+        legend.pack(fill="x", pady=(13, 5))
+        label(legend, "HUD 右侧头像 · 从上到下", size=8, fg=theme.MUTED,
+              bg=theme.PANEL).pack(side="left")
+        self.team_seat_count = Pill(legend, fg=theme.CYAN, bg=theme.INFO_BG)
+        self.team_seat_count.pack(side="right")
 
-        slots_card = Card(body, title="头像位", subtitle="按 HUD 从上到下 1 / 2 / 3",
-                          accent=theme.ACCENT)
-        slots_card.grid(row=1, column=0, sticky="ew", pady=(0, 14))
-        label(slots_card.body, "只选游戏内实际出场的角色，未占用的头像位留空。",
-              size=9, fg=theme.MUTED, bg=theme.PANEL, wraplength=570).pack(
-                  anchor="w", pady=(0, 8))
-        slots = tk.Frame(slots_card.body, bg=theme.PANEL)
-        slots.pack(fill="x")
         self.combos = []
-        labels = ("头像位 1（最上面）", "头像位 2", "头像位 3（最下面）")
-        for col, (title, var) in enumerate(zip(labels, self.team_vars)):
-            label(slots, title, size=8, fg=theme.MUTED, bg=theme.PANEL).grid(
-                row=0, column=col, sticky="w", padx=(0, 12), pady=(0, 3))
-            combo = ttk.Combobox(slots, textvariable=var, values=self._choices,
-                                 state="readonly", width=25, style="Workbench.TCombobox")
-            combo.grid(row=1, column=col, sticky="ew", padx=(0, 12))
+        self._team_seat_status = []
+        for slot, (position, var) in enumerate(
+                zip(("顶部", "中间", "底部"), self.team_vars), start=1):
+            seat = tk.Frame(slots_card.body, bg=theme.PANEL_2, padx=9, pady=6)
+            seat.pack(fill="x", pady=(0, 5))
+            tk.Label(seat, text=str(slot), width=2, bg=theme.ACCENT_DARK,
+                     fg=theme.ACCENT, font=theme.mono(15, "bold"),
+                     padx=3, pady=2).pack(side="left")
+            label(seat, position, size=9, fg=theme.FG_SOFT,
+                  bg=theme.PANEL_2).pack(side="left", padx=(8, 12))
+            status = Pill(seat, padx=6)
+            status.pack(side="right", padx=(8, 0))
+            combo = ttk.Combobox(seat, textvariable=var, values=self._choices,
+                                 state="readonly", width=12, style="Workbench.TCombobox")
+            combo.pack(side="left", fill="x", expand=True)
             combo.bind("<<ComboboxSelected>>", lambda _e: self._refresh_overview())
-            slots.columnconfigure(col, weight=1)
             self.combos.append(combo)
+            self._team_seat_status.append(status)
 
-        guide = Card(body, title="保存头像模板", accent=theme.CYAN)
-        guide.grid(row=2, column=0, sticky="ew", pady=(0, 14))
-        self.template_guide_label = label(
-            guide.body,
-            "按头像位手选队伍，确认自动打出已关闭，再在「总览」点「开始提示」。"
-            "战斗 HUD 可见后，按 F9 把头像保存到当前程序的 data/templates。\n"
-            "按 Esc 或「退出」返回工作台，切回「自动识别阵容」，再开始提示。可切换在场角色后补存另一种头像。\n"
-            "如已选自定义轴，启动仍会沿用轴内阵容。要用画面识别，可先到「轴编排」清除当前轴。",
-            size=9, fg=theme.MUTED, bg=theme.PANEL, wraplength=625)
-        self.template_guide_label.pack(anchor="w")
+        self.team_seat_hint = label(slots_card.body, size=9, bg=theme.PANEL, wraplength=355)
+        self.team_seat_hint.pack(fill="x", pady=(3, 0))
+        _wrap_to_width(self.team_seat_hint, padding=4)
 
-        info = Card(body, title="阵容数据", subtitle="角色库中的属性、定位和轴可信度")
-        info.grid(row=3, column=0, sticky="ew")
+        info = Card(primary, title="角色资料")
+        info.pack(fill="x", pady=(0, 12))
         self.team_info = tk.Frame(info.body, bg=theme.PANEL)
         self.team_info.pack(fill="x")
+
+        templates = Card(body, title="头像模板", accent=theme.CYAN)
+        coverage = tk.Frame(templates.body, bg=theme.FIELD, padx=10, pady=7)
+        coverage.pack(fill="x")
+        coverage_head = tk.Frame(coverage, bg=theme.FIELD)
+        coverage_head.pack(fill="x")
+        label(coverage_head, "本机模板", size=9, weight="bold",
+              bg=theme.FIELD).pack(side="left")
+        self.template_refresh_button = button(
+            coverage_head, "刷新模板", self._refresh_template_status,
+            kind="ghost", padx=8, pady=3, font_size=8)
+        self.template_refresh_button.pack(side="right")
+        self.team_template_label = label(
+            coverage, textvariable=self.template_status_var,
+            size=9, fg=theme.MUTED, bg=theme.FIELD, wraplength=265)
+        self.team_template_label.pack(fill="x", pady=(3, 2))
+        _wrap_to_width(self.team_template_label, padding=4)
+
+        guide_head = tk.Frame(templates.body, bg=theme.PANEL)
+        guide_head.pack(fill="x", pady=(17, 7))
+        Pill(guide_head, "F9").pack(side="left")
+        label(guide_head, "补存头像模板", size=10, weight="bold",
+              bg=theme.PANEL).pack(side="left", padx=(8, 0))
+        self.template_guide_label = label(
+            templates.body,
+            "1   按头像位手选角色，关闭「自动打出」，再在「总览」点「开始提示」。\n\n"
+            "2   战斗 HUD 可见后按 F9，将头像存入 data/templates。可切换在场角色后再补存。\n\n"
+            "3   按 Esc 或「退出」返回，切回「自动识别阵容」，再开始提示。",
+            size=9, fg=theme.FG_SOFT, bg=theme.PANEL, wraplength=275)
+        self.template_guide_label.pack(fill="x")
+        _wrap_to_width(self.template_guide_label, padding=4)
+        tk.Frame(templates.body, bg=theme.BORDER, height=1).pack(fill="x", pady=12)
+        axis_tip = label(templates.body, "自定义轴优先使用轴内阵容。要按画面识别，先在「轴编排」清除当前轴。",
+                         size=8, fg=theme.MUTED, bg=theme.PANEL, wraplength=275)
+        axis_tip.pack(fill="x")
+        _wrap_to_width(axis_tip, padding=4)
+
+        _layout_page_columns(body, primary, templates, weights=(5, 4))
         self._refresh_team_info()
 
     def _open_manual_team(self) -> None:
@@ -1209,82 +1276,141 @@ class MainWindow:
         scroll.pack(fill="both", expand=True)
         self._page_scroll["settings"] = scroll
         body = scroll.inner
-        body.columnconfigure(0, weight=1)
-        body.columnconfigure(1, weight=1)
 
-        screen = Card(body, title="画面与截屏", subtitle="多屏或窗口模式时调整",
-                      accent=theme.CYAN)
-        screen.grid(row=0, column=0, sticky="nsew", padx=(0, 8), pady=(0, 14))
-        row = tk.Frame(screen.body, bg=theme.PANEL)
-        row.pack(fill="x")
-        label(row, "显示器", size=9, fg=theme.MUTED, bg=theme.PANEL).pack(side="left")
-        tk.Spinbox(row, from_=1, to=8, textvariable=self.monitor_var, width=5,
+        primary = tk.Frame(body, bg=theme.BG)
+        screen = Card(primary, title="画面与截屏", accent=theme.CYAN)
+        screen.pack(fill="x", pady=(0, 12))
+        self._build_display_settings(screen.body)
+        diagnostics = Card(primary, title="运行诊断", accent=theme.CYAN)
+        diagnostics.pack(fill="x", pady=(0, 12))
+        self._build_diagnostics_settings(diagnostics.body)
+
+        operation = Card(body, title="操作与热键", accent=theme.ACCENT)
+        self._build_operation_settings(operation.body)
+        _layout_page_columns(body, primary, operation, weights=(4, 5))
+
+    def _build_display_settings(self, panel: tk.Frame) -> None:
+        panel.columnconfigure(1, weight=1)
+        label(panel, "显示器", size=9, weight="bold", bg=theme.PANEL).grid(
+            row=0, column=0, sticky="w", padx=(0, 14))
+        tk.Spinbox(panel, from_=1, to=8, textvariable=self.monitor_var, width=5,
                    bg=theme.FIELD, fg=theme.FG, buttonbackground=theme.FIELD,
                    insertbackground=theme.FG, relief="flat", highlightthickness=1,
                    highlightbackground=theme.BORDER, highlightcolor=theme.ACCENT,
-                   font=theme.font(9)).pack(side="left", padx=(10, 0))
-        label(row, "多屏时游戏不在主屏就改（从 1 开始）", size=8,
-              fg=theme.MUTED, bg=theme.PANEL).pack(side="left", padx=(10, 0))
-        row2 = tk.Frame(screen.body, bg=theme.PANEL)
-        row2.pack(fill="x", pady=(10, 0))
-        label(row2, "截屏区域", size=9, fg=theme.MUTED,
-              bg=theme.PANEL).pack(side="left")
-        entry(row2, self.region_var, width=24).pack(side="left", padx=(10, 0))
-        label(screen.body, "x,y,w,h；留空截整屏。窗口模式请框出 16:9 的游戏画面。",
-              size=8, fg=theme.MUTED, bg=theme.PANEL).pack(anchor="w", pady=(8, 0))
-        perf_row = tk.Frame(screen.body, bg=theme.PANEL)
-        perf_row.pack(fill="x", pady=(10, 0))
-        Switch(perf_row, self.perf_var, bg=theme.PANEL).pack(side="left")
-        label(perf_row, "输出性能遥测（--perf）", size=9, bg=theme.PANEL).pack(
-            side="left", padx=(10, 0))
+                   font=theme.font(9)).grid(row=0, column=1, sticky="w", ipady=4)
+        monitor_help = label(panel, "多屏时选择游戏所在的显示器，编号从 1 开始。",
+                             size=8, fg=theme.MUTED, bg=theme.PANEL, wraplength=260)
+        monitor_help.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(6, 12))
+        _wrap_to_width(monitor_help, padding=4)
+        tk.Frame(panel, bg=theme.BORDER, height=1).grid(
+            row=2, column=0, columnspan=2, sticky="ew", pady=(0, 12))
+        label(panel, "截屏区域", size=9, weight="bold", bg=theme.PANEL).grid(
+            row=3, column=0, sticky="w", padx=(0, 14))
+        entry(panel, self.region_var, width=16).grid(row=3, column=1, sticky="ew", ipady=4)
+        region_help = label(panel, "格式为 x,y,w,h，留空截整屏。窗口模式请框出 16:9 的游戏画面。",
+                            size=8, fg=theme.MUTED, bg=theme.PANEL, wraplength=260)
+        region_help.grid(row=4, column=0, columnspan=2, sticky="ew", pady=(6, 0))
+        _wrap_to_width(region_help, padding=4)
 
-        automation = Card(body, title="自动打出", subtitle="默认关闭，显式开启",
-                          accent=theme.ORANGE)
-        automation.grid(row=0, column=1, sticky="nsew", pady=(0, 14))
-        self.auto_check = Switch(automation.body, self.auto_var,
-                                 command=self._on_auto_toggle, bg=theme.PANEL)
-        self.auto_check.pack(anchor="w")
-        label(automation.body, "按当前轴模拟真实键盘/鼠标按键",
-              size=9, weight="bold", bg=theme.PANEL).pack(anchor="w", pady=(8, 0))
-        self.key_row = tk.Frame(automation.body, bg=theme.PANEL)
-        self.key_row.pack(fill="x", pady=(12, 0))
-        label(self.key_row, "开始/暂停按键", size=9, fg=theme.MUTED,
-              bg=theme.PANEL).pack(side="left")
-        label(self.key_row, "", size=9, weight="bold", fg=theme.ACCENT,
-              bg=theme.PANEL, textvariable=self.key_var).pack(side="left", padx=(10, 0))
-        self.capture_button = button(self.key_row, "录制按键", self._start_capture,
-                                     kind="secondary", padx=8, pady=3, font_size=8)
-        self.capture_button.pack(side="left", padx=(10, 0))
-        self.risk_frame = tk.Frame(automation.body, bg=theme.DANGER_BG, padx=10, pady=8,
+    def _build_operation_settings(self, panel: tk.Frame) -> None:
+        head = tk.Frame(panel, bg=theme.PANEL)
+        head.pack(fill="x")
+        label(head, "自动打出", size=11, weight="bold", bg=theme.PANEL).pack(side="left")
+        self.auto_check = Switch(head, self.auto_var, command=self._on_auto_toggle, bg=theme.PANEL)
+        self.auto_check.pack(side="right")
+        auto_status = Pill(head)
+        auto_status.pack(side="right", padx=(8, 8))
+        auto_help = label(panel, size=9, bg=theme.PANEL, wraplength=345)
+        auto_help.pack(fill="x", pady=(5, 0))
+        _wrap_to_width(auto_help, padding=4)
+
+        def describe_auto(*_args) -> None:
+            if self.auto_var.get():
+                auto_status.configure(text="已开启", fg=theme.ORANGE, bg=theme.WARNING_BG)
+                auto_help.configure(text="按当前轴或已载入的实时策略发送模拟键鼠操作。",
+                                    fg=theme.FG_SOFT)
+            else:
+                auto_status.configure(text="已关闭 · 只提示", fg=theme.GREEN, bg=theme.SUCCESS_BG)
+                auto_help.configure(text="启用后会发送模拟键鼠操作，存在账号被警告或封禁的风险。",
+                                    fg=theme.ORANGE)
+
+        self.auto_var.trace_add("write", describe_auto)
+        describe_auto()
+
+        warning = tk.Frame(panel, bg=theme.PANEL)
+        warning.pack(fill="x")
+        self.risk_frame = tk.Frame(warning, bg=theme.DANGER_BG, padx=11, pady=9,
                                    highlightbackground=theme.RED, highlightthickness=1)
-        label(self.risk_frame, "⚠ 风险提示", size=8, weight="bold",
-              fg=theme.WARN, bg=theme.DANGER_BG).pack(anchor="w")
-        label(self.risk_frame,
-              "自动打出会向游戏窗口发送模拟按键，可能违反游戏用户协议，存在账号"
-              "被警告或封禁的风险，后果自行承担。只在游戏窗口处于前台时发送；"
-              "切窗会暂停。非管理员运行时会请求 UAC 提权。",
-              size=8, fg=theme.RED, bg=theme.DANGER_BG, wraplength=430).pack(
-            anchor="w", pady=(4, 0))
+        label(self.risk_frame, "自动打出风险", size=9, weight="bold",
+              fg=theme.RED, bg=theme.DANGER_BG).pack(anchor="w")
+        risk = label(self.risk_frame,
+                     "向游戏窗口发送模拟按键可能违反游戏用户协议，导致账号被警告或封禁，后果自行承担。"
+                     "仅向前台游戏窗口发送，切窗会暂停。非管理员启动自动打出时会请求 UAC 提权。",
+                     size=9, fg=theme.FG, bg=theme.DANGER_BG, wraplength=325)
+        risk.pack(fill="x", pady=(4, 0))
+        _wrap_to_width(risk, padding=4)
 
-        diagnostics = Card(body, title="运行诊断", subtitle="状态与快捷操作")
-        diagnostics.grid(row=1, column=0, columnspan=2, sticky="ew")
-        label(diagnostics.body,
-              "提示条：可拖动 · F8 跳过 · F7 上一步 · F6 重来 · F5 重新识别 · "
-              "F9 存模板 · Esc/退出 停止并回到工作台。",
-              size=9, fg=theme.MUTED, bg=theme.PANEL,
-              wraplength=980).pack(anchor="w")
-        label(diagnostics.body,
-              "工作台：Ctrl+1~5 切换页面 · Ctrl+K 快速跳转 · Esc 关闭面板/停止录制热键。",
-              size=8, fg=theme.SUBTLE, bg=theme.PANEL,
-              wraplength=980).pack(anchor="w", pady=(4, 0))
-        self.message_label = self._message_label(diagnostics.body, bg=theme.PANEL)
-        self.message_label.pack(fill="x", pady=(8, 0))
-        row3 = tk.Frame(diagnostics.body, bg=theme.PANEL)
-        row3.pack(fill="x", pady=(8, 0))
-        button(row3, "运行环境自检", self._run_selftest, kind="secondary",
+        tk.Frame(panel, bg=theme.BORDER, height=1).pack(fill="x", pady=(14, 0))
+        key_section = tk.Frame(panel, bg=theme.PANEL)
+        key_section.pack(fill="x")
+        self.key_row = tk.Frame(key_section, bg=theme.PANEL)
+        self.key_row.pack(fill="x", pady=(12, 0))
+        label(self.key_row, "开始 / 暂停自动打出", size=9, weight="bold",
+              bg=theme.PANEL).pack(side="left")
+        self.capture_button = button(self.key_row, "录制按键", self._start_capture,
+                                     kind="primary", padx=10, pady=4, font_size=8)
+        self.capture_button.pack(side="right")
+        Pill(self.key_row, textvariable=self.key_var).pack(side="right", padx=(8, 8))
+
+        label(panel, "练习提示条 · 可拖动", size=9, weight="bold", bg=theme.PANEL).pack(
+            anchor="w", pady=(15, 6))
+        reference = tk.Frame(panel, bg=theme.PANEL)
+        reference.pack(fill="x")
+        for index, (key, meaning) in enumerate((
+                ("F5", "重新识别"), ("F8", "跳过"),
+                ("F6", "重来"), ("F9", "保存模板"),
+                ("F7", "上一步"), ("Esc", "停止并返回工作台"))):
+            row, column = divmod(index, 2)
+            reference.columnconfigure(column, weight=1, uniform="keys")
+            item = tk.Frame(reference, bg=theme.PANEL_2, padx=7, pady=3)
+            item.grid(row=row, column=column, sticky="ew",
+                      padx=(0, 4) if column == 0 else (4, 0), pady=(0, 4))
+            tk.Label(item, text=key, width=3, font=theme.mono(8, "bold"),
+                     fg=theme.ACCENT, bg=theme.FIELD, padx=3, pady=2).pack(side="left")
+            description = label(item, meaning, size=8, fg=theme.FG_SOFT,
+                                bg=theme.PANEL_2, wraplength=120)
+            description.pack(side="left", fill="x", expand=True, padx=(6, 0))
+            _wrap_to_width(description, padding=4)
+        desk_keys = label(
+            panel, "工作台  Ctrl+1~5 切换页面 · Ctrl+K 快速跳转 · Esc 关闭面板或取消录制热键。",
+            size=8, fg=theme.MUTED, bg=theme.PANEL, wraplength=340)
+        desk_keys.pack(fill="x", pady=(7, 0))
+        _wrap_to_width(desk_keys, padding=4)
+
+    def _build_diagnostics_settings(self, panel: tk.Frame) -> None:
+        telemetry = tk.Frame(panel, bg=theme.PANEL_2, padx=9, pady=7)
+        telemetry.pack(fill="x")
+        label(telemetry, "性能遥测（--perf）", size=9, weight="bold",
+              bg=theme.PANEL_2).pack(side="left")
+        Switch(telemetry, self.perf_var, bg=theme.PANEL_2).pack(side="right")
+        actions = tk.Frame(panel, bg=theme.PANEL)
+        actions.pack(fill="x", pady=(10, 0))
+        button(actions, "运行环境自检", self._run_selftest, kind="secondary",
                padx=10, pady=4).pack(side="left")
-        button(row3, "打开数据目录", self._open_data_dir, kind="ghost",
+        button(actions, "打开数据目录", self._open_data_dir, kind="ghost",
                padx=10, pady=4).pack(side="left", padx=(8, 0))
+        self.message_label = self._message_label(panel, bg=theme.FIELD)
+        self.message_label.configure(padx=8, pady=5, wraplength=280)
+        _wrap_to_width(self.message_label, padding=16)
+
+        def show_message(*_args) -> None:
+            if self.message_var.get():
+                self.message_label.pack(fill="x", pady=(10, 0))
+            else:
+                self.message_label.pack_forget()
+
+        self.message_var.trace_add("write", show_message)
+        show_message()
 
     # ---- 页面数据刷新 ----
 
@@ -1429,35 +1555,68 @@ class MainWindow:
         frame = getattr(self, "team_info", None)
         if frame is None:
             return
+        manual = self.mode_var.get() == "manual"
+        filled = [var.get() not in ("", EMPTY_CHOICE) for var in self.team_vars]
+        error = ""
+        try:
+            team = self.selected_team()
+        except ValueError as exc:
+            team = None
+            if any(filled):
+                error = str(exc)
+        axis_selected = self.axis is not None
+
+        if manual:
+            self.team_seat_count.configure(text=f"已选 {sum(filled)} / 3",
+                                           fg=theme.CYAN, bg=theme.INFO_BG)
+            hint = error or ("启动时优先使用自定义轴内的阵容。"
+                             if axis_selected else "至少选择一位实际出场角色，其余头像位留空。")
+        else:
+            self.team_seat_count.configure(text="自定义轴优先" if axis_selected else "等待识别",
+                                           fg=theme.CYAN, bg=theme.INFO_BG)
+            hint = ("启动时使用自定义轴内的阵容。"
+                    if axis_selected else "开始提示后，从战斗画面右侧识别角色。")
+        self.team_seat_hint.configure(text=hint, fg=theme.ORANGE if error else theme.MUTED)
+
+        for status, has_choice in zip(self._team_seat_status, filled):
+            text, fg, bg = "空位", theme.MUTED, theme.FIELD
+            if manual and has_choice:
+                if error:
+                    text, fg, bg = "待确认", theme.ORANGE, theme.WARNING_BG
+                else:
+                    text, fg, bg = "已指定", theme.GREEN, theme.SUCCESS_BG
+            elif not manual:
+                text = "手选已保留" if has_choice else ("由轴决定" if axis_selected else "待识别")
+            status.configure(text=text, fg=fg, bg=bg)
+
         for child in frame.winfo_children():
             child.destroy()
-        try:
-            team = self._selected_team_ids()
-        except Exception:
-            team = None
         if not team:
-            text = ("在上方选择角色，每个头像位对应游戏中的数字键。"
-                    if self.mode_var.get() == "manual"
-                    else "进入战斗后读取头像栏识别队伍。")
-            label(frame, text,
-                  size=9, fg=theme.MUTED, bg=theme.PANEL).pack(anchor="w")
+            text = ("确认手选阵容后显示角色资料。"
+                    if manual else "切换到手动指定阵容可查看角色资料。")
+            hint_label = label(frame, text, size=9, fg=theme.MUTED, bg=theme.PANEL, wraplength=355)
+            hint_label.pack(fill="x")
+            _wrap_to_width(hint_label, padding=4)
             return
         slots = self._selected_team_slots() or range(len(team))
         for slot, char_id in zip(slots, team):
             char = self.roster.get(char_id)
             if char is None:
                 continue
-            row = tk.Frame(frame, bg=theme.PANEL_2, padx=10, pady=8)
+            row = tk.Frame(frame, bg=theme.PANEL_2, padx=9, pady=5)
             row.pack(fill="x", pady=(0, 6))
-            label(row, f"头像位 {slot + 1}", size=8, fg=theme.MUTED,
-                  bg=theme.PANEL_2, width=8).pack(side="left")
-            label(row, char.display, size=10, weight="bold",
-                  bg=theme.PANEL_2, width=14).pack(side="left")
-            label(row, f"{char.element} · {char.role}", size=8, fg=theme.CYAN,
-                  bg=theme.PANEL_2).pack(side="left")
-            label(row, f"场地 {char.field_time:.1f}s · {len(char.rotation)} 步 · "
-                       f"可信度 {char.confidence}", size=8, fg=theme.MUTED,
-                  bg=theme.PANEL_2).pack(side="left", padx=(12, 0))
+            Pill(row, f"头像位 {slot + 1}").pack(side="left", anchor="n", padx=(0, 9))
+            details = tk.Frame(row, bg=theme.PANEL_2)
+            details.pack(side="left", fill="x", expand=True)
+            name = label(details, f"{char.display}  ·  {char.element} / {char.role}",
+                         size=9, weight="bold", bg=theme.PANEL_2, wraplength=290)
+            name.pack(fill="x")
+            _wrap_to_width(name, padding=4)
+            stats = label(details, f"站场 {char.field_time:.1f}s · {len(char.rotation)} 步 · "
+                                   f"可信度 {char.confidence}", size=8, fg=theme.MUTED,
+                          bg=theme.PANEL_2, wraplength=290)
+            stats.pack(fill="x")
+            _wrap_to_width(stats, padding=4)
 
     def _refresh_axis_page(self, plan=None) -> None:
         tree = getattr(self, "axis_tree", None)
