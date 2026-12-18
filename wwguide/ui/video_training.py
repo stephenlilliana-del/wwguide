@@ -190,3 +190,140 @@ def describe_video_smoke(report: dict) -> VideoJobView:
         f"合成样例完成 · {scope}",
         f"{summary}\n{boundary}\n有真实授权素材后：选择本机清单，建立视觉索引。",
     )
+
+
+def wrap_label(parent, text="", **kwargs):
+    """Keep long status and path text inside its allocated training column."""
+    from wwguide.ui.widgets import label
+
+    widget = label(parent, text, wraplength=240, **kwargs)
+
+    def fit(event):
+        width = max(1, event.width - 2 * int(widget.cget("padx")) - 2)
+        if int(widget.cget("wraplength")) != width:
+            widget.configure(wraplength=width)
+
+    widget.bind("<Configure>", fit, add="+")
+    return widget
+
+
+def build_hud_review(dialog, report_path, segments, frames, close) -> None:
+    """Present the saved review rows and keep their full references selectable."""
+    import tkinter as tk
+    from tkinter import ttk
+
+    from wwguide.ui import theme
+    from wwguide.ui.art import Glyph
+    from wwguide.ui.widgets import Card, button, label
+
+    outer = tk.Frame(dialog, bg=theme.BG, padx=12, pady=10)
+    outer.pack(fill="both", expand=True)
+    outer.columnconfigure(0, weight=1)
+    outer.rowconfigure(1, weight=1)
+
+    header = Card(outer, padding=9, bg=theme.PANEL_2, border=theme.BORDER_LIGHT)
+    header.grid(row=0, column=0, sticky="ew", pady=(0, 8))
+    Glyph(header.body, "training", bg=header.bg, fg=theme.CYAN, size=24).pack(
+        side="left", anchor="n", padx=(1, 10))
+    heading = tk.Frame(header.body, bg=header.bg)
+    heading.pack(side="left", fill="x", expand=True)
+    label(heading, "HUD 预测复核", size=13, weight="bold", bg=header.bg).pack(anchor="w")
+    wrap_label(
+        heading,
+        "按无标签状态预测误差排序，用于定位阶段转换、菜单遮挡或识别异常。"
+        "连续段合并相邻高误差帧，时间来自原视频。",
+        size=8, fg=theme.FG_SOFT, bg=header.bg).pack(fill="x", pady=(2, 0))
+    label(heading, "复核结果不是动作或奖励标签。",
+          size=8, fg=theme.ORANGE, bg=header.bg).pack(anchor="w", pady=(2, 0))
+
+    style = ttk.Style(dialog)
+    style.configure("Review.TNotebook", background=theme.BG, bordercolor=theme.BORDER)
+    style.configure(
+        "Review.TNotebook.Tab", background=theme.PANEL_2, foreground=theme.FG_SOFT,
+        padding=(11, 5), font=theme.font(9))
+    style.map("Review.TNotebook.Tab",
+              background=[("selected", theme.ACCENT_DARK), ("active", theme.PANEL_3)],
+              foreground=[("selected", theme.ACCENT)])
+    notebook = ttk.Notebook(outer, style="Review.TNotebook")
+    notebook.grid(row=1, column=0, sticky="nsew")
+    notebook.enable_traversal()
+
+    footer = Card(outer, padding=9)
+    footer.grid(row=2, column=0, sticky="ew", pady=(8, 0))
+    footer.body.columnconfigure(1, weight=1)
+    reference = tk.StringVar(dialog)
+    for row, title, variable in (
+        (0, "帧引用", reference),
+        (1, "复核报告", tk.StringVar(dialog, value=str(report_path))),
+    ):
+        label(footer.body, title, size=8, fg=theme.MUTED, bg=footer.bg).grid(
+            row=row, column=0, sticky="w", padx=(0, 8), pady=2)
+        entry = tk.Entry(
+            footer.body, textvariable=variable, width=1, state="readonly",
+            readonlybackground=theme.FIELD, fg=theme.FG, font=theme.font(8),
+            relief="flat", highlightthickness=1, highlightbackground=theme.BORDER,
+            highlightcolor=theme.FOCUS_RING, takefocus=True)
+        entry.grid(row=row, column=1, sticky="ew", ipady=2, pady=2)
+    button(footer.body, "关闭", close, kind="primary", padx=14, pady=5).grid(
+        row=0, column=2, rowspan=2, padx=(10, 0))
+
+    tables = {}
+
+    def show_reference(_event=None):
+        tree = tables.get(notebook.select())
+        selected = tree.selection() if tree is not None else ()
+        reference.set(tree.set(selected[0], "ref") if selected else "—")
+
+    def add_table(title, columns, headings, widths, values, empty_text):
+        tab = tk.Frame(notebook, bg=theme.PANEL, padx=6, pady=5)
+        notebook.add(tab, text=f"{title}（{len(values)}）")
+        tab.columnconfigure(0, weight=1)
+        tab.rowconfigure(1, weight=1)
+        if not values:
+            label(tab, empty_text, size=9, fg=theme.MUTED, bg=theme.PANEL).grid(
+                row=0, column=0, sticky="w", pady=(0, 4))
+        tree = ttk.Treeview(
+            tab, columns=columns, show="headings", height=6,
+            style="Workbench.Treeview", selectmode="browse")
+        for name, heading, width in zip(columns, headings, widths):
+            tree.heading(name, text=heading)
+            tree.column(name, width=width, minwidth=width, stretch=False, anchor="w")
+
+        def fit_columns(event):
+            # Keep short time and error fields readable; give long identifiers
+            # and references the remaining space.
+            extra = max(0, event.width - sum(widths) - 4)
+            clip_extra = extra // 3
+            tree.column("clip", width=widths[0] + clip_extra)
+            tree.column("ref", width=widths[-1] + extra - clip_extra)
+
+        vertical = ttk.Scrollbar(
+            tab, orient="vertical", command=tree.yview,
+            style="Workbench.Vertical.TScrollbar", takefocus=False)
+        horizontal = ttk.Scrollbar(tab, orient="horizontal", command=tree.xview,
+                                   style="Workbench.Vertical.TScrollbar", takefocus=False)
+        tree.configure(yscrollcommand=vertical.set, xscrollcommand=horizontal.set)
+        tree.grid(row=1, column=0, sticky="nsew")
+        vertical.grid(row=1, column=1, sticky="ns")
+        horizontal.grid(row=2, column=0, sticky="ew")
+        tree.bind("<Configure>", fit_columns, add="+")
+        tree.bind("<<TreeviewSelect>>", show_reference, add="+")
+        tables[str(tab)] = tree
+        for row in values:
+            tree.insert("", "end", values=row)
+        if values:
+            first = tree.get_children()[0]
+            tree.focus(first)
+            tree.selection_set(first)
+
+    add_table(
+        "连续段", ("clip", "start", "end", "frames", "mse", "ref"),
+        ("片段", "起始秒", "结束秒", "帧数", "峰值 MSE", "起始帧引用"),
+        (106, 72, 72, 54, 90, 164), segments, "本报告没有需要复核的连续段。")
+    add_table(
+        "单帧", ("clip", "time", "index", "mse", "ref"),
+        ("片段", "秒", "全局帧索引", "预测 MSE", "帧引用"),
+        (106, 75, 100, 90, 164), frames, "本报告没有需要复核的单帧。")
+    notebook.bind("<<NotebookTabChanged>>", show_reference, add="+")
+    show_reference()
+    notebook.focus_set()
