@@ -1105,7 +1105,7 @@ class MainWindow:
 
         demo_status = tk.Frame(capture.body, bg=theme.FIELD, padx=8, pady=5)
         demo_status.pack(fill="x", pady=(3, 7))
-        wrap_label(demo_status, size=9, weight="bold", fg=theme.GREEN, bg=theme.FIELD,
+        wrap_label(demo_status, size=9, weight="bold", fg=theme.CYAN, bg=theme.FIELD,
                    textvariable=self.demo_session_var).pack(fill="x")
         wrap_label(demo_status, size=8, fg=theme.MUTED, bg=theme.FIELD,
                    textvariable=self.demo_session_detail_var).pack(fill="x")
@@ -1118,6 +1118,8 @@ class MainWindow:
             demo_actions, "复制本次脱敏诊断", self._copy_demo_diagnostics,
             kind="ghost", padx=9, pady=4)
         self.demo_copy_button.pack(side="left", padx=(6, 0))
+        label(demo_actions, "Esc 停止录制", size=8, fg=theme.MUTED,
+              bg=theme.PANEL).pack(side="left", padx=(8, 0))
         self._refresh_demo_preparation()
 
         model = Card(body, title="实时策略", padding=12, accent=theme.GREEN)
@@ -1161,7 +1163,7 @@ class MainWindow:
         wrap_label(
             model.body, "低于该值只等待不按键。0.65 为保守起点，改动用于下次会话。",
             size=8, fg=theme.MUTED, bg=theme.PANEL).pack(fill="x", pady=(2, 0))
-        wrap_label(model.body, size=8, weight="bold", fg=theme.CYAN, bg=theme.PANEL,
+        wrap_label(model.body, size=8, weight="bold", fg=theme.FG_SOFT, bg=theme.PANEL,
                    textvariable=self.live_eval_var).pack(fill="x", pady=(5, 0))
         eval_detail = wrap_label(model.body, size=8, fg=theme.MUTED, bg=theme.PANEL,
                                  textvariable=self.live_eval_detail_var)
@@ -1177,7 +1179,7 @@ class MainWindow:
 
         self._build_video_training_controls(body)
 
-        stats = Card(body, title="录制概览", padding=12, accent=theme.CYAN)
+        stats = Card(body, padding=12)
         stats.grid(row=3, column=0, columnspan=2, sticky="ew", pady=(0, 9))
         stats.body.columnconfigure((0, 2), weight=1, uniform="recordings")
         overview = tk.Frame(stats.body, bg=theme.PANEL)
@@ -1191,9 +1193,10 @@ class MainWindow:
         self.data_refresh_button = button(
             overview_actions, "刷新概览", self._refresh_data_page, kind="ghost", padx=9, pady=4)
         self.data_refresh_button.pack(side="right")
-        wrap_label(overview_actions, weight="bold", bg=theme.PANEL,
-                   textvariable=self.data_summary_var).pack(
-            side="left", fill="x", expand=True, padx=(0, 5))
+        label(overview_actions, "录制概览", size=11, weight="bold", bg=theme.PANEL).pack(
+            side="left")
+        wrap_label(overview, weight="bold", bg=theme.PANEL,
+                   textvariable=self.data_summary_var).pack(fill="x")
         wrap_label(overview, size=8, fg=theme.FG_SOFT, bg=theme.PANEL,
                    textvariable=self.training_quality_var).pack(fill="x")
         self.data_preview = wrap_label(
@@ -1219,7 +1222,7 @@ class MainWindow:
         label(help_card.body, "离线训练流程", weight="bold", bg=theme.PANEL).pack(anchor="w")
         wrap_label(
             help_card.body,
-            "等浮层显示录制就绪再操作；每次新建文件，Esc 停止。用 live-train 按整段录制留出验证，"
+            "等浮层显示录制就绪再操作；每次新建文件。用 live-train 按整段录制留出验证，"
             "导出便携 .npz。选择模型后评估准确率、macro-F1、置信度和 ECE，再到训练场或"
             "低风险战斗验证。",
             size=8, fg=theme.MUTED, bg=theme.PANEL).pack(fill="x", pady=(2, 0))
@@ -1239,8 +1242,9 @@ class MainWindow:
             kind="secondary", padx=9, pady=4)
         self.video_smoke_button.pack(side="right")
         wrap_label(
-            head, "无素材可试合成样例", size=8, fg=theme.MUTED, bg=video.bg, anchor="e",
-        ).pack(side="right", fill="x", expand=True, padx=8)
+            head, "仅限本机授权素材 · 不下载或上传录像，不生成按键标签",
+            size=8, fg=theme.FG_SOFT, bg=video.bg,
+        ).pack(side="left", fill="x", expand=True, padx=10)
 
         self.video_actions = tk.Frame(video.body, bg=video.bg)
         self.video_actions.pack(fill="x")
@@ -1275,12 +1279,10 @@ class MainWindow:
         self._video_actions_columns = 0
         self._resize_video_actions(820)
 
-        wrap_label(video.body, size=9, weight="bold", fg=theme.GREEN, bg=video.bg,
+        wrap_label(video.body, size=9, weight="bold", bg=video.bg,
                    textvariable=self.video_status_var).pack(fill="x", pady=(2, 0))
         wrap_label(video.body, size=8, fg=theme.FG_SOFT, bg=video.bg,
                    textvariable=self.video_detail_var).pack(fill="x", pady=(1, 0))
-        wrap_label(video.body, "仅处理本机授权素材，不下载或上传录像，不生成按键标签。",
-                   size=8, fg=theme.MUTED, bg=video.bg).pack(fill="x", pady=(3, 0))
 
     def _resize_video_actions(self, width: int) -> None:
         workflows = getattr(self, "_video_workflows", ())
@@ -3234,8 +3236,9 @@ class MainWindow:
 
         def review_rows(key):
             values = payload.get(key)
-            return [row for row in values[:20] if isinstance(row, dict)] if isinstance(
-                values, list) else []
+            if not isinstance(values, list):
+                return []
+            return [row for row in values[:20] if isinstance(row, dict)]
 
         def number(value, digits, suffix=""):
             return f"{value:.{digits}f}{suffix}" if isinstance(value, (int, float)) else "—"

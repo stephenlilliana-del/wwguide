@@ -210,7 +210,7 @@ def wrap_label(parent, text="", **kwargs):
 def build_hud_review(dialog, report_path, segments, frames, close) -> None:
     """Present the saved review rows and keep their full references selectable."""
     import tkinter as tk
-    from tkinter import ttk
+    from tkinter import font, ttk
 
     from wwguide.ui import theme
     from wwguide.ui.art import Glyph
@@ -244,6 +244,9 @@ def build_hud_review(dialog, report_path, segments, frames, close) -> None:
     style.map("Review.TNotebook.Tab",
               background=[("selected", theme.ACCENT_DARK), ("active", theme.PANEL_3)],
               foreground=[("selected", theme.ACCENT)])
+    style.configure(
+        "Review.Horizontal.TScrollbar", background=theme.BORDER_LIGHT, troughcolor=theme.BG,
+        bordercolor=theme.BG, arrowcolor=theme.MUTED, relief="flat")
     notebook = ttk.Notebook(outer, style="Review.TNotebook")
     notebook.grid(row=1, column=0, sticky="nsew")
     notebook.enable_traversal()
@@ -252,22 +255,25 @@ def build_hud_review(dialog, report_path, segments, frames, close) -> None:
     footer.grid(row=2, column=0, sticky="ew", pady=(8, 0))
     footer.body.columnconfigure(1, weight=1)
     reference = tk.StringVar(dialog)
-    for row, title, variable in (
-        (0, "帧引用", reference),
-        (1, "复核报告", tk.StringVar(dialog, value=str(report_path))),
-    ):
+    for row, title in enumerate(("帧引用", "复核报告")):
         label(footer.body, title, size=8, fg=theme.MUTED, bg=footer.bg).grid(
             row=row, column=0, sticky="w", padx=(0, 8), pady=2)
         entry = tk.Entry(
-            footer.body, textvariable=variable, width=1, state="readonly",
+            footer.body, width=1,
             readonlybackground=theme.FIELD, fg=theme.FG, font=theme.font(8),
             relief="flat", highlightthickness=1, highlightbackground=theme.BORDER,
             highlightcolor=theme.FOCUS_RING, takefocus=True)
+        if row == 0:
+            entry.configure(textvariable=reference)
+        else:
+            entry.insert(0, str(report_path))
+        entry.configure(state="readonly")
         entry.grid(row=row, column=1, sticky="ew", ipady=2, pady=2)
     button(footer.body, "关闭", close, kind="primary", padx=14, pady=5).grid(
         row=0, column=2, rowspan=2, padx=(10, 0))
 
     tables = {}
+    heading_font = font.Font(dialog, font=theme.font(9, "bold"))
 
     def show_reference(_event=None):
         tree = tables.get(notebook.select())
@@ -285,6 +291,8 @@ def build_hud_review(dialog, report_path, segments, frames, close) -> None:
         tree = ttk.Treeview(
             tab, columns=columns, show="headings", height=6,
             style="Workbench.Treeview", selectmode="browse")
+        widths = tuple(max(width, heading_font.measure(heading) + 20)
+                       for heading, width in zip(headings, widths))
         for name, heading, width in zip(columns, headings, widths):
             tree.heading(name, text=heading)
             tree.column(name, width=width, minwidth=width, stretch=False, anchor="w")
@@ -301,7 +309,7 @@ def build_hud_review(dialog, report_path, segments, frames, close) -> None:
             tab, orient="vertical", command=tree.yview,
             style="Workbench.Vertical.TScrollbar", takefocus=False)
         horizontal = ttk.Scrollbar(tab, orient="horizontal", command=tree.xview,
-                                   style="Workbench.Vertical.TScrollbar", takefocus=False)
+                                   style="Review.Horizontal.TScrollbar", takefocus=False)
         tree.configure(yscrollcommand=vertical.set, xscrollcommand=horizontal.set)
         tree.grid(row=1, column=0, sticky="nsew")
         vertical.grid(row=1, column=1, sticky="ns")
