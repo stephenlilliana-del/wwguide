@@ -112,7 +112,7 @@ def copy_data(dist: Path, *, include_local_assets: bool) -> None:
         if source.exists():
             copy(source, docs_out / name)
     for name in ROOT_DOCS:
-        src = ROOT / name
+        src = ROOT / ("PORTABLE.md" if name == "README.md" else name)
         if src.exists():
             copy(src, dist / name)
     icon_out = dist / "assets"
@@ -230,7 +230,7 @@ def git_source(root: Path, *, staging: Path | None = None) -> tuple[str | None, 
             # Local ignore rules must not hide files the build will read or distribute.
             inputs = (*ROOT_DOCS, *(f"docs/{name}" for name in RELEASE_DOCS), BUILD_REQUIREMENTS,
                       "assets/wwguide.ico", "data/roster/SCHEMA.md", "data/templates/README.md", ":(glob)data/roster/*.json",
-                      ":(glob)wwguide/**/*.py")
+                      "PORTABLE.md", "wwguide/practice_card.html", ":(glob)wwguide/**/*.py")
             changes = subprocess.check_output(
                 [*git, "ls-files", "--others", "--ignored", "--exclude-standard", "--", *inputs, *excluded],
                 stderr=subprocess.DEVNULL, timeout=15)

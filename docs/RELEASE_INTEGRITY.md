@@ -12,7 +12,7 @@ if ($LASTEXITCODE -ne 0) { throw '找不到指定的 CPython 3.11.18 x64' }
 & $basePython -I -c 'import platform,sys,tkinter; print(sys.executable); print(platform.python_version(), platform.machine(), tkinter.Tcl().eval("info patchlevel"))'
 if ($LASTEXITCODE -ne 0) { throw '无法检查构建解释器及 Tcl/Tk' }
 
-$venv = 'build/release-v040/.venv'
+$venv = 'build/release-v050/.venv'
 if (Test-Path -LiteralPath $venv) { throw '请选择新的构建虚拟环境目录' }
 uv --no-config venv --no-project --no-python-downloads --python $basePython $venv
 if ($LASTEXITCODE -ne 0) { throw '无法创建构建虚拟环境' }
@@ -34,6 +34,20 @@ if ($LASTEXITCODE -ne 0) { throw '候选构建或验收失败' }
 PyInstaller 收集分发文件时会排除 `_tk_data/images/` 下路径和 SHA-256 均与已核实样本一致的 Tcl/Tk 8.6 展示 GIF。Tk 更新后，如果有新增或内容变化的 GIF，干净包检查仍会拒绝它们，需先核实来源和用途。
 
 验收版 `BUILD_INFO.json` 记录源 Git 提交、实际应用版本、Python、PyInstaller、锁定的全部依赖版本和分发文件的 SHA-256。清单键是使用 `/` 的相对路径，覆盖 EXE、`_internal`、文档、默认数据、图标和 CMD 文件。根目录 `BUILD_INFO.json` 与 `RELEASE_CHECK.json` 排除在清单之外。`RELEASE_CHECK.json` 保存构建记录原始文件的 SHA-256，供验收结论与候选对应。构建时应在本地保留解释器路径和使用的命令，供集成复现。每次构建生成自己的文件哈希清单，环境锁定用于复现构建过程和验收结果。
+
+## 创建本地发布文件
+
+便携包内的 README 取自 PORTABLE.md，保留开箱步骤和本地文档。新版运行验收还通过 Axis-Tool.cmd 导出带中文文件名的分解练习卡，并确认同名文件保持不变。
+
+完成前面的构建和验收后，可在同一干净提交上运行以下命令。将目标改为尚未使用的目录。
+
+```powershell
+& $buildPython -E -s -m tools.archive_release 'dist/candidate/鸣潮手搓练习辅助' 'dist/v0.5.0'
+```
+
+工具在本机生成 Windows x64 ZIP、精选源码 ZIP、整轮示例和四张分解练习卡、验收报告及 SHA256SUMS.txt。输出前检查包内文件、验收记录和提交，并重新读取两个 ZIP 的目录和 CRC。命令不会上传文件或创建远端版本。
+
+源码 ZIP 从提交读取白名单内的运行代码、构建工具、测试、角色表、文档、示例与界面资源。它不含 Git 历史、实机截图、头像模板、研究抓取物、个人录制或模型。运行全量真实帧检查需要保有原测试素材的完整 Git 检出。移出 Git 跟踪的旧文件仍可能出现在历史提交中。
 
 ## 复验候选
 

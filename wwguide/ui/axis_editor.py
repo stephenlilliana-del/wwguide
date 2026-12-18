@@ -220,10 +220,12 @@ def choose_axis_member(root, axes, roster, *, current=None, draft_paths=None) ->
     return result
 
 
-def open_axis_editor(workbench) -> None:
+def open_axis_editor(workbench, *, initial_draft=None) -> None:
     roster, root = workbench.roster, workbench.root
     existing = getattr(workbench, "axis", None)
-    if existing is None:
+    if initial_draft is not None:
+        draft = deepcopy(initial_draft)
+    elif existing is None:
         try:
             team = workbench.selected_team()
         except ValueError as exc:

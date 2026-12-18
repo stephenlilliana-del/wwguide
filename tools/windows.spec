@@ -7,7 +7,8 @@ from tools.release_gate import FORBIDDEN_MODULES, FROZEN_MODULES, UI_ART
 analysis = Analysis(
     [str(ROOT / "wwguide" / "__main__.py")],
     pathex=[str(ROOT)],
-    datas=[(str(ROOT / "assets" / name), "art") for name in UI_ART],
+    datas=[(str(ROOT / "assets" / name), "art") for name in UI_ART] + [
+        (str(ROOT / "wwguide" / "practice_card.html"), "wwguide")],
     hiddenimports=[*FROZEN_MODULES, *collect_submodules("mss")],
     excludes=sorted(FORBIDDEN_MODULES),
 )

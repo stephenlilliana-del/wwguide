@@ -58,6 +58,16 @@ class PlanStep:
         return self.label or (self.action.label if self.action else "")
 
 
+@dataclass(frozen=True)
+class OrderEstimate:
+    """A planner comparison, not a measured combat result."""
+
+    order: tuple[str, ...]
+    time: float
+    score: float
+    reasons: tuple[str, ...]
+
+
 @dataclass
 class TeamPlan:
     """一支队伍的完整轴。"""
@@ -73,6 +83,7 @@ class TeamPlan:
     slots: list[int] = field(default_factory=list)
     loop_count: int | None = None
     custom_axis: bool = False
+    estimates: tuple[OrderEstimate, ...] = ()
 
     def slot_of(self, char_id: str) -> int:
         """角色在 HUD 上的头像位（0 起），找不到返回 -1。"""

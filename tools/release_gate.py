@@ -13,7 +13,8 @@ import types
 
 
 LEGACY_RELEASE_DOCS = ("CUSTOM_AXIS.md", "RL.md", "VIDEO_TRAINING.md", "LIVE_CHECK.md")
-RELEASE_DOCS = (*LEGACY_RELEASE_DOCS, "RELEASE_INTEGRITY.md")
+RELEASE_DOCS = (*LEGACY_RELEASE_DOCS, "RELEASE_INTEGRITY.md", "PRACTICE.md", "MANUAL.md",
+                "PARTY_CHECK.md", "VIDEO_MANIFEST.md", "VIDEO_SMOKE.md", "LIVE_TRAINING_GATE.md")
 BUILD_SCHEMA = 2
 BUILD_INFO = "BUILD_INFO.json"
 RELEASE_REPORT = "RELEASE_CHECK.json"
@@ -27,6 +28,14 @@ ROOT_DOCS = ("README.md", "LICENSE", "THIRD_PARTY_NOTICES.md")
 CLEAN_DATA = {"data/roster", "data/templates", "data/user"}
 VERSION_PATTERN = r"[0-9]+(?:\.[0-9]+)+(?:[A-Za-z0-9.+!-]*)"
 FROZEN_MODULES = (
+    "wwguide.practice",
+    "wwguide.lessons",
+    "wwguide.team_library",
+    "wwguide.ui.team_picker",
+    "wwguide.practice_card",
+    "wwguide.ui.overview",
+    "wwguide.ui.practice_room",
+    "wwguide.ui.practice_stage",
     "wwguide.vision.portrait_refine",
     "wwguide.vision.party_check",
     "wwguide.rl.demo",

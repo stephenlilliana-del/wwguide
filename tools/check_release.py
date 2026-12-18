@@ -179,6 +179,40 @@ def _smoke_offline_tools(package: Path, *, audit: list[dict] | None = None) -> l
     return issues
 
 
+def _smoke_practice_card(package: Path, *, audit: list[dict] | None = None) -> list[str]:
+    """Exercise packaged data, roster lookup, HTML rendering and no-overwrite."""
+    issues = []
+    label = "分解练习卡导出"
+    launcher = "Axis-Tool.cmd"
+    args = ["card", "--lesson", "jinhsi", "--output", "离线 练习卡.html"]
+    with tempfile.TemporaryDirectory(prefix="wwguide-card-") as folder:
+        cwd = Path(folder)
+        target = cwd / args[-1]
+        original = None
+        for expected in (0, 2):
+            code, passed = None, False
+            try:
+                cmd = [str(_cmd()), "/d", "/c", "call", str(package / launcher), *args]
+                code = _probe(cmd, cwd, capture=True).returncode
+                content = target.read_text(encoding="utf-8")
+                if expected == 0:
+                    original = content
+                    data = json.loads(content.split('id="track">', 1)[1].split("</script>", 1)[0])
+                    passed = (code == 0 and [c["count"] for c in data["steps"]] == [4, 1]
+                              and data["team"] == ["今汐"] and "@@SCRIPT@@" not in content
+                              and "Content-Security-Policy" in content and data["lesson"]["reference"].endswith("/jinhsi"))
+                else:
+                    passed = code == expected and content == original and list(cwd.iterdir()) == [target]
+            except (OSError, ValueError, IndexError, KeyError, TypeError, subprocess.TimeoutExpired):
+                passed = False
+            _result(audit, label, [launcher, *args], expected=expected, code=code, passed=passed)
+            if not passed:
+                issues.append(f"{label}未通过，期望退出码 {expected}，实际 {code}。")
+                break
+            label = "保留同名练习卡"
+    return issues
+
+
 def _smoke_party_check(package: Path, *, audit: list[dict] | None = None) -> list[str]:
     """Exercise the packaged local-only entry using a generated PNG, never user files."""
     import struct
@@ -431,6 +465,8 @@ def smoke_package(package: Path, *, info: dict, audit: list[dict] | None = None)
     if not issues and (current or all((package / name).is_file() for name in ("Offline-Rehearsal.cmd", "Axis-Tool.cmd"))):
         try:
             issues.extend(_smoke_offline_tools(package, audit=audit))
+            if current and not issues:
+                issues.extend(_smoke_practice_card(package, audit=audit))
         except (OSError, ValueError) as exc:
             issues.append(f"离线诊断验收无法创建测试夹：{exc}")
     if not issues and (current or (package / "Party-Check.cmd").is_file()):

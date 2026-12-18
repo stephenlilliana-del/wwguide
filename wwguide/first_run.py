@@ -104,7 +104,7 @@ def inspect(root: Path, *, frozen: bool, check_window: bool = False) -> tuple[li
     if template_chars:
         lines.append(f"[正常] {len(template_chars)} 个角色有命名匹配的头像文件；未读取图片内容。")
     elif chars:
-        lines.append("[注意] 没有已匹配的头像模板，干净包首次使用时正常。可以在主界面手动选阵容。")
+        lines.append("[注意] 没有已匹配的头像模板，干净包首次使用时正常。可直接点「练习示例」，或手动选阵容。")
     if invalid_names:
         lines.append(f"[注意] {invalid_names} 个模板文件名没有对应角色；参见 data/templates/README.md。")
 

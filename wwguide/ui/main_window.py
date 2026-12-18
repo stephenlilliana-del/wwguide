@@ -24,10 +24,12 @@ from wwguide import __version__
 from wwguide.app import App, ROOT, parse_region
 from wwguide.hotkey import (key_from_vk, load_toggle_key, save_toggle_key)
 from wwguide.planner.planner import plan_team
+from wwguide.practice import CONDITIONS, KEY_NAMES
+from wwguide.team_library import CONFIDENCE as CONFIDENCE_LABELS, ELEMENTS as ELEMENT_LABELS, ROLES as ROLE_LABELS
 from wwguide.ui import theme
-from wwguide.ui.art import Glyph, Panorama, emblem
+from wwguide.ui.art import Glyph, emblem
 from wwguide.ui.overlay import ACCENT, BG, FG, MUTED, WARN
-from wwguide.ui.widgets import (Card, CommandPalette, MetricCard, NavItem,
+from wwguide.ui.widgets import (Card, CommandPalette, NavItem,
                                 Pill, ScrollFrame, SkeletonOverlay, Switch,
                                 Toast, Tooltip, button, cancel_animations,
                                 entry, label)
@@ -37,13 +39,8 @@ SETTINGS_PATH = ROOT / "data" / "settings.json"
 PANEL = theme.PANEL
 FIELD = theme.FIELD
 BORDER = theme.BORDER
-ACCENT_ACTIVE = theme.ACCENT_HOVER
 EMPTY_CHOICE = "（空）"
 UI_FONT = theme.UI_FONT
-ELEMENT_LABELS = {"spectro": "衍射", "electric": "导电", "fire": "热熔",
-                  "ice": "冷凝", "wind": "气动", "havoc": "湮灭"}
-ROLE_LABELS = {"main_dps": "主输出", "sub_dps": "副输出", "support": "辅助", "healer": "治疗"}
-CONFIDENCE_LABELS = {"high": "高", "medium": "中", "low": "低"}
 
 
 def _wrap_to_width(widget: tk.Label, padding: int = 4) -> None:
@@ -224,6 +221,12 @@ class MainWindow:
         self._status_animation_after_id = None
         self._status_animation_generation = 0
         self._palette = None
+        self._practice_room = None
+        self._team_picker = None
+        self._practice_example = None
+        self._practice_track = None
+        self._practice_error = ""
+        self._overview_plan = None
         self._toast = None
         self._hud_review_dialog = None
         self._axis_rows: list[dict] = []
@@ -341,7 +344,6 @@ class MainWindow:
         self._on_mode_change()
         if self.auto_var.get():
             self._on_auto_toggle()
-        self._refresh_overview()
         self._show_page("overview")
         self._bind_shortcuts()
         self.root.protocol("WM_DELETE_WINDOW", self.quit_app)
@@ -483,13 +485,13 @@ class MainWindow:
             self._bound_shortcuts.clear()
 
     def _shortcut_page(self, key: str):
-        if getattr(self, "_palette", None) is not None:
+        if self._palette or self._practice_room or self._team_picker or self._capturing:
             return "break"
         self._show_page(key)
         return "break"
 
     def _shortcut_palette(self, _event=None):
-        if getattr(self, "_palette", None) is None:
+        if not (self._palette or self._practice_room or self._team_picker or self._capturing):
             self._open_palette()
         return "break"
 
@@ -513,7 +515,11 @@ class MainWindow:
              "command": lambda: self._show_page("training")},
             {"label": "打开设置", "hint": "Ctrl+5", "keywords": "settings 热键 区域",
              "command": lambda: self._show_page("settings")},
-            {"label": "开始提示", "hint": "总览", "keywords": "start 练习 启动",
+            {"label": "打开离线练习室", "hint": "跟练 / 练习卡", "keywords": "practice 跟练 练习卡 演示 节奏",
+             "command": self._open_practice},
+            {"label": "搜索角色与收藏阵容", "hint": "阵容库", "keywords": "team 收藏 编队",
+             "command": self._open_picker},
+            {"label": self.start_button.cget("text"), "hint": "实战", "keywords": "start 实战 启动",
              "command": self.start_session},
             {"label": "导入自定义轴", "hint": "轴编排", "keywords": "import axis json txt csv",
              "command": self._import_axis},
@@ -598,7 +604,7 @@ class MainWindow:
         for nav_key, item in self._nav_items.items():
             item.set_active(nav_key == key)
         titles = {
-            "overview": ("总览", "练习准备"),
+            "overview": ("总览", "练习与实战提示"),
             "team": ("阵容", "按 HUD 头像位配置队伍，支持自动识别或手动指定。"),
             "axis": ("轴编排", "导入自己的轴，检查每一步的动作、时间窗和可信度。"),
             "training": ("训练数据", "录制真人操作、检查样本分布、训练并加载实时策略。"),
@@ -626,132 +632,74 @@ class MainWindow:
     # ---- 页面：总览 ----
 
     def _build_overview(self, page) -> None:
-        scroll = ScrollFrame(page)
-        scroll.pack(fill="both", expand=True)
-        self._page_scroll["overview"] = scroll
-        body = scroll.inner
-        body.columnconfigure(0, weight=3, uniform="columns")
-        body.columnconfigure(1, weight=2, uniform="columns")
+        from wwguide.ui.overview import build_overview
 
-        hero = Panorama(body, height=246)
-        hero.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 14))
-        ink = hero.INK
-        controls = tk.Frame(hero, bg=ink)
-        controls.columnconfigure(0, weight=1)
-        hero.create_window(26, 0, anchor="w", window=controls, tags="controls")
-        self.start_source_var = tk.StringVar(self.root)
-        self.start_source_detail_var = tk.StringVar(self.root)
-        label(controls, "P R A C T I C E    /    练习", size=8, weight="bold",
-              fg=theme.CYAN, bg=ink).grid(row=0, column=0, sticky="w")
-        self.start_source_label = label(
-            controls, "", name="start_source", textvariable=self.start_source_var,
-            size=15, weight="bold", fg=theme.ACCENT, bg=ink, wraplength=402)
-        self.start_source_label.grid(row=1, column=0, sticky="w", pady=(6, 4))
-        source_detail = label(controls, "", name="start_source_detail", textvariable=self.start_source_detail_var,
-                       size=9, fg=theme.FG_SOFT, bg=ink, wraplength=402)
-        source_detail.grid(row=2, column=0, sticky="w")
-        hero_buttons = tk.Frame(controls, bg=ink)
-        hero_buttons.grid(row=3, column=0, sticky="w", pady=(16, 9))
-        self.start_button = button(hero_buttons, "开始提示", self.start_session,
-                                   kind="primary", padx=24, pady=8, font_size=11)
-        self.start_button.pack(side="left", padx=(0, 10))
-        self.overview_team_button = button(
-            hero_buttons, "编辑阵容", lambda: self._show_page("team"),
-            kind="secondary", padx=14, pady=9)
-        self.overview_team_button.pack(side="left")
-        self.overview_template_label = label(
-            controls, textvariable=self.template_status_var, size=8,
-            fg=theme.MUTED, bg=ink, wraplength=402)
-        self.overview_template_label.grid(row=4, column=0, sticky="w")
+        build_overview(self, page)
 
-        def fit_controls(event):
-            if event.widget is hero:
-                width = max(330, min(520, int(event.width * .46) - 30))
-                for widget in (self.start_source_label, source_detail, self.overview_template_label):
-                    widget.configure(wraplength=width)
-                hero.coords("controls", 26, event.height // 2)
-            elif event.widget is controls:
-                hero.configure(height=max(246, event.height + 40))
+    def _open_lesson(self, lesson) -> None:
+        try:
+            track = lesson.track(self.roster)
+        except ValueError as exc:
+            self.set_message(str(exc), error=True)
+            return
+        self._open_practice(track)
 
-        hero.bind("<Configure>", fit_controls, add="+")
-        controls.bind("<Configure>", fit_controls)
-        metrics = tk.Frame(body, bg=theme.BG)
-        metrics.grid(row=1, column=0, columnspan=2, sticky="ew", pady=(0, 14))
-        for index in range(4):
-            metrics.columnconfigure(index, weight=1, uniform="stat")
-        self.team_metric = tk.StringVar(value="自动识别")
-        self.steps_metric = tk.StringVar(value="—")
-        self.duration_metric = tk.StringVar(value="—")
-        self.data_metric = tk.StringVar(value="—")
-        self._metric_cards = [
-            MetricCard(metrics, "当前阵容", self.team_metric, "按头像位从上到下",
-                       accent=theme.CYAN, icon="team"),
-            MetricCard(metrics, "循环步骤", self.steps_metric, "自动排轴或自定义轴",
-                       accent=theme.ACCENT, icon="axis"),
-            MetricCard(metrics, "预计时长", self.duration_metric, "一轮循环的估算",
-                       accent=theme.GREEN, icon="clock"),
-            MetricCard(metrics, "训练样本", self.data_metric, "真实示范与录制",
-                       accent=theme.PURPLE, icon="training"),
-        ]
-        for index, card in enumerate(self._metric_cards):
-            card.grid(row=0, column=index, sticky="nsew",
-                      padx=((0, 8) if index == 0 else
-                            (8, 0) if index == 3 else 4))
+    def _open_practice(self, track=None) -> None:
+        from wwguide.ui.overview import show_result
+        from wwguide.ui.practice_room import PracticeRoom
 
-        plan_card = Card(body, title="当前轴", subtitle="自动推荐 / 自定义导入",
-                         accent=theme.ACCENT)
-        plan_card.grid(row=2, column=0, sticky="nsew", padx=(0, 8), pady=(0, 14))
-        label(plan_card.body, "", size=12, weight="bold",
-              textvariable=self.plan_summary_var, bg=theme.PANEL).pack(anchor="w")
-        label(plan_card.body, "", size=9, fg=theme.MUTED,
-              textvariable=self.plan_detail_var, bg=theme.PANEL,
-              wraplength=400).pack(anchor="w", pady=(4, 10))
-        self.overview_axis_list = tk.Frame(plan_card.body, bg=theme.PANEL)
-        self.overview_axis_list.pack(fill="x")
-        self.overview_empty_hint = label(
-            plan_card.body,
-            "也可以从轴编排页导入已有方案。",
-            size=9, fg=theme.MUTED, bg=theme.PANEL, wraplength=390,
-        )
-        button(plan_card.body, "打开轴编排", lambda: self._show_page("axis"),
-               kind="ghost", padx=10, pady=4).pack(anchor="w", pady=(10, 0))
+        if self._practice_room is not None:
+            self._practice_room.lift()
+            return
+        if self.session is not None or self._capturing or self._team_picker:
+            return
+        self._cancel_auto_start()
+        self._auto_start = False
+        track = track or self._practice_track
+        if track is None:
+            self.set_message(self._practice_error, error=True)
+            return
 
-        data_card = Card(body, title="训练数据", subtitle="只读采集",
-                         accent=theme.PURPLE)
-        data_card.grid(row=2, column=1, sticky="nsew", pady=(0, 14))
-        label(data_card.body, "", size=11, weight="bold",
-              textvariable=self.data_summary_var, bg=theme.PANEL).pack(anchor="w")
-        label(data_card.body,
-              "采集只读取画面和你本人的按键，不会向游戏发送输入。"
-              "先录真人示范，再离线训练小型策略。",
-              size=9, fg=theme.MUTED, bg=theme.PANEL, wraplength=280).pack(
-            anchor="w", pady=(5, 12))
-        button(data_card.body, "打开训练数据", lambda: self._show_page("training"),
-               kind="cyan", padx=12, pady=5).pack(anchor="w")
-        self.data_empty_hint = label(
-            data_card.body,
-            "还没有录制样本。打开训练数据页，先录一小段真人示范。",
-            size=8, fg=theme.SUBTLE, bg=theme.PANEL, wraplength=280,
-        )
+        def closed():
+            self._practice_room = None
+            if not self._demo_quitting:
+                target = self.practice_button if self._current_page == "overview" else self.root
+                target.focus_set()
 
-        workflow = Card(body, title="推荐流程", subtitle="第一次使用按这个顺序")
-        workflow.grid(row=3, column=0, columnspan=2, sticky="ew")
-        steps = [
-            ("01", "确认阵容", "在「阵容」页选择自动识别或手动指定。"),
-            ("02", "检查轴", "在「轴编排」页看每一步和预计时长，必要时导入自己的轴。"),
-            ("03", "开始练习", "回到总览点开始提示；只在明确需要时才开启自动打出。"),
-            ("04", "积累数据", "训练数据页录制真人操作，检查分布后离线训练模型。"),
-        ]
-        for row, (number, title, detail) in enumerate(steps):
-            line = tk.Frame(workflow.body, bg=theme.PANEL)
-            line.pack(fill="x", pady=4)
-            label(line, number, size=10, weight="bold", fg=theme.ACCENT,
-                  bg=theme.PANEL).pack(side="left", padx=(0, 12))
-            label(line, title, size=9, weight="bold", bg=theme.PANEL).pack(side="left")
-            label(line, detail, size=9, fg=theme.MUTED, bg=theme.PANEL).pack(
-                side="left", padx=(12, 0))
+        self._practice_room = PracticeRoom(
+            self.root, track, on_close=closed,
+            on_finish=lambda p: show_result(self, p))
 
     # ---- 页面：阵容 ----
+
+    def _open_picker(self):
+        from wwguide.app import DATA
+        from wwguide.ui.team_picker import TeamPicker
+
+        if self._team_picker:
+            self._team_picker.lift()
+            return
+        if self.session is not None or self._capturing or self._practice_room:
+            return
+        self._cancel_auto_start()
+        self._auto_start = False
+        seats = tuple("" if var.get() in ("", EMPTY_CHOICE) else var.get().rsplit(" · ", 1)[-1]
+                      for var in self.team_vars)
+
+        def apply(seats):
+            for var, cid in zip(self.team_vars, seats):
+                var.set(choice_for(self.roster.get(cid)) if cid else EMPTY_CHOICE)
+            self.mode_var.set("manual")
+            self._on_mode_change()
+            if self.axis is not None or self.axis_file:
+                self.set_message("手选已保留。自定义轴仍优先使用，清除后才会使用手选阵容。")
+            else:
+                self._show_page("overview")
+                self.set_message("已按头像位更新手选阵容。")
+
+        self._team_picker = TeamPicker(
+            self.root, self.roster, seats, DATA / "user" / "teams.json",
+            on_apply=apply, on_close=lambda: setattr(self, "_team_picker", None))
 
     def _build_team_page(self, page) -> None:
         scroll = ScrollFrame(page)
@@ -784,6 +732,9 @@ class MainWindow:
               bg=theme.PANEL).pack(side="left")
         self.team_seat_count = Pill(legend, fg=theme.CYAN, bg=theme.INFO_BG)
         self.team_seat_count.pack(side="right")
+        self.team_library_button = button(legend, "搜索与收藏", self._open_picker,
+                                          kind="cyan", padx=9, pady=3, font_size=8)
+        self.team_library_button.pack(side="right", padx=6)
 
         self.combos = []
         self._team_seat_status = []
@@ -929,6 +880,11 @@ class MainWindow:
         Glyph(heading, "axis", size=24, bg=theme.PANEL, fg=theme.ACCENT).pack(
             side="left", anchor="n", padx=(1, 9), pady=3)
         self.axis_overview = tk.Frame(heading, bg=theme.PANEL)
+        self.axis_practice_button = button(heading, "离线跟练", self._open_practice,
+                                           kind="cyan", padx=12, pady=6)
+        self.axis_practice_button.pack(side="right", padx=(8, 0))
+        self.plan_draft_button = button(heading, "复制为草稿", self._edit_planned_axis,
+                                         kind="ghost", padx=10, pady=6)
         self.axis_overview.pack(side="left", fill="x", expand=True)
         self.axis_title = label(self.axis_overview, size=13, weight="bold", bg=theme.PANEL)
         self.axis_title.pack(fill="x")
@@ -1460,15 +1416,6 @@ class MainWindow:
 
     # ---- 页面数据刷新 ----
 
-    def _selected_team_ids(self) -> list[str] | None:
-        try:
-            team = self.selected_team()
-        except ValueError:
-            return None
-        if team is None:
-            return None
-        return team
-
     def _on_axis_select(self, _event=None) -> None:
         tree = getattr(self, "axis_tree", None)
         detail = getattr(self, "axis_detail", None)
@@ -1487,8 +1434,8 @@ class MainWindow:
                           (f"按键 {key} · 时长 {duration}", ""),
                           (f"条件 {condition} · 可信度 {confidence}", "")))
             if meta.get("kind") == "switch":
-                lines.append((f"切换：{meta.get('char_id') or '—'} → "
-                              f"{meta.get('to_char_id') or '—'}", ""))
+                lines.append((f"切换：{self.roster.display_name(meta.get('char_id') or '—')} → "
+                              f"{self.roster.display_name(meta.get('to_char_id') or '—')}", ""))
             elif meta.get("op"):
                 lines.append((f"动作：{meta['op']} · 延迟 {meta['delay']:g}s · "
                               f"重复 {meta['repeat']} 次", ""))
@@ -1504,11 +1451,27 @@ class MainWindow:
                     lines.extend((f"{caption}  {value:g}s", "") for caption, value in windows)
             if meta.get("note"):
                 lines.extend((("备注", "heading"), (meta["note"], "")))
+            char = self.roster.get(meta.get("to_char_id") or meta.get("char_id"))
+            if char:
+                lines.extend((("角色资料", "heading"),
+                              (f"{char.display} · 资料自评 {CONFIDENCE_LABELS[char.confidence]}", ""),
+                              ("资料链接供核对机制，步骤顺序和秒数需另行验证。", "warning")))
+                lines.extend((source, "") for source in char.sources)
         else:
             lines.append(("从时间线选择一步，查看动作、时间窗和备注。", ""))
             if axis is not None:
                 lines.extend((("轴阵容", "heading"),
                               (" / ".join(self.roster.display_name(cid) for cid in axis.team), "")))
+            elif getattr(self, "_overview_plan", None) and self._overview_plan.estimates:
+                ranked = self._overview_plan.estimates
+                lines.extend((("排轴依据", "heading"),
+                              ("模型估算仅比较同队顺序，不能当作实测伤害。", "warning")))
+                lines.extend((reason, "") for reason in ranked[0].reasons)
+                lines.append(("上场顺序比较", "heading"))
+                for i, item in enumerate(ranked, 1):
+                    order = " → ".join(self.roster.display_name(cid) for cid in item.order)
+                    lines.extend(((f"{i}. {order}", ""), (f"{item.score:.1f} 分 · 约 {item.time:.1f} 秒", "")))
+                lines.extend((note, "warning") for note in self._overview_plan.warnings)
         if axis is not None and axis.warnings:
             lines.append(("轴提示", "heading"))
             lines.extend((warning, "warning") for warning in axis.warnings[:3])
@@ -1554,65 +1517,42 @@ class MainWindow:
         self._refresh_start_source()
         if not hasattr(self, "team_metric"):
             return
-        try:
-            team = self._selected_team_ids()
-        except Exception:
-            team = None
-        if team is None:
-            self.team_metric.set("手选待确认" if self.mode_var.get() == "manual" else "自动识别")
-        else:
-            self.team_metric.set(" / ".join(self.roster.display_name(c) for c in team))
+        from wwguide.practice import Track
+        from wwguide.ui.overview import show_track
+
         plan = None
+        self._practice_error = ""
+        self._practice_track = None
         try:
-            if getattr(self, "axis", None) is not None:
-                from wwguide.custom_axis import axis_to_plan, validate_axis
-                plan = axis_to_plan(validate_axis(self.axis, self.roster), self.roster)
-            elif team:
-                plan = plan_team(team, self.roster, self._selected_team_slots())
-        except Exception:
-            plan = None
-        if plan is not None and getattr(plan, "steps", None):
-            self.steps_metric.set(str(len(plan.steps)))
-            self.duration_metric.set(f"{plan.cycle_time:.1f}s")
+            if self.axis is not None:
+                from wwguide.custom_axis import axis_to_plan
+                plan = axis_to_plan(self.axis, self.roster)
+            elif self.axis_file:
+                raise ValueError("指定轴未载入，请在「轴编排」重新导入或清除。")
+            else:
+                team = self.selected_team()
+                if team:
+                    plan = plan_team(team, self.roster, self._selected_team_slots())
+            if plan is not None:
+                self._practice_track = Track.from_plan(plan, self.roster)
+            else:
+                if self._practice_example is None:
+                    self._practice_example = Track.example(self.roster)
+                self._practice_track = self._practice_example
+        except (ValueError, KeyError) as exc:
+            self._practice_error = str(exc)
+        self._overview_plan = plan
+        show_track(self, self._practice_track, is_example=plan is None)
+        if plan is not None and plan.steps:
             self.plan_summary_var.set(
                 f"{' / '.join(self.roster.display_name(c) for c in plan.team)} · "
                 f"{len(plan.steps)} 步 · {plan.cycle_time:.1f}s")
-            warnings = "；".join(plan.warnings[:2]) if plan.warnings else "自动排轴完成，可开始练习。"
-            self.plan_detail_var.set(warnings)
-            self._render_overview_steps(plan)
+            self.plan_detail_var.set("、".join(plan.warnings[:2]) if plan.warnings else "当前轴已就绪。")
         else:
-            self.steps_metric.set("—")
-            self.duration_metric.set("—")
             self.plan_summary_var.set("尚未生成排轴")
-            self.plan_detail_var.set("选择阵容后，工作台会自动推荐一条可练习的循环轴。")
-            self._render_overview_steps(None)
-        empty_hint = getattr(self, "overview_empty_hint", None)
-        if empty_hint is not None:
-            if plan is not None and getattr(plan, "steps", None):
-                empty_hint.pack_forget()
-            elif not empty_hint.winfo_manager():
-                empty_hint.pack(anchor="w", pady=(8, 0))
+            self.plan_detail_var.set(self._practice_error or "手动选好阵容或导入轴后，可以直接练自己的队伍。")
         self._refresh_axis_page(plan)
         self._refresh_team_info()
-
-    def _render_overview_steps(self, plan) -> None:
-        frame = getattr(self, "overview_axis_list", None)
-        if frame is None:
-            return
-        for child in frame.winfo_children():
-            child.destroy()
-        if plan is None or not getattr(plan, "steps", None):
-            return
-        for index, step in enumerate(plan.steps[:5], 1):
-            line = tk.Frame(frame, bg=theme.PANEL)
-            line.pack(fill="x", pady=2)
-            label(line, f"{index:02d}", size=9, weight="bold", fg=theme.ACCENT,
-                  bg=theme.PANEL, width=3).pack(side="left")
-            label(line, step.display, size=9, fg=theme.FG_SOFT,
-                  bg=theme.PANEL).pack(side="left")
-        if len(plan.steps) > 5:
-            label(frame, f"还有 {len(plan.steps) - 5} 步，打开轴编排查看完整时间线。",
-                  size=8, fg=theme.MUTED, bg=theme.PANEL).pack(anchor="w", pady=(3, 0))
 
     def _refresh_team_info(self) -> None:
         frame = getattr(self, "team_info", None)
@@ -1678,7 +1618,7 @@ class MainWindow:
                          size=9, weight="bold", bg=theme.PANEL_2, wraplength=290)
             name.pack(fill="x")
             _wrap_to_width(name)
-            stats = label(details, f"站场 {char.field_time:.1f} 秒 · {len(char.rotation)} 步 · "
+            stats = label(details, f"预计站场 {char.field_time:.1f} 秒 · {len(char.rotation)} 步 · "
                                    f"可信度 {confidence}", size=8, fg=theme.MUTED,
                           bg=theme.PANEL_2, wraplength=290)
             stats.pack(fill="x")
@@ -1693,6 +1633,11 @@ class MainWindow:
         self._axis_rows = []
         self._axis_meta = {}
         overview = getattr(self, "axis_title", None)
+        if hasattr(self, "plan_draft_button"):
+            if self.axis is None and plan is not None and plan.steps:
+                self.plan_draft_button.pack(side="right", padx=(8, 0), before=self.axis_overview)
+            else:
+                self.plan_draft_button.pack_forget()
         if getattr(self, "axis", None) is not None:
             axis = self.axis
             self.axis_summary_var.set(
@@ -1707,11 +1652,16 @@ class MainWindow:
                 self.axis_usage_note.pack(fill="x", pady=(8, 0))
             for index, step in enumerate(axis.steps, 1):
                 char = self.roster.get(step.char_id)
+                key = str(step.slot + 1) if step.op == "switch" else KEY_NAMES.get(step.key, "—")
+                if step.op in ("intro", "wait"):
+                    key = "—"
+                elif (step.hold or step.op == "heavy") and key != "—":
+                    key = "长按" + key
                 self._axis_rows.append({
                     "values": (
                         f"{index:02d}", char.display if char else step.char_id,
-                        step.label or step.op, step.key, f"{step.duration:g}s",
-                        step.condition or "—", step.confidence),
+                        step.label or step.op, key, f"{step.duration:g}s",
+                        CONDITIONS.get(step.condition, "—"), CONFIDENCE_LABELS.get(step.confidence, step.confidence)),
                     "sort": {
                         "step": index, "char": char.display if char else step.char_id,
                         "action": step.label or step.op, "key": step.key,
@@ -1745,6 +1695,12 @@ class MainWindow:
                                  getattr(step.kind, "value", "") == "switch")
                     key = step.switch_key if is_switch else (
                         step.action.key if step.action else "—")
+                    display_key = "长按左键" if key == "lmb_hold" else KEY_NAMES.get(key, "—")
+                    if step.action and step.action.op == "heavy" and key == "lmb":
+                        display_key = "长按左键"
+                    count = step.action.count if step.action is not None else 1
+                    if count > 1 and display_key != "—":
+                        display_key += f" ×{count}"
                     action = step.display
                     timeline = getattr(step, "timeline", None)
                     confidence = (
@@ -1756,8 +1712,8 @@ class MainWindow:
                         "values": (
                             f"{index:02d}",
                             char.display if char else (step.char_id or "—"),
-                            action, key or "—", f"{step.duration:g}s",
-                            condition, confidence),
+                            action, display_key, f"{step.duration:g}s",
+                            CONDITIONS.get(condition, condition), CONFIDENCE_LABELS.get(confidence, confidence)),
                         "sort": {
                             "step": index,
                             "char": char.display if char else (step.char_id or ""),
@@ -1774,7 +1730,7 @@ class MainWindow:
                             "key": key, "duration": step.duration,
                             "op": (step.action.op if step.action is not None
                                    else getattr(step.kind, "value", "")),
-                            "delay": 0.0, "repeat": 1,
+                            "delay": 0.0, "repeat": count, "condition": condition,
                             "note": step.note, "confidence": confidence, "timeline": timeline,
                         },
                     })
@@ -1799,7 +1755,8 @@ class MainWindow:
             rows = [
                 row for row in rows
                 if needle in " ".join(str(v) for v in row["values"]).lower()
-                or needle in str(row["meta"].get("note", "")).lower()
+                or needle in " ".join(str(row["meta"].get(k, "")) for k in (
+                    "note", "key", "op", "condition", "char_id", "to_char_id", "confidence")).lower()
             ]
         column = getattr(self, "_axis_sort_column", "step")
         reverse = bool(getattr(self, "_axis_sort_reverse", False))
@@ -2042,10 +1999,9 @@ class MainWindow:
             if not self.key_row.winfo_manager():
                 self.key_row.pack(fill="x", pady=(12, 0))
             self.risk_frame.pack_forget()
-            self.start_button.configure(text="开始提示", bg=theme.ACCENT,
-                                        activebackground=ACCENT_ACTIVE,
-                                        fg=theme.ACCENT_TEXT,
-                                        activeforeground=theme.ACCENT_TEXT)
+            self.start_button.configure(text="开始提示", bg=theme.INFO_BG,
+                                        activebackground="#214955",
+                                        fg=theme.CYAN, activeforeground=theme.FG)
             self.top_status.configure(text="提示模式", fg=theme.GREEN,
                                       bg=theme.SUCCESS_BG)
         self._refresh_start_source()
@@ -2188,7 +2144,8 @@ class MainWindow:
         self.start_session(record_demo=True)
 
     def start_session(self, *, record_demo: bool = False) -> None:
-        if self.session is not None:
+        if (self.session is not None or getattr(self, "_practice_room", None) is not None
+                or getattr(self, "_team_picker", None) is not None):
             return
         if record_demo and (self.auto_var.get() or not self.demo_var.get()):
             self.set_message("请先关闭自动打出，并勾选准备真人操作示范。未开始录制。", error=True)
@@ -2563,6 +2520,24 @@ class MainWindow:
             f"已保存自定义轴：{axis.name}，{len(axis.steps)} 步。"
             + ("" if writable else f"新草稿：{path}"))
 
+    def _planned_draft(self):
+        from wwguide.custom_axis import axis_from_plan
+
+        plan = getattr(self, "_overview_plan", None)
+        if self.axis is not None or self.axis_file or plan is None or not plan.steps:
+            raise ValueError("请先手动选择阵容，或导入一条自定义轴。")
+        return axis_from_plan(plan, name="手选阵容练习轴")
+
+    def _edit_planned_axis(self):
+        from wwguide.ui.axis_editor import open_axis_editor
+
+        try:
+            draft = self._planned_draft()
+        except ValueError as exc:
+            self.set_message(str(exc), error=True)
+            return
+        open_axis_editor(self, initial_draft=draft)
+
     def _open_axis_editor(self) -> None:
         from wwguide.ui.axis_editor import open_axis_editor
 
@@ -2625,9 +2600,11 @@ class MainWindow:
 
         axis = getattr(self, "axis", None)
         if axis is None:
-            messagebox.showwarning("还没有自定义轴", "请先在轴编排页导入一条自定义轴。")
-            self.set_message("当前是自动排轴；请先导入一条自定义轴再导出。", error=True)
-            return
+            try:
+                axis = self._planned_draft()
+            except ValueError as exc:
+                self.set_message(str(exc), error=True)
+                return
         suffix = ".txt" if text_format else ".json"
         path = filedialog.asksaveasfilename(
             title="导出自定义轴",
@@ -3348,6 +3325,10 @@ class MainWindow:
 
     def quit_app(self) -> None:
         self._demo_quitting = True
+        if getattr(self, "_team_picker", None) is not None:
+            self._team_picker.close()
+        if getattr(self, "_practice_room", None) is not None:
+            self._practice_room.close()
         self._cancel_demo_poll()
         cancel_animations(self.root)
         self._video_job_generation += 1

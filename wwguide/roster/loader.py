@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import math
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -154,15 +155,20 @@ def estimate_concerto(steps: list[Step]) -> float:
 def _as_float(value: Any, where: str, field_name: str) -> float:
     """JSON 里的数字字段转 float；类型不对时报 RosterError（别让 ValueError 逃出去）。"""
     try:
-        return float(value)
-    except (TypeError, ValueError) as exc:
+        number = float(value)
+        if isinstance(value, bool) or not math.isfinite(number):
+            raise ValueError
+        return number
+    except (TypeError, ValueError, OverflowError) as exc:
         raise RosterError(f"{where}: {field_name} 不是数字（{value!r}）") from exc
 
 
 def _as_int(value: Any, where: str, field_name: str) -> int:
     try:
+        if isinstance(value, bool) or (isinstance(value, float) and not value.is_integer()):
+            raise ValueError
         return int(value)
-    except (TypeError, ValueError) as exc:
+    except (TypeError, ValueError, OverflowError) as exc:
         raise RosterError(f"{where}: {field_name} 不是整数（{value!r}）") from exc
 
 

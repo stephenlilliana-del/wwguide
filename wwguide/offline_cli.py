@@ -13,6 +13,8 @@ AXIS_HELP = """离线轴工具（不打开主程序或游戏）
                                                 比较两条轴；输入文件不改
   remap-batch FILE --replace "成员号:旧ID=新ID" [--output NEW.json] [--json]
                                                 预览角色校正，或明确另存新文件
+  card [--axis FILE | --team TEAM | --lesson ID] --output NEW.html
+                                                导出离线练习卡，省略来源则使用内置示例
 成员号从 1 开始，用 preflight 查看。校正不会覆盖已有文件。"""
 AXIS_COMMANDS = {"preflight", "compare", "remap-batch"}
 
@@ -21,6 +23,10 @@ def _axis_main(argv: list[str]) -> int:
     if not argv or argv[0] in {"--help", "-h"}:
         print(AXIS_HELP)
         return 0
+    if argv[0] == "card":
+        from wwguide.practice_card import main as export_card
+
+        return export_card(argv[1:])
     if argv[0] not in AXIS_COMMANDS:
         print(f"不支持的离线轴子命令：{argv[0]}。可运行 Axis-Tool.cmd --help。", file=sys.stderr)
         return 2

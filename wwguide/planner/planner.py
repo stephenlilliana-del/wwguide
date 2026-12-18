@@ -22,7 +22,7 @@ from dataclasses import dataclass
 
 from wwguide.engine.timeline import (ActionWindow, preserved_damage,
                                      resolve_action_window, timeline_for)
-from wwguide.planner.rotation import (ActionTimeline, PlanStep, StepKind,
+from wwguide.planner.rotation import (ActionTimeline, OrderEstimate, PlanStep, StepKind,
                                       TeamPlan, char_field_time)
 from wwguide.roster.loader import (CONCERTO_MAX, Character, Roster, Step,
                                    estimate_concerto)
@@ -658,7 +658,10 @@ def plan_team(team_ids: list[str], roster: Roster,
             f"{main.display} 标了 double_intro，但这支队伍排不出两次入场的顺序")
         return plan
 
-    best = max(candidates, key=lambda c: c.score)
+    ranked = sorted(candidates, key=lambda c: -c.score)
+    best = ranked[0]
+    best.plan.estimates = tuple(OrderEstimate(
+        c.order, c.plan.cycle_time, c.score, tuple(c.reasons)) for c in ranked)
     best.plan.score = best.score
     # 闭环本身就是一个完整循环，从头开始播（不跳过任何角色的段落）
     best.plan.loop_from = 0
@@ -682,7 +685,7 @@ def plan_team(team_ids: list[str], roster: Roster,
             f"{'、'.join(low)} 的数据可信度是 low（轴或数值多为估计），"
             "练之前先和攻略对一遍")
 
-    for cand in sorted(candidates, key=lambda c: -c.score)[1:3]:
+    for cand in ranked[1:3]:
         if cand.score > best.score - 12:
             order = "→".join(roster.display_name(cid) for cid in cand.order)
             best.plan.warnings.append(
@@ -694,6 +697,12 @@ def plan_team(team_ids: list[str], roster: Roster,
 def explain(plan: TeamPlan, roster: Roster) -> str:
     """把轴和理由写成人能读的文本。"""
     lines = [f"阵容：{' / '.join(roster.display_name(c) for c in plan.team)}"]
+    if plan.estimates:
+        lines.append("排轴估算（仅用于同队顺序比较，不代表实测伤害）")
+        for item in plan.estimates:
+            order = " → ".join(roster.display_name(cid) for cid in item.order)
+            lines.append(f"  {item.score:.1f} 分   {item.time:.1f}s   {order}")
+        lines.extend(f"  {reason}" for reason in plan.estimates[0].reasons)
     if plan.warnings:
         lines.append("")
         for warning in plan.warnings:

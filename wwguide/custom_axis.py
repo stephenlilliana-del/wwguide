@@ -13,8 +13,6 @@ import csv
 import hashlib
 import io
 import json
-import os
-import tempfile
 from dataclasses import dataclass, field, replace
 from enum import Enum
 from pathlib import Path
@@ -23,6 +21,7 @@ import shlex
 import sys
 from typing import TYPE_CHECKING, Any, Iterable
 
+from wwguide.file_io import publish_bytes
 from wwguide.planner.rotation import (ActionTimeline, PlanStep, StepKind,
                                       TeamPlan)
 from wwguide.roster.loader import KEYS, OPS, UNTIL, Roster, Step
@@ -874,28 +873,6 @@ def community_backup_to_axes(payload: dict[str, Any], *,
     return axes, warnings
 
 
-def _write_axis_bytes(path: Path, data: bytes, *, overwrite: bool = True) -> Path:
-    """Publish a complete UTF-8 file or leave the previous one untouched."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    temporary: Path | None = None
-    try:
-        with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
-            temporary = Path(stream.name)
-            stream.write(data)
-            stream.flush()
-            os.fsync(stream.fileno())
-        if overwrite:
-            os.replace(temporary, path)
-        elif os.name == "nt":
-            os.rename(temporary, path)
-        else:
-            os.link(temporary, path)
-    finally:
-        if temporary is not None:
-            temporary.unlink(missing_ok=True)
-    return path
-
-
 def save_axis_file(axis: CustomAxis, path: str | Path, *,
                    text_format: bool | None = None, overwrite: bool = True) -> Path:
     file_path = Path(path)
@@ -906,7 +883,7 @@ def save_axis_file(axis: CustomAxis, path: str | Path, *,
         data = axis_to_csv(axis).encode("utf-8-sig")
     else:
         data = (axis.to_text() if text_format else axis.to_json()).encode("utf-8")
-    return _write_axis_bytes(file_path, data, overwrite=overwrite)
+    return publish_bytes(file_path, data, overwrite=overwrite)
 
 
 def save_axis_snapshot(axis: CustomAxis, directory: Path) -> Path:
@@ -914,7 +891,7 @@ def save_axis_snapshot(axis: CustomAxis, directory: Path) -> Path:
     data = validate_playable_axis(axis).to_json().encode("utf-8")
     target = directory / (hashlib.sha256(data).hexdigest() + ".json")
     try:
-        return _write_axis_bytes(target, data, overwrite=False)
+        return publish_bytes(target, data, overwrite=False)
     except FileExistsError:
         if not target.is_symlink() and target.read_bytes() == data:
             return target
@@ -932,7 +909,7 @@ def save_community_axes(axes: list[CustomAxis], path: str | Path, *,
         "axes": [validate_axis(axis).to_dict() for axis in axes],
     }
     data = (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-    return _write_axis_bytes(Path(path), data, overwrite=overwrite)
+    return publish_bytes(Path(path), data, overwrite=overwrite)
 
 
 def _read_axes_payload(path: str | Path) -> tuple[str, Any]:
@@ -1582,12 +1559,21 @@ def axis_from_plan(plan: TeamPlan, *, name: str = "自动排轴") -> CustomAxis:
                 timeline = AxisTimeline(**{
                     name: getattr(item.timeline, name)
                     for name in (*TIMING_FIELDS, *TIMING_FLAGS, "confidence")})
+            # The roster duration describes a whole sequence. A custom axis
+            # duration describes one repetition. Do not silently lose taps.
+            repeat = action.count if action.key != "none" else 1
+            if not 1 <= repeat <= MAX_REPEAT:
+                raise AxisError(f"第 {index + 1} 步的连击次数超出自定义轴范围")
+            if repeat > 1:
+                # Whole-move hit/cancel windows cannot be assigned to each hit.
+                timeline = None
             steps.append(AxisStep(
                 id=f"s{len(steps) + 1}", char_id=char_id,
                 slot=slots.get(char_id, 0), op=action.op, key=action.key,
-                duration=item.duration if item.duration > 0 else action.duration,
+                duration=(item.duration if item.duration > 0 else action.duration) / repeat,
+                repeat=repeat,
                 label=action.label or item.label, condition=action.until,
-                note=action.note, confidence="medium", timeline=timeline,
+                note=action.note, confidence="low" if repeat > 1 else "medium", timeline=timeline,
                 hold=item.hold, cancel=item.cancel))
         elif item.kind is StepKind.WAIT:
             char_id = item.char_id or plan.team[0]
@@ -1602,7 +1588,9 @@ def axis_from_plan(plan: TeamPlan, *, name: str = "自动排轴") -> CustomAxis:
         name=name, team=list(plan.team), slots=list(plan.slots or []),
         steps=steps, loop_from=min(loop_from, max(0, len(steps) - 1)),
         loop_count=plan.loop_count,
-        source={"kind": "auto_plan"}))
+        source={"kind": "auto_plan"},
+        warnings=(["连击按总时长均分，未复制整段命中窗。请逐步校正，条件和输入仍需实机验证。"]
+                  if any(step.repeat > 1 for step in steps) else [])))
 
 
 def _summarize_preflight(axis: CustomAxis, member: int, roster: Roster) -> dict:

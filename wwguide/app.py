@@ -1837,7 +1837,10 @@ def ensure_streams() -> None:
 
 def main(argv: list[str] | None = None) -> int:
     ensure_streams()
-    parser = argparse.ArgumentParser(description="鸣潮手搓练习辅助")
+    parser = argparse.ArgumentParser(
+        description="鸣潮手搓练习辅助",
+        epilog="离线工具请使用 python -m wwguide --axis-tool --help。"
+               "导出示例可运行 python -m wwguide --axis-tool card --output demo.html。")
     parser.add_argument("--version", action="version",
                         version=f"wwguide {__version__}")
     parser.add_argument("--team",

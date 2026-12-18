@@ -11,6 +11,23 @@ dist/
 
 # 本机设置（自定义切换按键等）
 data/settings.json
+# Private practice data. A clone starts with no saved teams or recordings.
+data/user/*
+!data/user/sample-axis.txt
+data/rl/
+data/templates/*.png
+data/frames/*.png
+models/
+cache/
+*.npz
+*.pt
+*.pth
+*.jsonl
+.env
+.env.*
+!.env.example
+Thumbs.db
+Desktop.ini
 
 # 运行时产物（提权输入代理的截图、调试截图）
 tools/.runtime/

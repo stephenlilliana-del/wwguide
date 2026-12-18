@@ -144,6 +144,11 @@ class MetricCard(Card):
 
     def _on_value_changed(self, *_args) -> None:
         target = self.value_var.get()
+        # A text placeholder or a return to the starting value must cancel
+        # any in-flight interpolation before the early returns below.
+        if self._metric_after_id is not None:
+            self.after_cancel(self._metric_after_id)
+            self._metric_after_id = None
         if target == self._displayed:
             return
         start_match = re.match(r"^(-?\d+(?:\.\d+)?)(.*)$", self._displayed)
@@ -152,11 +157,6 @@ class MetricCard(Card):
             self._displayed = target
             self.display_var.set(target)
             return
-        if self._metric_after_id is not None:
-            try:
-                self.after_cancel(self._metric_after_id)
-            except tk.TclError:
-                pass
         start = float(start_match.group(1))
         end = float(end_match.group(1))
         suffix = end_match.group(2)
@@ -221,8 +221,10 @@ class ScrollFrame(tk.Frame):
         self.canvas.pack(side="left", fill="both", expand=True)
         self.scrollbar.pack(side="right", fill="y")
         self.inner = tk.Frame(self.canvas, bg=bg)
+        # Hidden pages have no viewport until first shown. Keep their width
+        # fixed so wrapping a label cannot resize the parent and wrap it again.
         self._window = self.canvas.create_window(
-            (0, 0), window=self.inner, anchor="nw"
+            (0, 0), window=self.inner, anchor="nw", width=900
         )
         self.inner.bind("<Configure>", self._on_inner_configure)
         self.canvas.bind("<Configure>", self._on_canvas_configure)
@@ -262,7 +264,9 @@ class ScrollFrame(tk.Frame):
     def _sync_width(self) -> None:
         self._layout_after_id = None
         try:
-            viewport = max(1, self.canvas.winfo_width())
+            viewport = self.canvas.winfo_width()
+            if viewport <= 1:
+                return
             # Keep page content pinned to the visible viewport.  A scrollable
             # page may grow vertically, but horizontal overflow is never a
             # usable layout in this workbench: controls on the right would be

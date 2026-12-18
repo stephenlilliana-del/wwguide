@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'sha256-YgkT/k1NId/iPQWgNWdpED21iX1wD3ODg4AJFaa1KIM='; style-src 'sha256-8XSiOyZTuUd3j4iODM+8hCsGPsvxq4dC1u8OsBtCPPE='">
+<title>WWGuide · 离线练习卡</title>
+<style>
+:root {
+  color-scheme: dark;
+  --ink:#08121b; --panel:#11202c; --line:#263b49; --gold:#f6d59e;
+  --sea:#79e1d7; --fg:#f4f7f5; --soft:#a4bbc7; --error:#ffb585;
+}
+* { box-sizing:border-box }
+body {
+  background:radial-gradient(ellipse at 20% 0,#12313c80,transparent 57%),var(--ink);
+  color:var(--fg); margin:0; min-height:100vh; font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif;
+  font-variant-numeric:tabular-nums;
+}
+button, select {
+  color:inherit; background:#1c3241; font:inherit; font-size:14px; cursor:pointer;
+  border:1px solid transparent; border-radius:9px; padding:9px 15px; touch-action:manipulation;
+}
+button:focus-visible,select:focus-visible { outline:2px solid var(--sea); outline-offset:3px }
+button:disabled { cursor:default; opacity:.52 }
+@media(hover:hover){button:enabled:hover{border-color:var(--sea);filter:brightness(1.12)}}
+h1,h2,p { margin:0 }
+h2 { font-size:16px }
+b,strong { font-weight:650 }
+.shell { max-width:1152px; padding:0 28px; margin:auto }
+header,footer,.row,.mark,.meter,.action,.head { display:flex; align-items:center; justify-content:space-between; gap:12px }
+header { padding:23px 0 18px; border-bottom:1px solid var(--line) }
+.mark { justify-content:flex-start; font-size:18px; font-weight:700; gap:10px }
+.mark svg { width:36px; height:36px }
+.mark span { color:var(--soft); padding-left:13px; font-size:14px; border-left:1px solid var(--line); font-weight:400 }
+.status { color:var(--sea); font-size:13px }
+.status::before { content:""; display:inline-block; width:7px; height:7px; margin-right:8px; border-radius:50%; background:currentColor }
+.head { gap:15px; padding:26px 0 20px; flex-wrap:wrap }
+h1 { font-size:clamp(23px,3vw,32px); letter-spacing:.03em; line-height:1.33; overflow-wrap:anywhere }
+#meta { color:var(--soft); margin-top:5px; font-size:14px }
+.controls { display:flex; gap:10px; align-items:center }
+.modes { background:#101f2b; padding:4px; border:1px solid var(--line); display:flex; border-radius:12px }
+.modes button { padding:7px 14px; background:transparent; color:var(--soft) }
+.modes [aria-pressed=true] { background:#294048; color:var(--sea); font-weight:600 }
+select { background:var(--panel); border-color:var(--line) }
+main { display:grid; grid-template-columns:minmax(0,1.82fr) minmax(300px,1fr); gap:18px }
+article,aside { border-radius:18px; background:var(--panel); border:1px solid var(--line); min-width:0; overflow:hidden }
+.meter { padding:14px 21px; color:var(--soft); font-size:14px }
+.meter b { color:var(--fg) }
+#stats { color:var(--gold) }
+.stage {
+  position:relative; display:flex; align-items:center; min-height:240px; gap:7%;
+  padding:24px 6% 30px; isolation:isolate; background:linear-gradient(117deg,#153744,#0a1d29 65%);
+  border-block:1px solid #294453;
+}
+.wave { width:100%; height:75px; position:absolute; bottom:0; left:0; z-index:-1; opacity:.5 }
+.dial { position:relative; width:32%; flex:none; aspect-ratio:1; display:grid; place-items:center; text-align:center }
+.dial svg { position:absolute; width:100%; inset:0; height:100%; z-index:-1 }
+#sweep { stroke:var(--gold); transform:rotate(-90deg); transform-origin:center }
+#key { color:var(--gold); font-size:clamp(28px,3.4vw,44px); line-height:1.22; font-weight:720 }
+#gesture { font-size:14px; color:#d0dadd; margin-top:4px }
+#actor { color:var(--sea); font-size:15px; font-weight:600 }
+#label { font-size:clamp(21px,2.3vw,29px); line-height:1.32; overflow-wrap:anywhere; margin:7px 0 }
+#time { color:var(--soft); font-size:14px; overflow-wrap:anywhere }
+#feedback { color:var(--gold); min-height:1.55em; font-size:14px; margin-top:13px; font-weight:600 }
+#feedback.error { color:var(--error) }
+#upcoming { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; padding:16px 20px 0 }
+.next { background:#0c1924; padding:9px 13px; border-radius:10px; min-width:0 }
+.next small, .next b { overflow:hidden; display:block; text-overflow:ellipsis; white-space:nowrap }
+.next small { color:var(--soft); font-size:12px }
+.next b { margin-top:2px; font-size:16px }
+.next:first-child b { color:var(--sea) }
+.action { padding:16px 20px; justify-content:flex-start; flex-wrap:wrap; gap:8px }
+.primary { background:var(--gold); color:var(--ink); font-weight:700; min-width:139px }
+#retry { color:var(--sea) }
+#hint,#reference { font-size:13px; color:var(--soft); padding:0 20px 16px }
+#reference { color:var(--sea); overflow-wrap:anywhere }
+#pad { padding:0 20px 18px; display:grid; grid-template-columns:repeat(5,1fr); gap:7px }
+#pad button { border:1px solid #385160; padding:10px 2px; font-weight:650; user-select:none; -webkit-user-select:none; touch-action:none }
+#pad .target { background:#173f41; color:var(--sea); border-color:var(--sea); opacity:1 }
+#pad button:active:enabled { transform:translateY(1px); background:#3a5262 }
+aside { display:flex; flex-direction:column }
+aside .row { padding:14px 18px; border-bottom:1px solid var(--line) }
+aside small { color:var(--soft) }
+#list { height:0; flex:auto; overflow-y:auto; scrollbar-color:#335161 transparent; padding:6px 8px }
+.step {
+  background:none; width:100%; padding:9px; display:grid; text-align:left; align-items:center;
+  grid-template-columns:27px 57px minmax(0,1fr) auto; gap:6px; font-size:13px; color:#d1dce0;
+}
+.step span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.step .num { color:var(--soft) }
+.step b { font-size:12px; color:var(--sea); text-align:right; border-radius:5px; padding:1px 4px }
+.step[aria-current=step] { background:#39362e; color:var(--gold); border-color:#64573e }
+.step[aria-current=step] b { color:var(--gold) }
+.step.wrong .num { color:var(--error); font-weight:700 }
+.step.wrong .num::before { content:"!" }
+footer { padding:18px 0 24px; color:var(--soft); font-size:12px; flex-wrap:wrap }
+noscript { display:block; padding:24px }
+[hidden] { display:none !important }
+@media(max-width:860px){
+  .shell { max-width:690px; padding:0 16px }
+  main { grid-template-columns:minmax(0,1fr); gap:14px }
+  #list { height:334px }
+  .stage { min-height:200px }
+  .head { padding:19px 0 14px }
+  .action { padding:13px 16px }
+  #upcoming { padding:13px 16px 0 }
+  #hint,#pad { padding:0 16px 12px }
+}
+@media(max-width:540px){
+  .shell { padding:0 12px }
+  header { padding:13px 0 }
+  .mark { font-size:16px; gap:7px }
+  .mark svg { width:29px; height:29px }
+  .mark span { padding-left:8px; font-size:12px }
+  .status { font-size:11px }
+  .head { padding:14px 1px; gap:12px }
+  #meta { font-size:12px; margin-top:2px }
+  .controls { width:100%; gap:7px; justify-content:space-between }
+  .modes { flex:1 }
+  .modes button { padding:7px 2px; flex:1; font-size:13px; white-space:nowrap }
+  button, select { padding:9px 10px; font-size:13px }
+  .stage { min-height:163px; gap:5%; padding:15px 4% 20px }
+  .dial { width:36% }
+  #actor,#time,#feedback { font-size:12px }
+  #label { font-size:18px; margin:4px 0 }
+  #key { font-size:clamp(21px,6vw,29px) }
+  #gesture { font-size:11px }
+  #feedback { margin-top:6px }
+  .meter { font-size:12px; padding:10px 12px }
+  #upcoming { gap:6px; padding:10px 10px 0 }
+  .next { padding:7px 8px }
+  .next small { font-size:10px }
+  .next b { font-size:14px }
+  .action { padding:10px }
+  .primary { flex:1; min-width:100px }
+  #pad { grid-template-columns:repeat(5,1fr); padding:0 10px 12px; gap:6px }
+  #hint { padding:0 11px 10px; font-size:12px }
+  .step { min-height:43px }
+  footer { gap:5px }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+  <div class="mark">
+    <svg viewBox="0 0 256 256" aria-hidden="true">
+      <rect x="5" y="5" width="246" height="246" rx="61" fill="#183849"/>
+      <path fill="#f1d39b" d="M38 143A92 92 0 0 1 173 47L158 57A78 78 0 0 0 51 131Z"/>
+      <path fill="#7ceddf" d="M22 151L68 143L97 97L111 146L139 65L159 144Q184 109 234 110Q183 127 149 192L135 137L105 219L88 147L78 164Z"/>
+      <path fill="#f1d39b" d="M193 37Q196 68 221 72Q196 76 193 107Q189 76 164 72Q189 68 193 37ZM125 218Q193 210 213 137L222 134A94 94 0 0 1 125 218Z"/>
+    </svg>
+    WWGuide <span>离线练习卡</span>
+  </div>
+  <span class="status">仅本页响应</span>
+</header>
+<noscript>请在启用 JavaScript 的浏览器中打开这个文件，才能使用跟练功能。</noscript>
+<div class="head">
+  <div><h1 id="team">鸣潮手搓练习</h1><p id="meta"></p></div>
+  <div class="controls">
+    <div class="modes" role="group" aria-label="练习模式">
+      <button data-mode="learn" aria-pressed="true">逐步跟练</button>
+      <button data-mode="rhythm" aria-pressed="false">节奏挑战</button>
+      <button data-mode="watch" aria-pressed="false">只看演示</button>
+    </div>
+    <select aria-label="播放速度" id="speed">
+      <option value="0.5">0.5×</option><option value="0.75">0.75×</option>
+      <option value="1" selected>1×</option><option value="1.25">1.25×</option>
+    </select>
+  </div>
+</div>
+<main>
+  <article aria-label="跟练区">
+    <div class="meter"><b id="counter"></b><span id="stats"></span></div>
+    <div class="stage" id="stage" aria-live="polite" aria-atomic="true">
+      <svg class="wave" viewBox="0 0 650 75" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="none" stroke="#338281">
+          <path d="M-10 40 Q100 72 200 45 T398 46 T660 20"/>
+          <path d="M-10 44 Q100 76 200 51 T398 47 T660 26"/>
+          <path d="M-10 48 Q100 80 200 57 T398 48 T660 32"/>
+          <path d="M-10 52 Q100 84 200 63 T398 49 T660 38"/>
+          <path d="M-10 56 Q100 88 200 69 T398 50 T660 44"/>
+        </g>
+      </svg>
+      <div class="dial">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="98" fill="#0c202b" stroke="#345462"/>
+          <circle cx="100" cy="100" r="91" stroke-dasharray="1 11" stroke-width="7" fill="none" stroke="#52828d"/>
+          <circle cx="100" cy="100" r="82" fill="#13303b" stroke="#284854" stroke-width="5"/>
+          <circle cx="100" cy="100" r="82" id="sweep" fill="none" stroke-width="4" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+        </svg>
+        <div><div id="key"></div><div id="gesture"></div></div>
+      </div>
+      <div><p id="actor"></p><h2 id="label"></h2><p id="time"></p><p id="feedback"></p></div>
+    </div>
+    <div id="upcoming"></div>
+    <div class="action">
+      <button id="toggle" class="primary">开始练习</button>
+      <button id="reset">重置本轮</button><button id="retry" hidden>重练易错段</button>
+    </div>
+    <div id="pad" role="group" aria-label="虚拟按键"></div>
+    <p id="hint"></p><p id="reference" hidden></p>
+  </article>
+  <aside>
+    <div class="row"><h2>跟练顺序</h2><small>点击任意一步，从这里练起</small></div>
+    <div id="list"></div>
+  </aside>
+</main>
+<footer><span>按 Enter 开始或暂停，F / G 代替鼠标左键 / 右键。切换窗口会暂停。</span><span id="brand"></span></footer>
+</div>
+<script type="application/json" id="track">{"schema":1,"version":"0.5.0","team":["今汐","散华"],"first":1,"steps":[{"actor":"散华","slot":2,"label":"变奏技（自动）","key":"","keyName":"等待","count":1,"hold":false,"duration":1.0,"condition":""},{"actor":"散华","slot":2,"label":"E 朔雪永冻","key":"e","keyName":"E","count":1,"hold":false,"duration":1.0,"condition":""},{"actor":"散华","slot":2,"label":"Q 声骸","key":"q","keyName":"Q","count":1,"hold":false,"duration":0.6,"condition":""},{"actor":"散华","slot":2,"label":"闪避","key":"shift","keyName":"Shift","count":1,"hold":false,"duration":0.3,"condition":""},{"actor":"散华","slot":2,"label":"R 焦瞑冻土","key":"r","keyName":"R","count":1,"hold":false,"duration":0.433,"condition":""},{"actor":"散华","slot":2,"label":"按住左键 重击·爆裂","key":"lmb","keyName":"左键","count":1,"hold":true,"duration":1.5,"condition":""},{"actor":"散华","slot":2,"label":"按住左键 重击·爆裂（第二次）","key":"lmb","keyName":"左键","count":1,"hold":true,"duration":1.8,"condition":""},{"actor":"今汐","slot":1,"label":"切到 今汐","key":"1","keyName":"1","count":1,"hold":false,"duration":0.3,"condition":""},{"actor":"今汐","slot":1,"label":"变奏技（自动）","key":"","keyName":"等待","count":1,"hold":false,"duration":1.0,"condition":""},{"actor":"今汐","slot":1,"label":"E 神霓飞芒","key":"e","keyName":"E","count":1,"hold":false,"duration":1.1,"condition":""},{"actor":"今汐","slot":1,"label":"R 移岁诛邪","key":"r","keyName":"R","count":1,"hold":false,"duration":0.4,"condition":""},{"actor":"今汐","slot":1,"label":"E 逐天取月","key":"e","keyName":"E","count":1,"hold":false,"duration":1.28,"condition":""},{"actor":"今汐","slot":1,"label":"凌霄·普攻 1~4","key":"lmb","keyName":"左键","count":4,"hold":false,"duration":3.17,"condition":""},{"actor":"今汐","slot":1,"label":"Q 声骸","key":"q","keyName":"Q","count":1,"hold":false,"duration":0.8,"condition":""},{"actor":"今汐","slot":1,"label":"E 惊龙破空","key":"e","keyName":"E","count":1,"hold":false,"duration":1.2,"condition":"回路消耗完"},{"actor":"散华","slot":2,"label":"切到 散华","key":"2","keyName":"2","count":1,"hold":false,"duration":0.3,"condition":""}]}</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("track").textContent);
+const steps = data.steps;
+const names = {1:"1",2:"2",3:"3",q:"Q",e:"E",r:"R",shift:"Shift",space:"空格",lmb:"左键",rmb:"右键"};
+const aliases = {f:"lmb",g:"rmb"," ":"space"};
+const modeHints = {
+  learn:"按对才推进。0.3 秒仅检查长按手势，实战请看画面。等待步自动推进。",
+  rhythm:"倒数 2 秒后，每拍按一次。长按只判起手，错按可补救。",
+  watch:"按预计时长演示，不计分。切换速度或模式会重置本轮。"
+};
+let mode = "learn", speed = 1, first = 0, last = steps.length - 1;
+let i, beat, total, clean, hits, errors, misses, streak, best, wrong, phase, message;
+let countdown, elapsed, previous, heldAt, answered, retried, frame, shown, currentRow;
+const down = new Set();
+const rows = [], pads = new Map();
+const number = idx => String(idx + data.first).padStart(2, "0");
+const cue = () => steps[i];
+const interval = () => Math.max(1, cue().duration * 1000 / speed / cue().count);
+const promptFor = step => (step.hold ? "长按 " : "") + step.keyName +
+  (step.count > 1 ? " ×" + step.count : "");
+const make = (tag, text, cls = "") => {
+  const node = document.createElement(tag);
+  node.className = cls;
+  node.textContent = text;
+  return node;
+};
+function initialLayout() {
+  $("team").textContent = data.team.join("  /  ");
+  if (data.lesson) {
+    $("team").textContent += " · " + data.lesson.title;
+    $("reference").hidden = false;
+    $("reference").textContent = data.lesson.guidance + "  机制参考 · " + data.lesson.reference;
+  }
+  document.title = data.team.join(" · ") + " | WWGuide 练习卡";
+  $("brand").textContent = "WWGuide v" + data.version + "  ·  离线模拟，不保存按键";
+  steps.forEach((step, idx) => {
+    const el = make("button", "", "step");
+    el.append(make("span", number(idx), "num"), make("span", step.actor),
+              make("span", step.label), make("b", promptFor(step)));
+    el.title = step.actor + " · " + step.label + " · " + promptFor(step);
+    el.addEventListener("click", () => {
+      first = idx;
+      last = steps.length - 1;
+      reset();
+      $("stage").scrollIntoView({block:"nearest"});
+    });
+    rows.push(el);
+    $("list").append(el);
+  });
+  for (const [key, name] of Object.entries(names)) {
+    const b = make("button", name);
+    b.addEventListener("pointerdown", e => {
+      if (e.button !== 0 || phase !== "running") return;
+      e.preventDefault();
+      b.setPointerCapture(e.pointerId);
+      press(key);
+    });
+    b.addEventListener("pointerup", () => release(key));
+    b.addEventListener("pointercancel", () => pause());
+    b.addEventListener("contextmenu", e => e.preventDefault());
+    b.addEventListener("click", e => {
+      if (e.detail !== 0 || phase !== "running") return;
+      // Accessible activation from the keyboard without a pointer event.
+      if (heldAt !== null && key === cue().key) release(key);
+      else {
+        press(key);
+        if (heldAt === null) release(key);
+      }
+    });
+    pads.set(key, b);
+    $("pad").append(b);
+  }
+}
+function reset() {
+  cancelAnimationFrame(frame);
+  down.clear();
+  phase = "ready";
+  i = first;
+  beat = clean = hits = errors = misses = streak = best = 0;
+  total = mode === "watch" ? 0 : steps.slice(first,last+1).reduce((n, s) => n + (s.key ? s.count : 0), 0);
+  elapsed = countdown = 0;
+  answered = retried = false;
+  message = "";
+  heldAt = shown = null;
+  wrong = steps.map(() => 0);
+  const duration = steps.slice(first,last+1).reduce((n, s) => n+s.duration, 0) / speed;
+  $("meta").textContent = "第 " + number(first) + "–" + number(last) + " 步   ·   预计 " +
+    duration.toFixed(1) + " 秒   ·   " + (total ? total + " 次操作" : "本段不计分");
+  rows.forEach((el, idx) => {
+    el.classList.remove("wrong");
+    el.removeAttribute("aria-current");
+  });
+  $("reset").textContent = first || last !== steps.length-1 ? "恢复全段" : "重置本轮";
+  for (const el of document.querySelectorAll("[data-mode]")) {
+    el.setAttribute("aria-pressed", String(mode === el.dataset.mode));
+  }
+  draw();
+}
+function start() {
+  if (phase === "done") reset();
+  if (phase === "ready" && mode === "rhythm") countdown = 2000;
+  previous = performance.now();
+  phase = "running";
+  message = "";
+  draw();
+  frame = requestAnimationFrame(loop);
+}
+function pause() {
+  down.clear();
+  heldAt = null;
+  if (phase !== "running") return;
+  tick(performance.now());
+  if (phase === "running") phase = "paused";
+  cancelAnimationFrame(frame);
+  draw();
+}
+function toggle() {
+  if (phase === "running") pause();
+  else start();
+}
+function advance() {
+  answered = retried = false;
+  heldAt = null;
+  if (beat + 1 < cue().count) beat++;
+  else if (i < last) { i++; beat = 0; }
+  else phase = "done";
+}
+function tick(now) {
+  if (phase !== "running") return;
+  const delta = Math.max(0, now - previous);
+  previous = Math.max(previous, now);
+  const before = Math.min(countdown, delta);
+  countdown -= before;
+  elapsed += delta - before;
+  while (phase === "running" && !(mode === "learn" && cue().key) && elapsed >= interval()) {
+    elapsed -= interval();
+    if (mode === "rhythm" && cue().key && !answered) {
+      wrong[i]++;
+      misses++;
+      rows[i].classList.add("wrong");
+      streak = 0;
+      message = "漏按 " + cue().keyName;
+    }
+    advance();
+  }
+}
+function loop(now) {
+  tick(now);
+  draw();
+  if (phase === "running") frame = requestAnimationFrame(loop);
+}
+function incorrect(text) {
+  wrong[i]++;
+  errors++;
+  rows[i].classList.add("wrong");
+  retried = true;
+  streak = 0;
+  message = text;
+}
+function correct() {
+  hits++;
+  if (!retried) {
+    clean++;
+    streak++;
+    best = Math.max(streak, best);
+  }
+  message = retried ? "已纠正" : cue().keyName + " 正确";
+  if (mode === "learn") { elapsed = 0; advance(); }
+  else answered = true;
+}
+function press(key) {
+  if (down.has(key) || phase !== "running") return;
+  down.add(key);
+  tick(performance.now());
+  if (phase !== "running" || countdown || mode === "watch" || answered || heldAt !== null || !cue().key) return;
+  if (key !== cue().key) incorrect("再试一次 · 请按 " + cue().keyName);
+  else if (mode === "learn" && cue().hold) heldAt = elapsed;
+  else correct();
+  draw();
+}
+function release(key) {
+  down.delete(key);
+  if (heldAt === null || key !== cue().key) return;
+  tick(performance.now());
+  if (elapsed - heldAt < 300) incorrect("松开太早 · 再按住 0.3 秒");
+  else correct();
+  heldAt = null;
+  draw();
+}
+function hardestStep() {
+  let worst = first;
+  for (let j = first+1; j <= last; j++) if (wrong[j] > wrong[worst]) worst = j;
+  return wrong[worst] ? worst : null;
+}
+function draw() {
+  const s = cue();
+  const done = phase === "done";
+  const holding = heldAt !== null;
+  const held = holding && elapsed - heldAt >= 300;
+  let progress = mode === "learn" && s.key ? (beat+1)/s.count : elapsed / interval();
+  if (holding) progress = (elapsed-heldAt)/300;
+  if (countdown) progress = 1-countdown/2000;
+  if (done) progress = 1;
+  $("sweep").setAttribute("stroke-dashoffset", String(100 - 100 * Math.min(1,progress)));
+  const state = [i,beat,phase,Math.ceil(countdown/1000),holding,held,hits,errors,misses,message].join("|");
+  if (shown === state) return;
+  shown = state;
+  $("counter").textContent = "步骤  " + number(i) + " / " + number(last);
+  $("stats").textContent = total ? "首次正确 " + clean + "/" + total + "   ·   连对 " + streak : "不计分";
+  let key = s.keyName;
+  let gesture = !s.key ? "自动推进" : mode === "watch" ? "演示" :
+    s.count > 1 ? "第 " + (beat+1) + " / " + s.count + " 次" :
+    s.hold && mode === "learn" ? "长按 0.3 秒" : "按一次";
+  let actor = (s.slot ? s.slot + " 号位  ·  " : "") + s.actor;
+  let title = s.label;
+  let time = "预计 " + s.duration.toFixed(2) + " 秒" + (s.condition ? "  ·  " + s.condition : "");
+  let feedback = !s.key ? "不用按键，留意下一步" : message || "按下对应的键";
+  if (mode === "watch") feedback = "演示中，留意下一步";
+  if (holding) feedback = held ? "现在松开" : "保持按住";
+  if (countdown) { key = Math.ceil(countdown/1000); gesture = "准备"; feedback = "第一步  " + promptFor(s); }
+  if (phase === "ready") feedback = "准备好后点「开始练习」";
+  if (phase === "paused") { gesture = "已暂停"; feedback = "点「继续练习」回到本轮"; }
+  const upcoming = [];
+  const review = done && hardestStep() !== null;
+  if (done) {
+    key = total ? Math.round(clean / total * 100) + "%" : "完成";
+    gesture = total ? "首次正确" : "不计分";
+    actor = "本轮复盘";
+    title = total ? "首次正确 " + clean + " / " + total : "演示播放完毕";
+    time = total ? "错按 " + errors + " 次  ·  漏按 " + misses + " 次" : "已看完本段全部步骤";
+    feedback = review ? "可单独重练易错段" : "可以换个模式试试";
+    if (total) {
+      upcoming.push(["正确击键", hits + " 次"], ["最长连对", best + " 次"],
+                    ["需要复习", wrong.filter(Boolean).length + " 步"]);
+    } else {
+      upcoming.push(["已看完", (last-first+1) + " 步"], ["本轮速度", speed + "×"],
+                    ["当前范围", number(first) + "–" + number(last)]);
+    }
+  } else {
+    for (let j=i+1; j<=i+3; j++) {
+      upcoming.push(j<=last ? [(j===i+1 ? "下一步" : number(j)) + " · " + steps[j].actor, promptFor(steps[j])] :
+        [j===last+1 ? "本段结束" : " ", "—"]);
+    }
+  }
+  for (const [id,value] of Object.entries({key, gesture, actor, label:title, time, feedback})) {
+    $(id).textContent = value;
+  }
+  $("feedback").classList.toggle("error", /^(再试|漏按|松开太早)/.test(feedback));
+  $("upcoming").replaceChildren(...upcoming.map(([title,text]) => {
+    const box = make("div","","next");
+    box.append(make("small", title), make("b", text));
+    return box;
+  }));
+  $("toggle").textContent = {ready:"开始练习",running:"暂停",paused:"继续练习",done:"再练一轮"}[phase];
+  $("hint").textContent = done && review ? "带 ! 的步骤出现过错按或漏按。重练会包括相邻步骤。" : modeHints[mode];
+  $("retry").hidden = !review;
+  $("pad").hidden = !total || done;
+  for (const [k,b] of pads) {
+    b.disabled = phase !== "running";
+    b.classList.toggle("target", k === s.key && !countdown);
+  }
+  if (currentRow) currentRow.removeAttribute("aria-current");
+  currentRow = rows[i];
+  currentRow.setAttribute("aria-current","step");
+  const list = $("list"), y = currentRow.getBoundingClientRect().top - list.getBoundingClientRect().top;
+  if (y < 0 || y + currentRow.offsetHeight > list.clientHeight) {
+    list.scrollTop += y - list.clientHeight / 3;
+  }
+}
+$("toggle").addEventListener("click", toggle);
+$("reset").addEventListener("click", () => { first = 0; last = steps.length - 1; reset(); });
+$("retry").addEventListener("click", () => {
+  const target = hardestStep();
+  if (target === null) return;
+  first = Math.max(first, target-1);
+  last = Math.min(last, target+1);
+  mode = "learn";
+  reset();
+  start();
+});
+$("speed").addEventListener("change", e => { speed = Number(e.target.value); reset(); e.target.blur(); });
+for (const el of document.querySelectorAll("[data-mode]")) {
+  el.addEventListener("click", () => {
+    if (mode !== el.dataset.mode) { mode = el.dataset.mode; reset(); }
+  });
+}
+const keyFor = event => {
+  const name = event.key.toLowerCase();
+  return Object.hasOwn(aliases, name) ? aliases[name] : Object.hasOwn(names, name) ? name : null;
+};
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.target.tagName === "SELECT") return;
+  if (e.key === "Enter" && (e.target.tagName !== "BUTTON" || e.target === $("toggle"))) {
+    e.preventDefault();
+    if (!e.repeat) toggle();
+    return;
+  }
+  if (e.key === "Escape") pause();
+  const key = keyFor(e);
+  if (!key || phase !== "running") return;
+  e.preventDefault();
+  if (!e.repeat) press(key);
+});
+document.addEventListener("keyup", e => { const key = keyFor(e); if (key) release(key); });
+document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
+window.addEventListener("blur", pause);
+initialLayout();
+reset();
+</script>
+</body>
+</html>
