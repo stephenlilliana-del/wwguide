@@ -915,7 +915,9 @@ class MainWindow:
         self.axis_filter_entry.pack(side="left", fill="x", expand=True)
         self.axis_filter_entry.bind(
             "<Escape>", lambda _e: (self.axis_filter_var.set(""), "break")[1])
-        Tooltip(self.axis_filter_entry, "搜索角色、动作、按键、条件或备注（Esc 清空）")
+        Tooltip(self.axis_filter_entry, "按 Esc 清空筛选")
+        label(controls, "角色、动作、按键、条件或备注", size=8,
+              fg=theme.MUTED, bg=theme.PANEL).pack(side="left", padx=(7, 0))
         button(controls, "清空筛选", lambda: self.axis_filter_var.set(""),
                kind="ghost", padx=7, pady=3, font_size=8).pack(side="right", padx=(6, 0))
 
@@ -2339,52 +2341,10 @@ class MainWindow:
         self.set_message(f"已切换合集 · {selected + 1}/{len(axes)}：{member.name}")
 
     def _choose_collection_member(self, axes, current: int) -> int | None:
-        dialog = tk.Toplevel(self.root, name="axis_member_dialog")
-        dialog.title("切换合集成员")
-        dialog.transient(self.root)
-        dialog.minsize(480, 270)
-        frame = tk.Frame(dialog, bg=theme.PANEL, padx=16, pady=13)
-        frame.pack(fill="both", expand=True)
-        label(frame, f"当前 {current + 1}/{len(axes)} · 选择另一条轴",
-              size=10, weight="bold", bg=theme.PANEL).pack(anchor="w", pady=(0, 8))
-        actions = tk.Frame(frame, bg=theme.PANEL)
-        actions.pack(side="bottom", fill="x", pady=(9, 0))
-        scroll = ttk.Scrollbar(frame, orient="vertical")
-        scroll.pack(side="right", fill="y")
-        members = tk.Listbox(
-            frame, name="members", width=58, height=min(12, len(axes) + 2),
-            font=theme.font(9), bg=theme.FIELD, fg=theme.FG_SOFT,
-            selectbackground=theme.ACCENT, selectforeground=theme.ACCENT_TEXT,
-            exportselection=False, yscrollcommand=scroll.set,
-        )
-        scroll.configure(command=members.yview)
-        members.pack(side="left", fill="both", expand=True)
-        for i, axis in enumerate(axes, 1):
-            team = " / ".join(self.roster.display_name(cid) for cid in axis.team)
-            draft = " · 已编辑" if id(axis) in self._axis_draft_paths else ""
-            members.insert("end", f"{i}. {axis.name} · {team} · {len(axis.steps)} 步{draft}")
-        members.selection_set(current)
-        members.activate(current)
-        members.see(current)
-        selected = None
+        from wwguide.ui.axis_editor import choose_axis_member
 
-        def accept() -> None:
-            nonlocal selected
-            row = members.curselection()
-            if row:
-                selected = int(row[0])
-                dialog.destroy()
-
-        button(actions, "切换到所选", accept, kind="primary", padx=10, pady=4).pack(side="right")
-        button(actions, "取消", dialog.destroy, kind="secondary", padx=10, pady=4).pack(
-            side="right", padx=(0, 7))
-        dialog.bind("<Return>", lambda _event: (accept(), "break")[1])
-        dialog.bind("<Escape>", lambda _event: (dialog.destroy(), "break")[1])
-        members.bind("<Double-Button-1>", lambda _event: (accept(), "break")[1])
-        dialog.grab_set()
-        members.focus_set()
-        dialog.wait_window()
-        return selected
+        return choose_axis_member(self.root, axes, self.roster, current=current,
+                                  draft_paths=self._axis_draft_paths)
 
     def _save_edited_axis(self, axis) -> None:
         from wwguide.custom_axis import save_axis_file, validate_axis
@@ -2490,63 +2450,10 @@ class MainWindow:
 
     def _choose_imported_axis(self, axes):
         """Choose one axis from a multi-axis bundle without loading it all."""
-        from tkinter import messagebox, simpledialog
+        from wwguide.ui.axis_editor import choose_axis_member
 
-        options = [
-            f"{index + 1}. {axis.name}（{len(axis.steps)} 步）"
-            for index, axis in enumerate(axes)
-        ]
-        if len(options) <= 12:
-            answer = simpledialog.askstring(
-                "选择要导入的轴",
-                "这个文件包含多条轴，输入编号：\n\n" + "\n".join(options),
-                parent=self.root,
-            )
-            if answer is None:
-                return None
-            try:
-                selected = int(answer.strip())
-            except ValueError:
-                messagebox.showwarning("编号无效", "请输入列表中的数字编号。")
-                return None
-            if not 1 <= selected <= len(axes):
-                messagebox.showwarning("编号无效", "请输入列表中的数字编号。")
-                return None
-            return axes[selected - 1]
-        dialog = tk.Toplevel(self.root)
-        dialog.title("选择要导入的轴")
-        dialog.transient(self.root)
-        dialog.grab_set()
-        frame = tk.Frame(dialog, bg=theme.PANEL, padx=16, pady=14)
-        frame.pack(fill="both", expand=True)
-        label(frame, f"这个文件包含 {len(axes)} 条轴，选择一条：", size=10,
-              weight="bold", bg=theme.PANEL).pack(anchor="w", pady=(0, 8))
-        listbox = tk.Listbox(frame, width=58, height=12, font=theme.font(9),
-                             bg=theme.FIELD, fg=theme.FG_SOFT,
-                             selectbackground=theme.ACCENT,
-                             selectforeground=theme.ACCENT_TEXT,
-                             relief="flat", highlightthickness=1,
-                             highlightbackground=theme.BORDER)
-        for option in options:
-            listbox.insert("end", option)
-        listbox.selection_set(0)
-        listbox.pack(fill="both", expand=True)
-        selected: dict[str, int | None] = {"index": None}
-        def accept() -> None:
-            chosen = listbox.curselection()
-            selected["index"] = int(chosen[0]) if chosen else 0
-            dialog.destroy()
-        def cancel() -> None:
-            dialog.destroy()
-        buttons = tk.Frame(frame, bg=theme.PANEL)
-        buttons.pack(fill="x", pady=(10, 0))
-        button(buttons, "导入所选", accept, kind="primary",
-               padx=12, pady=5).pack(side="right")
-        button(buttons, "取消", cancel, kind="secondary",
-               padx=12, pady=5).pack(side="right", padx=(0, 6))
-        listbox.bind("<Double-Button-1>", lambda _e: accept())
-        dialog.wait_window()
-        return axes[selected["index"]] if selected["index"] is not None else None
+        selected = choose_axis_member(self.root, axes, self.roster)
+        return axes[selected] if selected is not None else None
 
     def _export_axis(self, text_format: bool) -> None:
         from tkinter import filedialog, messagebox
